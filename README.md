@@ -54,3 +54,8 @@ npm run docs:build
 ## Learning Capture Rule
 
 เมื่อพบความรู้ใหม่ ให้ใช้ [Decision Table](./AI_UPDATE_RULE.md#decision-table) เลือกปลายทาง แล้วเชื่อมลิงก์กลับไปยังหน้าหลักแทนการคัดลอกคำอธิบายยาวซ้ำหลายแห่ง
+
+
+## รับช่วงงาน
+
+ดู [สถานะและวิธีตรวจเว็บ](docs/HANDOFF.md) และ [สารบัญโปรเจกต์](PROJECT_START_HERE.md)
