@@ -153,6 +153,8 @@ public HealthEndpointTests(WebApplicationFactory<Program> factory)
 
 ## Tiny example
 
+ตัวอย่างนี้สมมติว่าแอปที่ทดสอบมี `GET /health` ตอบ HTTP 200 พร้อม JSON `{"status":"ok"}` และโปรเจกต์ทดสอบเปิด implicit usings กับ global using สำหรับ xUnit ถ้าไม่ได้เปิด ให้เพิ่ม `using System;`, `using System.Threading.Tasks;` และ `using Xunit;` ตามที่ขาด ถ้า endpoint จริงส่งข้อความธรรมดา ให้ปรับการอ่าน body และ assertion ให้ตรงสัญญา
+
 ```csharp
 using System.Net;
 using System.Net.Http.Json;
@@ -366,6 +368,10 @@ Actual:   "down"
 - `CreateClient()` ยังไม่ใช่ HTTP request; request เริ่มเมื่อเรียก `GetAsync()`, `PostAsync()` หรือ method ส่ง request อื่น
 - Integration test ผ่านไม่ได้แปลว่า production port, reverse proxy, TLS certificate หรือ deployment ผ่าน
 - test ที่ตรวจแค่ `200` ยังไม่รับประกันว่า JSON body ถูกต้อง
+
+## ลองทำเอง
+
+ในสำเนาฝึก เปลี่ยนเฉพาะ `Assert.Equal("ok", body.Status)` ให้คาดค่า `"down"` ถ้า endpoint ส่ง `"ok"` การตรวจ HTTP 200 ควรผ่านแต่การตรวจ body ควรล้มเหลว คืนค่าเดิมแล้วใช้ [คำสั่งสำหรับ test project](commands.md) ตรวจซ้ำ ถ้าผ่านทั้งสองรอบให้ตรวจว่าตัวรันพบ test นี้จริง
 
 ## เช็กตัวเอง
 

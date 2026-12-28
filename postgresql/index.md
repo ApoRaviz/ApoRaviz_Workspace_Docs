@@ -12,11 +12,16 @@ Angular frontend
 
 ## Recommended Order
 
-1. [Quick Recall](memory-aids.md) — ทบทวนศัพท์ Database แบบเร็ว
-2. [PostgreSQL ครั้งแรกผ่าน Docker](teach/postgresql-first-run-with-docker.md) — เข้าใจ server, container, volume, port, `psql` และ pgAdmin
-3. [ORM และการเข้าถึงฐานข้อมูล](teach/orm-and-database-access.md) — mapping, persistence, SQL parameters และ TypeORM/Prisma
-4. [PostgreSQL Concepts](concepts/) — อ่านแนวคิดทีละเรื่อง
-5. กลับมาใช้หน้านี้เป็นภาพรวมตอนออกแบบ schema ของโปรเจกต์ใหม่
+ถ้าเคยเรียนแล้วให้เปิด [ทบทวนเร็ว](memory-aids.md) หรือ [สารบัญแนวคิด](concepts/) ได้โดยตรง
+
+<!-- tutorial:start -->
+
+1. [PostgreSQL ครั้งแรกผ่าน Docker](teach/postgresql-first-run-with-docker.md) — เตรียมฐานทดลองและตรวจว่าติดต่อได้
+2. [Primary Key](concepts/primary-key.md) — ระบุว่าเป็นแถวไหน
+3. [Foreign Key](concepts/foreign-key.md) — อ้างถึงแถวในตารางที่สัมพันธ์กัน
+4. [ORM และการเข้าถึงฐานข้อมูล](teach/orm-and-database-access.md) — เชื่อมข้อมูลกับโค้ดของแอป
+
+<!-- tutorial:end -->
 
 ## ภาพจำง่าย ๆ
 

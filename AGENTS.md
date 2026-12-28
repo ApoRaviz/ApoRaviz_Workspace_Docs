@@ -68,7 +68,7 @@ npm run docs:build    # ต้องผ่านก่อนถือว่า�
 
 ## Before Finishing
 
-- ถ้าแตะ content: `npm run docs:build` ผ่าน (ไม่มี dead link)
+- ถ้าแตะ content ตรวจครบตาม [คู่มือรับช่วง](docs/HANDOFF.md#ตรวจเมื่อแก้ไข) รวม `npm run docs:build` และตรวจลิงก์ในเว็บที่สร้างแล้ว
 - ไม่มี personal context หลุดเข้าไฟล์ใด ๆ
 - ความรู้อยู่ถูก topic ตาม Decision Table ไม่ปล่อยค้างใน chat
 - ถ้าไม่ได้อัปเดต docs ให้บอกเหตุผลสั้น ๆ

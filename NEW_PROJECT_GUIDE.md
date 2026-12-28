@@ -118,7 +118,7 @@ git/          = Git command กลาง
 - [ ] ระบุ user หลัก
 - [ ] ระบุ workflow หลัก
 - [ ] เลือก stack ตาม default frontend/backend rule
-- [ ] สร้าง `README.md` ขั้นต่ำของโปรเจกต์
+- [ ] ใช้ [ชุดเริ่มต้น](templates/project-bootstrap/index.md) ตรวจ `AGENTS.md` และตามลิงก์จาก `README.md` ไป `docs/HANDOFF.md` ให้ได้
 - [ ] สร้าง implementation plan แบบ step/substep เมื่อ scope มีหลายขั้น
 - [ ] สร้าง project-specific skill ถ้ามี domain rule สำคัญ
 - [ ] ถ้าเป็น Angular app ให้ติดตั้ง Tailwind CSS

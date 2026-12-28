@@ -217,6 +217,10 @@ moduleFixture.createNestApplication();
 - [TypeScript Generic](../../angular/concepts/typescript-generics.md)
 - [NestJS Exception Filters — Official Documentation](https://docs.nestjs.com/exception-filters)
 
+## ลองทำเอง
+
+จัดกลุ่ม `NotFoundException` และ `Error` ธรรมดา เมื่อใช้ `@Catch(HttpException)` ในตัวอย่าง ควรมีแค่ตัวแรกที่เข้าตัวกรองนี้ เพราะสืบทอดจาก `HttpException`
+
 ## เช็กตัวเอง
 
 - Exception ต่างจาก error response อย่างไร?

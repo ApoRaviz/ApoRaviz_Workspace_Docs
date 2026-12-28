@@ -57,6 +57,10 @@ export class App {}
 - ถ้า style หลุดกระทบทั้งหน้า ให้ตรวจ encapsulation ก่อน
 - Tailwind utility ช่วยลดความจำเป็นในการเขียน CSS global เยอะ ๆ
 
+## อ่านต่อจากตัวอย่าง
+
+ถ้าสไตล์ข้ามขอบ component ลองตรวจว่าคลาสมาจาก [Tailwind](../tailwind/index.md) หรือจาก stylesheet ของ component
+
 ## สรุปจำสั้น ๆ
 
 ```text

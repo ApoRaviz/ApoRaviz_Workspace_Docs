@@ -1,6 +1,6 @@
 # Reactive State และ Signals
 
-Concept กลางของ Angular reactive state ที่ใช้ได้ทุกโปรเจกต์ใน workspace
+ปุ่มเมนูต้องสลับเปิดและปิดได้ ลองเก็บสถานะไว้จุดเดียวแล้วให้ template ติดตามค่านั้น ใน component ให้ import `signal`, `computed` และ `effect` จาก `@angular/core` ตามที่ใช้
 
 ## Reactive คืออะไร
 
@@ -31,7 +31,7 @@ this.mobileMenuOpen()
 ใน template ก็อ่านแบบเดียวกัน:
 
 ```html
-@if (theme.mobileMenuOpen()) {
+@if (mobileMenuOpen()) {
   <nav>Mobile menu</nav>
 }
 ```
@@ -64,8 +64,8 @@ update = เปลี่ยนจากค่าเดิม
 `computed()` ใช้สร้างค่าที่คำนวณจาก signal อื่น
 
 ```ts
-readonly firstName = signal('Tanonchai');
-readonly lastName = signal('Promsiri');
+readonly firstName = signal('Alex');
+readonly lastName = signal('Lee');
 readonly fullName = computed(() => `${this.firstName()} ${this.lastName()}`);
 ```
 
@@ -77,12 +77,12 @@ readonly fullName = computed(() => `${this.firstName()} ${this.lastName()}`);
 
 ## effect()
 
-`effect()` ใช้กับ side effect ที่ต้องเกิดเมื่อ signal เปลี่ยน เช่น sync localStorage หรือ log
+`effect()` ใช้กับ side effect ที่ต้องเกิดเมื่อ signal เปลี่ยน เช่น บันทึกสถานะเมนูในตัวอย่างระหว่างพัฒนา เรียกใน constructor ของ component เพื่อให้มี injection context
 
 ```ts
-effect(() => {
-  localStorage.setItem('theme', this.themeMode());
-});
+constructor() {
+  effect(() => console.log('menu open', this.mobileMenuOpen()));
+}
 ```
 
 ข้อควรระวัง:
@@ -106,3 +106,15 @@ effect(() => {
 - pending rewards และ saved rewards
 
 หลักคิดคือ state ที่ UI ต้องตอบสนองควรมี owner ชัดเจน และ template อ่านจาก owner นั้น ไม่กระจายตัวแปรซ้ำหลาย component
+
+## ลองทำเอง
+
+เพิ่ม `<button (click)="toggleMenu()">Menu</button>` ใน template แล้วใส่ `toggleMenu() { this.mobileMenuOpen.update(open => !open); }` ใน component กดสองครั้ง เมนูควรแสดงแล้วหายไป
+
+## เช็กตัวเอง
+
+ถ้าอยากกดปิดซ้ำโดยเมนูยังปิด ควรใช้คำสั่งใด ลองเทียบ `set(false)` กับการกลับค่าทุกครั้ง
+
+## จำสั้น ๆ
+
+[Signal](../concepts/signal.md) เก็บค่า [computed](../concepts/computed.md) คำนวณค่าต่อ ส่วน effect ใช้เมื่อต้องทำงานกับสิ่งภายนอก

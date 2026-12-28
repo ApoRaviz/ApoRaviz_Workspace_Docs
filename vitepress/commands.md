@@ -129,12 +129,12 @@ npx vitepress preview --host 127.0.0.1
 หลัง build ให้ตรวจทั้งปลายทางและหัวข้อย่อยในเว็บที่สร้างแล้ว:
 
 ```bash
+npm test
 npm run docs:build
 npm run docs:check-links
-npm test
 ```
 
-`docs:check-links` ตรวจ internal link, fragment และเมนูจาก `.vitepress/dist` ส่วน `npm test` ตรวจการแปลงลิงก์ชื่อไฟล์กติกาให้ตรงกับ URL ที่เผยแพร่ เช่น `WORKSPACE_RULES.md` → `/workspace-rules` ต้อง build ใหม่หลังแก้เอกสารก่อนตรวจลิงก์ทุกครั้ง
+`docs:check-links` ตรวจ internal link, fragment เมนู ลำดับในสารบัญและปุ่มก่อนหน้า/ถัดไปจาก `.vitepress/dist` ส่วน `npm test` ตรวจการแปลงลิงก์ชื่อไฟล์กติกาให้ตรงกับ URL ที่เผยแพร่ เช่น `WORKSPACE_RULES.md` → `/workspace-rules` ต้อง build ใหม่หลังแก้เอกสารก่อนตรวจลิงก์ทุกครั้ง
 
 ดูไฟล์ Markdown ทั้งหมด:
 
@@ -173,7 +173,7 @@ nodejs/index.md                       -> /nodejs/
 
 ## Sidebar and Nav
 
-เมนูด้านบนอยู่ใน `.vitepress/config.mts` ส่วน sidebar แยกตามหัวข้ออยู่ใน `.vitepress/navigation.mts` เปิดใน editor หรืออ่านจาก terminal:
+ปรับ [ลำดับบท](index.md#tutorial-order) ในสารบัญ Markdown ของหมวดแล้วเริ่ม dev server ใหม่ เมนูด้านบนอยู่ใน `.vitepress/config.mts` ส่วน sidebar แยกตามหัวข้ออยู่ใน `.vitepress/navigation.mts` เปิดใน editor หรืออ่านจาก terminal:
 
 PowerShell:
 
@@ -205,7 +205,7 @@ npm run docs:build
 
 - nav คือเมนูด้านบน
 - sidebar คือสารบัญด้านซ้าย
-- ถ้าเพิ่มหน้าใหม่แล้วอยากให้คนเห็น ต้องเพิ่ม link เข้า sidebar หรือ index ที่เกี่ยวข้อง
+- เพิ่มทางเข้าหน้าอ้างอิงใน index และกลุ่มเมนูที่เกี่ยวข้อง
 
 ## Deploy GitHub Pages
 
@@ -215,17 +215,13 @@ repo นี้ใช้ GitHub Actions:
 .github/workflows/deploy-pages.yml
 ```
 
-ปกติแค่ push เข้า `main`:
-
-```bash
-git push origin main
-```
-
-workflow จะรัน:
+เมื่อมีการ push เข้า `main` หรือสั่ง Run workflow ตาม [สิทธิ์เผยแพร่](../WORKSPACE_RULES.md) ระบบจะตรวจตามลำดับ
 
 ```bash
 npm ci
+npm test
 npm run docs:build
+npm run docs:check-links
 ```
 
 แล้ว upload:
@@ -249,7 +245,9 @@ Actions -> Deploy VitePress to GitHub Pages -> Run workflow
 ## ก่อน Push
 
 ```bash
+npm test
 npm run docs:build
+npm run docs:check-links
 git status --short --branch
 git diff --check
 git diff --cached --stat
@@ -261,6 +259,6 @@ git diff --cached --stat
 docs:dev = เปิดเว็บระหว่างเขียน
 docs:build = ตรวจว่าเว็บพร้อม deploy
 docs:preview = ดู output หลัง build
-.vitepress/config.mts = nav/sidebar/config
+.vitepress/config.mts = nav และ config
 .vitepress/dist = output สำหรับ GitHub Pages
 ```

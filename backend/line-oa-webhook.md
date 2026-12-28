@@ -205,6 +205,10 @@ LINE account linking
 - LINE Developers: Get user IDs - `https://developers.line.biz/en/docs/messaging-api/getting-user-ids/`
 - LINE Developers: User account linking - `https://developers.line.biz/en/docs/messaging-api/linking-accounts/`
 
+## อ่านต่อจากตัวอย่าง
+
+ก่อนกำหนด URL รับ event ให้ทบทวน [HTTPS และใบรับรอง](concepts/https-tls-certificate.md)
+
 ## สรุปจำสั้น ๆ
 
 ```text

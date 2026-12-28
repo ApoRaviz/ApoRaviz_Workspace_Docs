@@ -126,10 +126,10 @@ No Black Box หมายถึงไม่มีขั้นตอนสำค�
 Git/command    = AI ให้ command -> learner รัน -> ส่ง output -> AI อธิบาย
 เขียน code     = AI ให้ snippet เล็ก -> อธิบาย -> learner ทดลอง -> ส่งผล build/runtime
 ออกแบบระบบ     = ออกแบบร่วมกัน -> learner ตอบ decision สำคัญ -> AI ร่าง artifact -> learner ตรวจความเข้าใจ
-Knowledge Sync = Codex ร่าง docs -> Codex review/QA changed files และไฟล์เกี่ยวข้องโดยตรง -> stamp/commit/push
+Knowledge Sync = ค้นหน้าต้นทาง → ปรับเนื้อหา → ตรวจไฟล์ที่เกี่ยวข้องและเว็บ → บันทึกผล
 ```
 
-ตั้งแต่ 26 สิงหาคม 2026 ไม่บังคับส่ง Claude review ก่อนปิด Step แล้ว Codex รับผิดชอบ implementation review, Knowledge Sync review, validation, progress stamp, commit และ push ให้ครบใน flow เดียว ส่วน external second-opinion review ใช้เมื่อผู้ใช้ร้องขอเป็นกรณีไป
+ผู้ช่วยที่ทำงานรับผิดชอบตรวจงานและบันทึกหลักฐาน ขอความเห็นเพิ่มเมื่อเจ้าของงานต้องการ การส่งขึ้น remote ให้ยึด [Workspace Rules](WORKSPACE_RULES.md)
 
 ### Start-of-Session Rule
 
@@ -446,12 +446,11 @@ dist = generated build output
 เหตุผล:
 
 - เลขในชื่อไฟล์สื่อว่า "นี่คือลำดับการอ่าน" แต่ลำดับเปลี่ยนได้ (เพิ่มบท/จัดใหม่) — ทุกครั้งที่เปลี่ยนต้อง rename ไฟล์ + ไล่แก้ทุก link ซ้ำ = เปราะ
-- ลำดับการอ่านอยู่ที่ **presentation อย่างเดียว**: `angular/teach/index.md` (canonical) + sidebar ใน `.vitepress/config.mts` — จัดใหม่แก้แค่ 2 ที่นี้ ไม่ต้องแตะไฟล์/URL
+- เรียงลิงก์ในสารบัญ Markdown ครั้งเดียว เมนูบทเรียนและปุ่มท้ายบทอ่านจากรายการนี้ ดู [วิธีเพิ่มบท](vitepress/index.md#tutorial-order)
 - ชื่อไฟล์ = topic ID นิ่ง, URL ไม่เปลี่ยนเวลาจัดลำดับใหม่
 
 กติกา:
 
 - ตั้งชื่อไฟล์ตาม topic เป็น kebab-case ไม่มีเลข (`services-dependency-injection.md`)
-- ลำดับการอ่านกำหนดใน index + sidebar เท่านั้น
-- ถ้าอยากโชว์เลขลำดับให้ผู้เรียน ใส่ใน label ของ index/sidebar ได้ (`1 Angular 22 Baseline`) แต่ **ไม่ใส่ในชื่อไฟล์**
-- ไฟล์เก่าที่ยังมีเลข (`nodejs/teach/`, `angular/labs/`) = ทยอย migrate เป็น slug ล้วนภายหลัง
+- ใช้เลขในรายการหรือตารางเพื่อแสดงลำดับ เรียงใหม่โดยย้ายแถว คงชื่อไฟล์เดิมที่มีเลขไว้เพื่อรักษา URL เช่น `nodejs/teach/`
+- ถ้าแนวคิดเดียวกันเป็นบทเรียนด้วย ให้สารบัญ Concepts และเส้นทางเรียนลิงก์ไปหน้าเดียวกัน

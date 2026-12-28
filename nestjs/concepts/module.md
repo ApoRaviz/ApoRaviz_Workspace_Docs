@@ -219,6 +219,10 @@ syntax ส่วนนี้ควรเรียนพร้อมบทเช�
 - [NestJS Modules — Official Documentation](https://docs.nestjs.com/modules)
 - [NestJS Custom Providers — Official Documentation](https://docs.nestjs.com/fundamentals/custom-providers)
 
+## ลองทำเอง
+
+เริ่มจาก `HealthModule` เปล่า เพิ่ม `HealthController` ใน `controllers` แล้ววาดเส้นว่า root module นำเข้าโมดูลนี้ที่ใด ควรตามจากจุดเริ่มแอปถึงผู้รับ request ได้
+
 ## เช็กตัวเอง
 
 - `imports`, `controllers`, `providers`, `exports` ต่างกันอย่างไร?

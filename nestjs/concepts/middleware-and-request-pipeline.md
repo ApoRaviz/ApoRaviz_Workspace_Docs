@@ -328,6 +328,10 @@ lint ไฟล์ Middleware และ Module ที่ลงทะเบีย�
 - [Backend E2E Test ด้วย Jest และ Supertest](backend-e2e-test.md)
 - [Dependency Injection](dependency-injection.md)
 
+## ลองทำเอง
+
+ลองขีดทับ `next()` ใน middleware บนกระดาษ ถ้าไม่ได้จบ response เองด้วย คำขอจะค้างและยังไปไม่ถึง controller ลองชี้ว่าต้องส่งต่อที่บรรทัดใด
+
 ## เช็กตัวเอง
 
 - ทำไมต้องลงทะเบียน `finish` callback ก่อนเรียก `next()`?

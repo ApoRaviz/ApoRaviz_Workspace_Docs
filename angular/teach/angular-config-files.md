@@ -812,6 +812,10 @@ diff จาก format ลดความสับสน
 - อย่าแก้ `tsconfig.json` กลางถ้าปัญหาเกิดเฉพาะ test หรือ app target
 - อย่าเก็บ command เฉพาะ repo ไว้ใน docs กลาง ให้จดใน project docs แทน
 
+## ลองทำเอง
+
+สมมติว่าต้องเพิ่ม script สำหรับ build เปิด `package.json` เพื่อตามชื่อ script แล้วหา target ใน `angular.json` ควรบอกได้ทั้งคำสั่งและตำแหน่งไฟล์เริ่มต้น
+
 ## เช็กตัวเอง
 
 - ถ้าอยากรู้ว่า `npm run build` ทำอะไร ต้องเริ่มอ่านไฟล์ไหน

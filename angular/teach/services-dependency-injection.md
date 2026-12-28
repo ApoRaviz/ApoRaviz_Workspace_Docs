@@ -132,3 +132,15 @@ if (!this.isBrowser || typeof IntersectionObserver === 'undefined') {
 - SSR/prerender รันบน server ที่ไม่มี browser APIs
 - test environment อาจไม่มี API บางตัว
 - guard ทำให้ build/test เสถียรกว่า
+
+## ลองทำเอง
+
+ให้ component สองตัวใช้ service ร่วมกัน วาดว่าตัวไหนขอ dependency ผ่าน `inject()` และจุดใดลงทะเบียน provider
+
+## เช็กตัวเอง
+
+ถ้า service เป็น `providedIn: 'root'` แต่ component แต่ละตัวประกาศ provider ของตัวเอง ยังได้ instance เดียวกันไหม แต่ละ injector จะให้ instance ของตัวเอง
+
+## จำสั้น ๆ
+
+[Inject](../concepts/inject.md) ขอ dependency ส่วนตำแหน่ง provider กำหนดขอบเขตการใช้ร่วมกัน

@@ -189,6 +189,10 @@ Nest CLI scaffold อาจมี `AppController` ที่สร้าง `GET 
 - [NestJS Commands](../commands.md)
 - [NestJS Controllers — Official Documentation](https://docs.nestjs.com/controllers)
 
+## ลองทำเอง
+
+สมมติว่าไม่มี global prefix เปลี่ยน `@Get()` เป็น `@Get('live')` ในตัวอย่าง ลองประกอบ URL ที่ต้องเรียก ผลที่คาดคือ `GET /health/live` ส่วนชื่อเมธอด TypeScript ยังใช้ชื่อเดิมได้
+
 ## เช็กตัวเอง
 
 - `@Controller('health')` กับ `@Get('ready')` รวมเป็น route ใด?

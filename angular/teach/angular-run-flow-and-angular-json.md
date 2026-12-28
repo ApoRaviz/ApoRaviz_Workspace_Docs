@@ -372,6 +372,10 @@ rg '"build"|"serve"|"test"|"browser"|"server"|"ssr"|"defaultConfiguration"' angu
 - `public/` มักเป็น static asset ที่ copy ไปกับ build
 - ถ้า GitHub Pages asset หาย ให้ดู `base-href` และ output folder
 
+## ลองทำเอง
+
+เลือกหนึ่ง project ใน `angular.json` แล้วตาม `serve` ไปยัง `buildTarget` ของ configuration ที่เลือก ตรวจว่าชื่อ project และ target ตรงกับที่ตั้งใจก่อนตามไปยังไฟล์เริ่มต้นของ browser
+
 ## Self-check
 
 ลองตอบเอง:

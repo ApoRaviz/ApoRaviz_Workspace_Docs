@@ -200,7 +200,7 @@ ng build --configuration production --base-href /Repo_Name/
 npx ng build --configuration production --base-href /Repo_Name/
 ```
 
-ตัวอย่าง:
+ตรวจด้วย `npm run` ก่อน ถ้ามีสคริปต์นี้และ path ตรงกับเว็บจึงใช้ได้ ถ้าไม่มีให้ใช้ [วิธีส่งตัวเลือกให้ build](teach/cicd-github-pages.md#github-pages-base-href)
 
 ```bash
 npm run build:gh-pages

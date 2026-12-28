@@ -32,7 +32,7 @@ description: สารบัญความรู้ แยกตาม Frontend
 | PostgreSQL และภาพรวมฐานข้อมูล | [Database Overview](./postgresql/) |
 | ทดลองฐานข้อมูลในเครื่อง | [PostgreSQL ครั้งแรกผ่าน Docker](./postgresql/teach/postgresql-first-run-with-docker.md) |
 | แอปคุยกับฐานข้อมูลอย่างไร | [ORM และการเข้าถึงฐานข้อมูล](./postgresql/teach/orm-and-database-access.md) |
-| Key, constraint, index และ transaction | [แนวคิดทั้งหมด](./postgresql/concepts/) · [ทบทวนเร็ว](./postgresql/memory-aids.md) |
+| Key, constraint, index และ transaction | [Primary Key](./postgresql/concepts/primary-key.md) · [Foreign Key](./postgresql/concepts/foreign-key.md) · [แนวคิดทั้งหมด](./postgresql/concepts/) · [ทบทวนเร็ว](./postgresql/memory-aids.md) |
 
 ## เครื่องมือพัฒนา
 
@@ -40,6 +40,7 @@ description: สารบัญความรู้ แยกตาม Frontend
 | --- | --- | --- |
 | **Git** — ประวัติการเปลี่ยนแปลงและทำงานร่วมกัน | [ภาพรวม](./git/) · [แนวคิด](./git/concepts/) | [ทบทวนเร็ว](./git/memory-aids.md) · [คำสั่ง](./git/commands.md) |
 | **Docker** — รันบริการและจัดการ container | [ภาพรวม](./docker/) · [Docker Desktop UI](./docker/docker-desktop-ui.md) | [คำสั่ง](./docker/commands.md) |
+| **Inno Setup** — สร้างตัวติดตั้ง Windows | [เส้นทางเรียน](./inno-setup/) · [สร้าง Setup.exe](./inno-setup/first-installer.md) | [PowerShell](./inno-setup/powershell.md) · [แก้ปัญหา](./inno-setup/troubleshooting.md) |
 | **Claude Code** — เครื่องมือช่วยพัฒนา | [ภาพรวมและคำสั่ง](./claude/) | [Skill / Plugin / MCP](./claude/extensions.md) |
 | **VitePress** — ดูแลเว็บเอกสารนี้ | [คู่มือเขียนและรันเว็บ](./vitepress/) | [คำสั่ง](./vitepress/commands.md) |
 

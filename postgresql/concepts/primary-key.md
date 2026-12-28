@@ -14,7 +14,7 @@ primary key = เลขประจำตัวของแถวนั้น
 
 primary key คือค่าหลักที่ใช้บอกว่า row นี้คือ row ไหน
 
-ใน table หนึ่ง ๆ แต่ละ row ต้องมี primary key ไม่ซ้ำกัน
+เมื่อกำหนด primary key แล้ว ค่าของคีย์ทั้งชุดต้องไม่ซ้ำกันในแต่ละแถว
 
 ตัวอย่าง:
 
@@ -28,7 +28,7 @@ invite_tokens.id = ตัวตนของ invite token record
 
 Primary key คือ constraint ที่ระบุ column หรือชุด column สำหรับ identify row แบบ unique และ not null
 
-โดยทั่วไป table หนึ่งมี primary key หลักหนึ่งชุด
+PostgreSQL ให้กำหนด [primary key](https://www.postgresql.org/docs/current/ddl-constraints.html#DDL-CONSTRAINTS-PRIMARY-KEYS) ได้สูงสุดหนึ่งชุดต่อตาราง จะสร้างตารางโดยยังไม่กำหนดก็ได้
 
 ## ตัวอย่างสั้นที่สุด
 
@@ -66,6 +66,10 @@ table อื่นจึงควรอ้าง `users.id` ไม่ใช่�
 - [Foreign Key](foreign-key.md)
 - [Unique Constraint](unique-constraint.md)
 - [PostgreSQL Learning Hub](../index.md)
+
+## ลองทำเอง
+
+ให้สองแถวมีชื่อเหมือนกัน แต่ `id` ต่างกัน แล้วเปลี่ยนให้ `id` ซ้ำกัน กรณีแรกผ่านกฎ primary key บน `id` ส่วนกรณีหลังต้องถูกปฏิเสธ
 
 ## เช็กตัวเอง
 

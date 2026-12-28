@@ -67,8 +67,9 @@ date '+%Y-%m-%d %Z %z'
 เจอ NestJS-specific pattern             -> nestjs/
 เจอ Fastify decision/pattern            -> backend/fastify.md
 เจอ PostgreSQL/Supabase concept         -> postgresql/ หรือ backend/
+เจอขั้นตอนสร้าง Windows Installer       -> inno-setup/
 เจอ Git command                         -> git/commands.md
-เจอ VitePress command/site rule         -> vitepress/
+เจอ VitePress command/site rule         -> vitepress/ (วิธีเพิ่มบทอยู่ใน vitepress/index.md)
 เจอ rule เริ่มโปรเจกต์                 -> NEW_PROJECT_GUIDE.md
 เจอ step เริ่มงาน                       -> PROJECT_START_HERE.md
 เจอแผนระดับ workspace                  -> WORKSPACE_PLAN.md

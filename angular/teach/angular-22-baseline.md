@@ -12,7 +12,7 @@
 
 ## สถานะ Release
 
-Angular 22 ออกวันที่ 2026-06-03 และเป็น active release ปัจจุบัน
+Angular 22 ออกวันที่ 2026-06-03 บทนี้อธิบายรุ่นที่ workspace เลือก ดู [รอบการสนับสนุน](https://angular.dev/reference/releases) เมื่อต้องตัดสินใจอัปเกรด
 
 ความหมายใน workspace:
 
@@ -167,6 +167,18 @@ Angular 22 ปรับ animation และ browser integration หลายจ�
 - [ ] `npm run build` ผ่าน
 - [ ] search docs แล้วไม่เหลือ wording ที่ทำให้เข้าใจว่า version เก่าคือ current baseline
 - [ ] ถ้าเจอ Angular concept ใหม่ที่ทุกโปรเจกต์ควรรู้ ให้เพิ่มกลับมาที่ `ApoRaviz_Workspace_Docs/angular/teach/`
+
+## ลองทำเอง
+
+เทียบ `node -v` กับ `.nvmrc` แล้วตรวจ `npm ls @angular/core typescript --depth=0` ในโครงการที่ติดตั้ง dependency แล้ว แยกค่าที่ติดตั้งออกจากช่วงใน `package.json`
+
+## เช็กตัวเอง
+
+ถ้ารุ่นที่ติดตั้งต่างจากแนวทางกลาง จะเปิดไฟล์ไหนก่อน ตรวจ lockfile ของโครงการก่อนตัดสินใจเปลี่ยนรุ่น
+
+## จำสั้น ๆ
+
+[Baseline](../../baseline.md) บอกเป้าหมาย ส่วน dependency ที่ติดตั้งบอกสภาพที่กำลังทดสอบ
 
 ## Sources
 

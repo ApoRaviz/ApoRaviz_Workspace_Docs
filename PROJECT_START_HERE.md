@@ -64,8 +64,7 @@ Workspace Baseline  = โปรเจกต์ใหม่ควรเริ่�
 - [ ] ระบุว่าโปรเจกต์นี้แก้ปัญหาอะไร
 - [ ] ระบุ user หลัก
 - [ ] ระบุ first usable flow
-- [ ] stamp bootstrap templates (`AGENTS.md`/`CLAUDE.md`/`README.md`) จาก `templates/project-bootstrap/` + เพิ่ม `.nvmrc`
-- [ ] `README.md` บังคับ (ทำอะไร / รันยังไง / สถานะ)
+- [ ] ใช้ [ชุดเริ่มต้น](templates/project-bootstrap/index.md) ตาม [New Project Guide](NEW_PROJECT_GUIDE.md) เปิด `AGENTS.md` และตามลิงก์จาก `README.md` ไป `docs/HANDOFF.md` ตรวจ `CLAUDE.md` และ `.nvmrc` ด้วย
 - [ ] docs อื่น (`progress.md`, `docs/product-spec.md`, `implementation-plan.md`, `commands.md`, `design-direction.md`, `architecture.md`) = optional เพิ่มเมื่อจำเป็น (ดู `NEW_PROJECT_GUIDE.md`)
 - [ ] ถ้ามีบทเรียน reusable จากงานจริง ให้ซึมเข้าหน้า topic ที่เกี่ยวข้องใน `ApoRaviz_Workspace_Docs` เป็นตัวอย่าง
 

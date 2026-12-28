@@ -71,6 +71,10 @@ try {
 2. เมื่อไรควรเลือก transaction-level lock?
 3. Advisory lock ทำให้ไม่ต้องมี idempotency แล้วหรือไม่?
 
+## อ่านต่อจากตัวอย่าง
+
+เทียบกับ [Transaction](database-transaction.md) เพื่อเลือกว่าต้องถือ lock ถึงจุดใด
+
 ## จำสั้น ๆ
 
 ```text

@@ -1,5 +1,13 @@
 import type { DefaultTheme } from 'vitepress';
 
+import { lessonPager, tutorials } from './learning-paths.mts';
+
+function tutorial(section: string): DefaultTheme.SidebarItem {
+  const items = tutorials.get(section);
+  if (!items) throw new Error('No tutorial defined for ' + section);
+  return { text: 'บทเรียนตามลำดับ', collapsed: false, items };
+}
+
 // Keep the library switcher visible without repeating unrelated lesson trees.
 const library: DefaultTheme.SidebarItem = {
   text: 'ห้องสมุดความรู้',
@@ -16,6 +24,8 @@ export const sidebar: DefaultTheme.Sidebar = {
       text: 'Angular',
       items: [
         { text: 'ภาพรวม', link: '/angular/' },
+        { text: 'สารบัญบทเรียน', link: '/angular/teach/' },
+        tutorial('/angular/'),
         { text: 'ทบทวนเร็ว', link: '/angular/memory-aids' },
         {
           text: 'เข้าใจแนวคิด',
@@ -38,33 +48,6 @@ export const sidebar: DefaultTheme.Sidebar = {
             { text: 'Hydration', link: '/angular/concepts/hydration' },
             { text: 'ViewEncapsulation', link: '/angular/concepts/view-encapsulation' },
             { text: 'Wireframe', link: '/angular/concepts/wireframe' }
-          ]
-        },
-        {
-          text: 'บทเรียนลงมือทำ',
-          collapsed: true,
-          items: [
-            { text: 'บทเรียนทั้งหมด', link: '/angular/teach/' },
-            { text: 'Angular 22 Baseline', link: '/angular/teach/angular-22-baseline' },
-            { text: 'TypeScript in Angular', link: '/angular/teach/typescript-in-angular' },
-            {
-              text: 'Angular Run Flow and angular.json',
-              link: '/angular/teach/angular-run-flow-and-angular-json'
-            },
-            { text: 'Angular Config Files', link: '/angular/teach/angular-config-files' },
-            { text: 'Component Structure and Data Flow', link: '/angular/teach/component-structure-data-flow' },
-            { text: 'Reactive State and Signals', link: '/angular/teach/reactive-signals' },
-            { text: 'Services and DI', link: '/angular/teach/services-dependency-injection' },
-            { text: 'HttpClient and HTTP Unit Test', link: '/angular/teach/http-client-and-http-testing' },
-            {
-              text: 'Data Binding, UI State and Component Test',
-              link: '/angular/teach/data-binding-ui-state-and-component-testing'
-            },
-            { text: 'App Config, SSR and Hydration', link: '/angular/teach/app-config-ssr-hydration' },
-            { text: 'Browser APIs and SSR Safety', link: '/angular/teach/browser-apis-ssr-safety' },
-            { text: 'Tailwind CSS v4', link: '/angular/teach/tailwind-css-v4' },
-            { text: 'Unit Test and Regression Safety', link: '/angular/teach/unit-test-regression' },
-            { text: 'CI/CD and GitHub Pages', link: '/angular/teach/cicd-github-pages' }
           ]
         },
         {
@@ -123,6 +106,7 @@ export const sidebar: DefaultTheme.Sidebar = {
       text: 'Node.js',
       items: [
         { text: 'ภาพรวม', link: '/nodejs/' },
+        tutorial('/nodejs/'),
         { text: 'คำสั่ง', link: '/nodejs/commands' },
         {
           text: 'เข้าใจแนวคิด',
@@ -133,18 +117,6 @@ export const sidebar: DefaultTheme.Sidebar = {
             { text: '.env File', link: '/nodejs/concepts/dotenv-file' },
             { text: 'Secret', link: '/nodejs/concepts/secret' }
           ]
-        },
-        {
-          text: 'บทเรียนลงมือทำ',
-          collapsed: true,
-          items: [
-            { text: 'Node and npm Version Check', link: '/nodejs/teach/06-node-npm-version-check' },
-            { text: 'CLI File Processing', link: '/nodejs/teach/01-cli-file-processing' },
-            { text: 'CLI Arguments and Errors', link: '/nodejs/teach/03-cli-arguments-and-errors' },
-            { text: 'Streams and Backpressure', link: '/nodejs/teach/02-node-stream-backpressure' },
-            { text: 'File Backup Safety', link: '/nodejs/teach/04-file-backup-safety' },
-            { text: 'Test and Temp Files', link: '/nodejs/teach/05-node-test-temp-files' }
-          ]
         }
       ]
     }
@@ -154,31 +126,7 @@ export const sidebar: DefaultTheme.Sidebar = {
       text: 'NestJS',
       items: [
         { text: 'ภาพรวม', link: '/nestjs/' },
-        { text: 'Nest CLI & Project Structure', link: '/nestjs/nest-cli-project-structure' },
-        {
-          text: 'ประกอบ API',
-          items: [
-            { text: 'Module', link: '/nestjs/concepts/module' },
-            { text: 'Controller', link: '/nestjs/concepts/controller' },
-            { text: 'Service', link: '/nestjs/concepts/service' },
-            { text: 'Dependency Injection', link: '/nestjs/concepts/dependency-injection' }
-          ]
-        },
-        {
-          text: 'Request Pipeline',
-          items: [
-            { text: 'Middleware & Request Pipeline', link: '/nestjs/concepts/middleware-and-request-pipeline' },
-            { text: 'Exception Filter', link: '/nestjs/concepts/exception-filter' },
-            { text: 'CORS Configuration & Testing', link: '/nestjs/concepts/cors-configuration-and-testing' }
-          ]
-        },
-        {
-          text: 'Testing',
-          items: [
-            { text: 'Unit Test with Jest', link: '/nestjs/concepts/unit-test' },
-            { text: 'Backend E2E Test', link: '/nestjs/concepts/backend-e2e-test' }
-          ]
-        },
+        tutorial('/nestjs/'),
         { text: 'แนวคิดทั้งหมด', link: '/nestjs/concepts/' },
         { text: 'คำสั่ง', link: '/nestjs/commands' }
       ]
@@ -189,9 +137,8 @@ export const sidebar: DefaultTheme.Sidebar = {
       text: 'ASP.NET Core',
       items: [
         { text: 'ภาพรวม', link: '/aspnet-core/' },
-        { text: 'คำสั่ง', link: '/aspnet-core/commands' },
-        { text: 'Foundations & Project Structure', link: '/aspnet-core/foundations-and-project-structure' },
-        { text: 'Integration Test with xUnit', link: '/aspnet-core/integration-testing-with-xunit' }
+        tutorial('/aspnet-core/'),
+        { text: 'คำสั่ง', link: '/aspnet-core/commands' }
       ]
     }
   ],
@@ -200,18 +147,8 @@ export const sidebar: DefaultTheme.Sidebar = {
       text: 'PostgreSQL',
       items: [
         { text: 'ภาพรวม', link: '/postgresql/' },
+        tutorial('/postgresql/'),
         { text: 'ทบทวนเร็ว', link: '/postgresql/memory-aids' },
-        {
-          text: 'บทเรียนลงมือทำ',
-          collapsed: true,
-          items: [
-            {
-              text: 'PostgreSQL ครั้งแรกผ่าน Docker',
-              link: '/postgresql/teach/postgresql-first-run-with-docker'
-            },
-            { text: 'ORM และการเข้าถึงฐานข้อมูล', link: '/postgresql/teach/orm-and-database-access' }
-          ]
-        },
         {
           text: 'เข้าใจแนวคิด',
           collapsed: true,
@@ -236,6 +173,15 @@ export const sidebar: DefaultTheme.Sidebar = {
         { text: 'ภาพรวม', link: '/docker/' },
         { text: 'คำสั่ง', link: '/docker/commands' },
         { text: 'Docker Desktop UI', link: '/docker/docker-desktop-ui' }
+      ]
+    }
+  ],
+  "/inno-setup/": [library,
+    {
+      text: 'Inno Setup',
+      items: [
+        { text: 'เส้นทางเรียน', link: '/inno-setup/' },
+        tutorial('/inno-setup/')
       ]
     }
   ],
@@ -325,3 +271,15 @@ export const sidebar: DefaultTheme.Sidebar = {
     }
   ],
 };
+
+// Keep reference pages out of lesson sequences, including links in the library switcher.
+export function pageNavigation(relativePath: string) {
+  const route = '/' + relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '');
+  const section = '/' + route.split('/')[1] + '/';
+  if (!Object.hasOwn(sidebar, section)) return;
+  const lessons = tutorials.get(section) ?? [];
+  if (route === section || route === '/angular/teach/') {
+    return { prev: false, next: lessons[0] ?? false };
+  }
+  return lessonPager(route, lessons);
+}

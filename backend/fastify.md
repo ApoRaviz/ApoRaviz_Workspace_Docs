@@ -147,6 +147,10 @@ Fastify webhook prototype
 4. ถ้าเริ่ม Fastify แล้วอยากย้ายไป NestJS ควรแยก logic แบบไหน
 5. Fastify กับ PostgreSQL ทำหน้าที่ต่างกันอย่างไร
 
+## อ่านต่อจากตัวอย่าง
+
+ถ้ากำลังเลือก framework สำหรับ webhook ให้ไล่ [เส้นทาง request ของ LINE](line-oa-webhook.md) ก่อนเลือกเครื่องมือ
+
 ## สรุปจำสั้น ๆ
 
 ```text

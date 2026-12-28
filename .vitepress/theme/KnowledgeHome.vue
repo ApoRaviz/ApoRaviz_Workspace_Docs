@@ -10,7 +10,7 @@ const topics = [
   { number: '01', name: 'Frontend', title: 'จากหน้าจอ สู่การโต้ตอบ', description: 'Component, state และ styling ที่ประกอบเป็นแอป', links: [{ name: 'Angular', href: '/angular/' }, { name: 'Tailwind CSS', href: '/angular/tailwind/' }], mark: '</>' },
   { number: '02', name: 'Backend', title: 'เข้าใจระบบเบื้องหลัง', description: 'Request, API และ logic ที่ทำให้ข้อมูลเดินทาง', links: [{ name: 'พื้นฐาน API', href: '/backend/' }, { name: 'Node.js', href: '/nodejs/' }, { name: 'NestJS', href: '/nestjs/' }, { name: 'ASP.NET Core', href: '/aspnet-core/' }], mark: '{ }' },
   { number: '03', name: 'Database', title: 'ออกแบบข้อมูลให้มั่นใจ', description: 'ความสัมพันธ์ ความถูกต้อง และการเข้าถึงข้อมูล', links: [{ name: 'PostgreSQL', href: '/postgresql/' }, { name: 'ORM', href: '/postgresql/teach/orm-and-database-access' }], mark: '[ ]' },
-  { number: '04', name: 'Developer tools', title: 'ทำงานอย่างเป็นระบบ', description: 'เก็บประวัติ รันบริการ และดูแลสภาพแวดล้อม', links: [{ name: 'Git', href: '/git/' }, { name: 'Docker', href: '/docker/' }], mark: '>_' },
+  { number: '04', name: 'Developer tools', title: 'ทำงานอย่างเป็นระบบ', description: 'เก็บประวัติ รันบริการ และสร้างตัวติดตั้ง', links: [{ name: 'Git', href: '/git/' }, { name: 'Docker', href: '/docker/' }, { name: 'Inno Setup', href: '/inno-setup/' }], mark: '>_' },
 ];
 const recall = [
   { name: 'Angular', href: '/angular/memory-aids' },

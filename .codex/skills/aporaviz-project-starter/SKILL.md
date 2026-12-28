@@ -77,15 +77,17 @@ For a new `ApoRaviz_*` project, do this in order:
 2. Check `_docs/NEW_PROJECT_GUIDE.md` for the current baseline.
 3. Decide what belongs in the project repo vs `_docs`.
 4. Scaffold the repo/app only after the purpose and docs shape are clear.
-5. **Stamp the bootstrap templates** from `_docs/templates/project-bootstrap/` into the new repo: `AGENTS.template.md` -> `AGENTS.md`, `CLAUDE.template.md` -> `CLAUDE.md`, `README.template.md` -> `README.md`. Fill every `[[placeholder]]` and add a `.nvmrc` (major version only, e.g. `24`).
+5. Follow NEW_PROJECT_GUIDE.md and templates/project-bootstrap/index.md. Put HANDOFF.template.md in docs/HANDOFF.md. Keep CLAUDE.md and .nvmrc, fill placeholders, and check the README link to the handoff.
 6. Run build/test when possible.
 7. Update `_docs` only when genuinely new reusable learning appears (more in learning mode, deltas-only in build mode).
 
 ## Default Project Docs
 
-A new app repo requires only `README.md` (what it does, how to run, status). Add other docs only when the project actually needs them:
+Use NEW_PROJECT_GUIDE.md for required files. Keep additional documents tied to project needs.
 
 ```text
+AGENTS.md                = working agreement
+docs/HANDOFF.md          = evidence and next checks
 README.md                = required (what it does, how to run, status)
 progress.md              = optional
 docs/product-spec.md     = optional, when scope grows
@@ -199,12 +201,12 @@ project should update _docs when reusable learning appears
 
 ## Git And Push Practice
 
-For new repos:
+Follow WORKSPACE_RULES.md for publishing authorization. For a new repo, when asked to commit, review each path first.
 
 ```bash
 git init
 git status --short --branch
-git add README.md docs progress.md
+git add AGENTS.md README.md docs/HANDOFF.md CLAUDE.md .nvmrc
 git commit -m "Initialize project docs"
 ```
 

@@ -183,10 +183,16 @@ code อาจรันบน server ก่อนถึง browser
 
 ## Project Page บน GitHub Pages
 
-ถ้า deploy ด้วย GitHub Pages แบบ project site ต้องตั้ง `base-href`
+เมื่อใช้หน้า static ใต้ path ของ repo ให้ตรวจ [ฐาน URL และตำแหน่ง artifact](cicd-github-pages.md#github-pages-base-href) ถ้าฐานผิด browser อาจหา JS/CSS ไม่พบแม้จะสร้าง HTML สำเร็จ
 
-```bash
-ng build --configuration production --base-href /Repo_Name/
-```
+## ลองทำเอง
 
-ถ้าไม่ตั้ง path นี้ browser อาจหา JS/CSS ผิดตำแหน่ง เพราะ URL จริงอยู่ใต้ path ของ repo
+หน้าแรกมี HTML ก่อนโหลด JavaScript แล้วผู้ใช้กดปุ่มได้หลังแอปเริ่มทำงาน ลองแยกว่าใครสร้าง HTML และ Angular ฝั่ง browser นำอะไรกลับมาใช้
+
+## เช็กตัวเอง
+
+แค่เห็น HTML บอกได้ไหมว่า server สร้างต่อ request ยังบอกไม่ได้ เพราะ prerender สร้างไว้ตอน build ได้เช่นกัน
+
+## จำสั้น ๆ
+
+SSR และ prerender ต่างกันที่เวลาสร้างหน้า ส่วน [hydration](../concepts/hydration.md) ช่วยให้ Angular ใช้ DOM เดิมต่อ

@@ -153,6 +153,10 @@ writer.ts      = เขียน output/backup
 - ไม่ควรให้ core logic อ่าน `process.argv` เอง
 - error message ควรบอก user ว่าแก้ตรงไหน ไม่ใช่โชว์ stack trace อย่างเดียว
 
+## ลองทำเอง
+
+ตัด `--no-backup` ออกจากคำสั่งตัวอย่าง แล้วเขียน `process.argv.slice(2)` บนกระดาษ ควรเหลือ `input/order.txt`, `--output` และ `output` ตามลำดับ ตัวคั่น `--` ของ npm ไม่ใช่ชื่อไฟล์
+
 ## Self-check
 
 ลองตอบเอง:

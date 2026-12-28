@@ -271,6 +271,10 @@ readFileSync('file.txt', 'utf8');
 - Angular ไม่ได้ต้องใช้ Node version สูงสุดเสมอไป ต้องใช้ version ที่อยู่ใน compatibility range
 - Node 26 ใหม่กว่า Node 24 แต่ไม่ได้แปลว่าควรรีบใช้ ถ้า workspace baseline ยังล็อก Node 24 LTS อยู่
 
+## ลองทำเอง
+
+เปิด terminal ใน editor และอีกหน้าต่างที่ root เดียวกัน เทียบ `node -v`, `npm -v` และตำแหน่ง executable ด้วย `Get-Command node,npm` ใน PowerShell หรือ `command -v node npm` ใน shell แบบ Unix ถ้ารุ่นต่างกัน ให้เทียบ PATH ก่อนแก้ dependency
+
 ## Self-check
 
 ลองตอบเอง:

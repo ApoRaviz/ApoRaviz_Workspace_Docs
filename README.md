@@ -28,7 +28,14 @@
 ```bash
 npm install
 npm run docs:dev
+```
+
+หยุด dev server แล้วตรวจเว็บที่สร้างจากไฟล์ล่าสุด
+
+```bash
+npm test
 npm run docs:build
+npm run docs:check-links
 ```
 
 รายละเอียดแต่ละคำสั่งและความต่างของ shell อยู่ใน [VitePress Commands](./vitepress/commands.md) วิธีเขียนบทความและเพิ่มหน้าอยู่ใน [VitePress Guide](./vitepress/)

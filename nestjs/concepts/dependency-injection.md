@@ -332,6 +332,10 @@ constructor = class ผู้ใช้ประกาศว่าต้องก
 - [NestJS Providers — Official Documentation](https://docs.nestjs.com/providers)
 - [NestJS Injection Scopes — Official Documentation](https://docs.nestjs.com/fundamentals/injection-scopes)
 
+## ลองทำเอง
+
+วาดเส้นจาก `UsersController` ไปยัง provider ที่ฉีดผ่าน constructor ลองแทน provider ในชุดทดสอบด้วยตัวจำลอง ควรเปลี่ยนพฤติกรรมที่ส่งกลับได้โดยไม่แก้ controller
+
 ## เช็กตัวเอง
 
 - ใครเป็นผู้เรียก `new Service()` เมื่อใช้ Nest DI?

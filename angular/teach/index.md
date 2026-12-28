@@ -6,7 +6,9 @@
 
 ## Lessons — ลำดับที่ควรอ่าน
 
-> ชื่อไฟล์ไม่มีเลขนำหน้า (เป็น topic slug ล้วน) — **ลำดับการอ่านคือ 1-14 ตาม stage ด้านล่าง** ที่จัดไว้ในหน้านี้ + sidebar เท่านั้น ลำดับอยู่ที่ presentation ไม่ผูกกับชื่อไฟล์ เวลาจัดใหม่จึงแก้แค่ที่นี่ (ดู No Number Prefix Rule ใน `../../TEACHING_RULES.md`)
+จัดลำดับบทจากพื้นฐานจนถึงการทดสอบและเผยแพร่ เลือกอ่านตามช่วงหรือเปิด [แนวคิด](../concepts/) กับ [คำสั่ง](../commands.md) เมื่อต้องการทบทวน
+
+<!-- tutorial:start -->
 
 **Stage 1 — Foundation (เข้าใจโปรเจกต์ก่อนเขียน code)**
 
@@ -36,6 +38,8 @@
 
 13. [Unit Test และ Regression Safety](unit-test-regression.md)
 14. [CI/CD และ GitHub Pages](cicd-github-pages.md)
+
+<!-- tutorial:end -->
 
 ## How to Read with Real Projects
 

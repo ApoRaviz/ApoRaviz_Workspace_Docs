@@ -229,6 +229,10 @@ Service ไม่จำเป็นต้องเขียน query database �
 - [NestJS Commands](../commands.md)
 - [NestJS Providers — Official Documentation](https://docs.nestjs.com/providers)
 
+## ลองทำเอง
+
+ลองเขียนผลที่คาดเมื่อเรียก `HealthService.getHealth` ผ่าน instance ของ service ควรได้ `{ status: 'ok' }` แม้ยังไม่มี HTTP request จุดที่กำหนด URL อยู่ที่ [Controller](controller.md)
+
 ## เช็กตัวเอง
 
 - เพราะเหตุใด Service อยู่ใน `providers` แต่ Controller อยู่ใน `controllers`?

@@ -402,6 +402,14 @@ Kestrel
 - `bin/` และ `obj/` เป็น generated output ควร ignore ใน Git
 - Middleware อาจตอบ response ก่อนถึง Controller ได้ เช่น HTTPS redirect
 
+## ลองทำเอง
+
+ไล่เส้นทางจาก `[HttpGet]` ของ action กลับไปหา `[Route]` แล้วตรวจ `MapControllers()` ใน `Program.cs` สำหรับตัวอย่างที่ใช้ attribute routing
+
+## เช็กตัวเอง
+
+ถ้าเหลือแค่ `AddControllers()` จุดใดหายไป ลองชี้จุดที่ลงทะเบียนบริการและจุดที่ผูก endpoint แล้วออกแบบ [การทดสอบ HTTP](integration-testing-with-xunit.md)
+
 ## สรุปจำสั้น ๆ
 
 ```text

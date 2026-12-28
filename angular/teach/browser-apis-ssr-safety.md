@@ -109,3 +109,15 @@ this.revealObserver?.unobserve(entry.target);
 - [ ] cleanup observer/timer/listener
 - [ ] มี test ถ้า browser API คุม behavior สำคัญ
 - [ ] อย่าเขียน DOM selector แทน Angular state ถ้าใช้ reactive template ได้
+
+## ลองทำเอง
+
+วาดลำดับเข้าและออกจากหน้าที่มี `IntersectionObserver` ตอน render บน server ต้องไม่มีการสร้าง observer และเมื่อออกจากหน้าฝั่ง browser ควรเรียก `disconnect()`
+
+## เช็กตัวเอง
+
+ถ้าใส่ guard แล้ว callback ยังทำงานหลังออกจากหน้า ให้ตรวจ cleanup ตอนทำลาย component
+
+## จำสั้น ๆ
+
+[Guard](../concepts/ssr-browser-guard.md) คุมจุดเริ่ม ส่วน cleanup คุมจุดจบ

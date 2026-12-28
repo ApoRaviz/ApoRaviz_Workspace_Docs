@@ -137,6 +137,10 @@ test('reading a missing file reports ENOENT', async () => {
 - temp folder ทำให้ test ไม่ขึ้นกับไฟล์จริงในเครื่อง
 - test error case สำคัญพอ ๆ กับ test happy path
 
+## ลองทำเอง
+
+ออกแบบ test สองกรณีที่ใช้ชื่อไฟล์เดียวกันแต่เนื้อหาต่างกัน ให้แต่ละ test สร้าง temp ของตัวเอง สลับลำดับรันแล้วควรได้ผลเดิม และล้างเฉพาะ temp ที่แต่ละ test สร้างแม้ assertion ล้มเหลว
+
 ## Self-check
 
 ลองตอบเอง:

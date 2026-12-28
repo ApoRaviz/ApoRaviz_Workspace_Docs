@@ -20,7 +20,7 @@
 - Stack: [[ยึด default จาก ../ApoRaviz_Workspace_Docs/WORKSPACE_RULES.md — Angular + Tailwind / NestJS / PostgreSQL ฯลฯ]]
 - สถานะ: [[phase/step ปัจจุบัน]]
 
-รายละเอียดเต็มอยู่ใน `README.md`
+อ่าน [วิธีรัน](README.md) และ [คู่มือรับช่วง](docs/HANDOFF.md) แล้วตรวจ branch, HEAD และงานค้างก่อนใช้ข้อสรุปเดิม
 
 ## Workspace Rule (อ่าน doc กลางเสมอ)
 

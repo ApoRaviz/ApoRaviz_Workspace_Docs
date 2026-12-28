@@ -13,4 +13,4 @@
 - บทบาทและขั้นตอน Knowledge Sync ให้ยึด [Teaching Rules — Interactive Session Rule](./TEACHING_RULES.md#interactive-session-rule) ตามงานที่ได้รับ ไม่กำหนดให้ Claude เป็น reviewer บังคับซ้ำที่นี่
 - บังคับ North Star ทุกครั้งที่รีวิว/แก้: topic-first, single-source (ไม่ duplicate — ให้ link), machine-agnostic, และ **PUBLIC repo = ห้ามมี personal context**
 - ก่อนแก้หัวข้อที่มีวันที่/สถานะ ให้ทำตาม Date Check Rule ใน `AI_UPDATE_RULE.md`
-- ถ้าแตะ content ให้ยืนยัน `npm run docs:build` ผ่านก่อนปิดงาน
+- ตรวจงานตาม [คู่มือรับช่วง](docs/HANDOFF.md#ตรวจเมื่อแก้ไข) ก่อนปิดงาน

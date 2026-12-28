@@ -264,13 +264,34 @@ angular/concepts/inject.md
 { text: 'Inject Concept', link: '/angular/concepts/inject' }
 ```
 
-4. รัน build:
+4. ตรวจต้นฉบับและเว็บที่สร้างแล้ว
 
 ```powershell
+npm test
 npm run docs:build
+npm run docs:check-links
 ```
 
 Build ตรวจการ compile Markdown และ dead link ในเนื้อหา จากนั้นใช้ `npm run docs:check-links` ตรวจเมนูและ fragment ในเว็บที่สร้างแล้วด้วย
+
+## Tutorial order
+
+หากต้องการเพิ่มบท ให้ค้นชื่อหัวข้อในคลังก่อน ใช้ URL เดียวแม้จะมีทางเข้าจากทั้ง Concepts และบทเรียน ดูตัวอย่าง [Controller](../nestjs/concepts/controller.md) ที่เปิดจาก [สารบัญเรียน](../nestjs/index.md) กับ [สารบัญแนวคิด](../nestjs/concepts/index.md)
+
+1. เปิด `angular/teach/index.md` สำหรับ Angular หรือ `index.md` ของ Node.js, NestJS, ASP.NET Core, PostgreSQL และ Inno Setup
+2. แก้รายการระหว่างเครื่องหมายด้านล่างเพียงแห่งเดียว ใช้ลิงก์สัมพัทธ์ไปยังไฟล์จริง ตัวอย่างจาก NestJS แบบย่อ
+
+```md
+<!-- tutorial:start -->
+1. [Module](concepts/module.md)
+2. [Controller](concepts/controller.md) → [Service](concepts/service.md)
+<!-- tutorial:end -->
+```
+
+3. เรียงตามตำแหน่งลิงก์จากบนลงล่าง ซ้ายไปขวา หรือใช้ตารางที่คอลัมน์แรกเป็นเลขแบบ [Inno Setup](../inno-setup/index.md) แต่ละแถวต้องมีบทหลัก ลิงก์ที่มี `#` ข้ามไปหัวข้อย่อยได้แต่ไม่เพิ่มบท วางลิงก์ปูพื้นและอ่านต่อไว้นอกช่วง
+4. บันทึกแล้วเริ่ม `npm run docs:dev` ใหม่เพราะ config อ่านสารบัญตอนเริ่ม ตรวจเมนู ปุ่มท้ายบทแรก กลาง สุดท้าย และ [ตรวจเว็บ](commands.md#route-and-link-checks) หลัง build ใหม่
+
+`.vitepress/learning-paths.mts` อ่านรายชื่อสารบัญจาก `syllabi` ถ้าเพิ่มชุดใหม่ให้ลงทะเบียนไฟล์ที่นี่ และใส่ `tutorial('/ชื่อหมวด/')` ในกลุ่มเมนูของ `.vitepress/navigation.mts` หน้าอ้างอิงที่อยู่นอกชุดไม่มีปุ่มไล่บท ใช้เมนูเพื่อกลับภาพรวม
 
 ## เพิ่มเมนู sidebar
 
@@ -281,7 +302,7 @@ Sidebar ของเว็บนี้แยกตามเส้นทางห
 .vitepress/config.mts     = import sidebar และกำหนด nav ด้านบน
 ```
 
-ตัวอย่างกลุ่มสำหรับใส่ใน array ของ `sidebar['/angular/']` โดยเก็บ `library` ซึ่งเป็นทางกลับไปเลือกหัวข้อไว้ด้วย:
+ตัวอย่างกลุ่มอ้างอิงสำหรับใส่ใน array ของ `sidebar['/angular/']` โดยเก็บ `library` ซึ่งเป็นทางกลับไปเลือกหัวข้อไว้ด้วย:
 
 ```ts
 {

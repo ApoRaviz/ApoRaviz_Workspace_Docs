@@ -37,12 +37,16 @@ node:test = test runner ที่มากับ Node.js
 
 เริ่มจากเครื่องมือ แล้วค่อยตามงาน CLI ตั้งแต่รับคำสั่งจนตรวจผล:
 
+<!-- tutorial:start -->
+
 1. [Node And npm Version Check](teach/06-node-npm-version-check.md) — รู้จัก runtime, npm และตรวจเครื่องมือก่อนรัน
 2. [CLI File Processing](teach/01-cli-file-processing.md) — เห็นภาพ parser, flow และไฟล์ด้วยตัวอย่างที่รันได้
 3. [CLI Arguments And Errors](teach/03-cli-arguments-and-errors.md) — รับคำสั่งและบอกสาเหตุเมื่อทำงานไม่ได้
 4. [Node Stream And Backpressure](teach/02-node-stream-backpressure.md) — อ่านและเขียนข้อมูลทีละส่วน
 5. [File Backup Safety](teach/04-file-backup-safety.md) — ดูแลต้นฉบับและ output เมื่อสำเร็จหรือผิดพลาด
 6. [Node Test And Temp Files](teach/05-node-test-temp-files.md) — ตรวจผลซ้ำในพื้นที่ชั่วคราว
+
+<!-- tutorial:end -->
 
 ### Configuration และข้อมูลลับ
 

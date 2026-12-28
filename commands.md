@@ -14,6 +14,7 @@
 ## เปิดบริการในเครื่อง
 
 - [Docker Commands](docker/commands.md) — จัดการ container, image, volume และ port
+- [Inno Setup ผ่าน PowerShell](inno-setup/powershell.md) — สั่ง ISCC สร้างตัวติดตั้ง Windows และตรวจผล
 
 ## บันทึกและส่งงาน
 

@@ -188,6 +188,14 @@ mobile/tablet/desktop ต้องเป็น design เดียวกัน�
 
 `Framer Motion` ไม่ใช่ default ของ Angular project เพราะเป็น React-first
 
+## ลองทำเอง
+
+ใส่ `grid grid-cols-1 md:grid-cols-2` บน container ที่มีลูกสองตัว แล้วปรับความกว้างข้าม breakpoint `md` ควรเปลี่ยนจากหนึ่งเป็นสองคอลัมน์
+
+## เช็กตัวเอง
+
+ถ้าหน้ากว้างแล้วยังเห็นคอลัมน์เดียว ดู computed style ว่า `display` เป็น `grid` และ media query ทำงานหรือยัง เปิด [คู่มือ Tailwind](../tailwind/index.md) เพื่อเทียบคลาส
+
 ## จำสั้น ๆ
 
 ```text

@@ -50,7 +50,8 @@ When the task touches Git or VitePress learning, inspect:
 git/commands.md
 vitepress/index.md
 vitepress/commands.md
-.vitepress/config.mts when menus/sidebar/nav are involved
+vitepress/index.md for tutorial order and navigation
+.vitepress/config.mts for top-level nav, .vitepress/navigation.mts for reference groups
 ```
 
 ## Document Type Rules
@@ -134,8 +135,7 @@ New pages must be discoverable:
 
 - Add concept pages to the relevant concept index.
 - Add labs to `angular/labs/index.md` when Angular labs are added.
-- Add sidebar entries in `.vitepress/config.mts` when the user expects menu visibility.
-- Keep sidebar organized by learning path, not just file list.
+- Follow vitepress/index.md#tutorial-order. Edit the marked Markdown syllabus once for lessons. Link the same page from its concept index when relevant.
 
 ## Teaching Style
 
@@ -187,7 +187,9 @@ Before finishing `_docs` work:
 3. Run VitePress build with the baseline Node (see `baseline.md`) when files changed. Select the version machine-agnostically (macOS `nvm use`, Windows `nvm use <version>`), then:
 
 ```bash
+npm test
 npm run docs:build
+npm run docs:check-links
 ```
 
 4. Check git status inside `_docs`:
@@ -199,7 +201,7 @@ git diff --cached --stat
 
 5. If you edit version-controlled skill files in `_docs/.codex/skills/`, sync the same files to the global Codex skill directory (`~/.codex/skills/`) before finishing, then verify the repo copy and global copy are identical. This prevents Codex from loading stale skill instructions in the next session.
 
-6. If the user asked to push, or has established that `_docs` changes should be pushed when ready, commit and push only intentional `_docs` changes.
+6. Follow WORKSPACE_RULES.md for publishing authorization. Only push on explicit request.
 
 Never stage unrelated modified files such as a stray `package-lock.json` diff unless the task requires it.
 

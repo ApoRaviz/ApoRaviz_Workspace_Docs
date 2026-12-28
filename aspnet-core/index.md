@@ -4,10 +4,16 @@
 
 ## เริ่มอ่านจากตรงไหน
 
-1. [Web Service, Web API และ REST](../backend/concepts/web-service-and-web-api.md) — ปูภาพ HTTP API ก่อนเข้า framework; ข้ามได้ถ้าคุ้นแล้ว
-2. [Foundations & Project Structure](foundations-and-project-structure.md) — แยก C#/.NET/ASP.NET Core, SDK/Runtime/Target Framework, request flow และ File Map
-3. [dotnet CLI Commands](commands.md) — สร้าง ตรวจ build และรัน project พร้อมความหมายของ option
-4. [Integration Test ด้วย xUnit และ WebApplicationFactory](integration-testing-with-xunit.md) — แยก xUnit/Test SDK/TestServer และตาม flow `dotnet test` ตั้งแต่ project ถึง assertion
+ก่อนเริ่ม ถ้ายังไม่คุ้น HTTP อ่าน [Web Service, Web API และ REST](../backend/concepts/web-service-and-web-api.md) เพื่อดูภาพรวมก่อน
+
+<!-- tutorial:start -->
+
+1. [Foundations & Project Structure](foundations-and-project-structure.md) — แยก C#/.NET/ASP.NET Core, SDK/Runtime/Target Framework และตามทางเดินของคำขอ
+2. [Integration Test ด้วย xUnit และ WebApplicationFactory](integration-testing-with-xunit.md) — ตรวจการตอบกลับของ API ตั้งแต่ตั้งค่าโปรเจกต์ถึงจุดที่ยืนยันผล
+
+<!-- tutorial:end -->
+
+เปิด [คำสั่ง dotnet CLI](commands.md) เมื่อต้องสร้างหรือรันโปรเจกต์ ถ้ายังไม่มีชุดทดสอบ ให้เริ่มที่ [สร้าง xUnit test project](commands.md#สร้าง-xunit-test-project) แล้วกลับไปบท Integration Test
 
 อ่านประกอบเมื่อทดสอบผ่าน HTTPS: [HTTPS, TLS และ Certificate](../backend/concepts/https-tls-certificate.md) — ภาพรวมความเชื่อถือก่อน HTTP request ไปถึง Controller
 

@@ -94,6 +94,10 @@ update() = คำนวณค่าใหม่จากค่าเดิม
 - ต้องอ่าน signal ด้วย `customerName()`
 - ต้องตรวจหรือ cast `event.target` ก่อนอ่าน `.value`
 
+## อ่านต่อจากตัวอย่าง
+
+เทียบกับ [Data Binding](data-binding.md) เพื่อแยกทิศทางของ property กับ event
+
 ## จำสั้น ๆ
 
 ```text

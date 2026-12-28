@@ -1,5 +1,5 @@
 import { defineConfig } from 'vitepress';
-import { sidebar } from './navigation.mts';
+import { pageNavigation, sidebar } from './navigation.mts';
 
 const rewrites: Record<string, string> = {
   'AGENTS.md': 'agents.md',
@@ -20,6 +20,10 @@ export default defineConfig({
   base: '/ApoRaviz_Workspace_Docs/',
   cleanUrls: true,
   rewrites,
+  transformPageData(page) {
+    const pager = pageNavigation(page.relativePath);
+    if (pager) Object.assign(page.frontmatter, pager);
+  },
   markdown: {
     config(md) {
       const renderLink = md.renderer.rules.link_open!;
@@ -38,7 +42,7 @@ export default defineConfig({
     },
   },
   lastUpdated: true,
-  srcExclude: ['templates/project-bootstrap/*.template.md', 'docs/superpowers/**', 'tmp/**'],
+  srcExclude: ['templates/project-bootstrap/*.template.md', 'templates/LAB_TEMPLATE.md', 'docs/superpowers/**', 'tmp/**'],
   themeConfig: {
     logo: '/aporaviz-docs-logo.svg',
     siteTitle: 'ApoRaviz Docs',

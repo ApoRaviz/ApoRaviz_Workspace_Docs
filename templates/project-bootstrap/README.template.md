@@ -23,6 +23,8 @@ npm start
 
 ## Status
 
+ตรวจ [หลักฐานและงานถัดไป](docs/HANDOFF.md) กับ [กติกาโครงการ](AGENTS.md)
+
 - [[phase/step ปัจจุบัน หรือ TODO สั้น ๆ]]
 
 ## Workspace

@@ -487,6 +487,10 @@ npm run test:e2e
 - [Jest Configuration — Official Documentation](https://jestjs.io/docs/configuration)
 - [Supertest Repository](https://github.com/ladjs/supertest)
 
+## ลองทำเอง
+
+เปลี่ยนเฉพาะชื่อ test จาก `/status` เป็น `/missing` บนกระดาษ แล้วตาม request ในโค้ด ผลที่คาดคือยังยิง `GET /status` เพราะ `.get()` เป็นตัวเลือกเส้นทาง
+
 ## เช็กตัวเอง
 
 - Backend E2E ต่างจาก Unit Test และ Full E2E อย่างไร?

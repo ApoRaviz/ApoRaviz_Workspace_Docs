@@ -193,6 +193,14 @@ Unit Test ของ Service ที่ไม่ bootstrap application configurati
 - Supertest เห็น response ได้แม้ browser จาก origin นั้นจะอ่านไม่ได้
 - CORS ไม่ใช่ Authentication หรือ Authorization
 
+## ลองทำเอง
+
+ใช้ request เดิมแล้วเปลี่ยนเฉพาะ Origin เป็นอีกโดเมน เปรียบเทียบกับ `Access-Control-Allow-Origin` ที่คาดจากค่าคงที่ในตัวอย่าง
+
+## เช็กตัวเอง
+
+ถ้าได้ 200 แต่ header ระบุ origin ที่อนุญาตไว้เดิม browser ของอีกโดเมนจะอ่าน response ได้ไหม คำตอบคือไม่ได้ แม้ Supertest จะเห็น body
+
 ## สรุปจำสั้น ๆ
 
 ```text

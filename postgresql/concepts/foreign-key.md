@@ -14,7 +14,7 @@ foreign key = กติกาว่าป้ายต้องชี้ไปบ
 
 ## แปลเป็นภาษาคนธรรมดา
 
-foreign key คือ column ที่ชี้ไป row ใน table อื่น เพื่อบอกความสัมพันธ์ระหว่างข้อมูล
+foreign key คือกติกาให้ค่าจากคอลัมน์หนึ่งหรือหลายคอลัมน์อ้างถึงแถวที่มีอยู่ ตารางที่อ้างถึงอาจเป็นตารางเดียวกันได้
 
 มันช่วยกันไม่ให้ข้อมูลชี้มั่ว เช่น translation ที่บอกว่าเป็นของ user ที่ไม่มีอยู่จริง
 
@@ -28,7 +28,7 @@ Foreign key คือ constraint ที่บังคับให้ค่า�
 translations.user_id -> users.id
 ```
 
-แปลว่า `translations.user_id` ต้องเป็นค่า `users.id` ที่มีอยู่จริง
+ถ้า `translations.user_id` มีค่า ค่านั้นต้องพบใน `users.id` สำหรับ foreign key คอลัมน์เดียวที่อนุญาต `NULL` แถวที่มีค่า `NULL` ไม่ต้องมีแถวแม่ ถ้าต้องมีเจ้าของทุกครั้ง ให้กำหนด `NOT NULL` ด้วย
 
 ## ตัวอย่างสั้นที่สุด
 
@@ -56,7 +56,8 @@ translations.user_id = user_999
 Foreign key มีผลตอนลบ parent row ด้วย
 
 ```text
-RESTRICT / NO ACTION = ยังมีคนอ้างอยู่ ห้ามลบ
+RESTRICT = ห้ามลบแถวแม่ทันทีเมื่อมีแถวลูกอ้างอยู่
+NO ACTION = ต้องไม่มีการอ้างอิงค้างเมื่อถึงเวลาตรวจ constraint
 CASCADE = ลบแม่แล้วลูกหายตาม
 SET NULL = ลบแม่แล้วลูกอยู่ แต่สายสัมพันธ์หาย
 ```
@@ -68,13 +69,15 @@ users.id = user_1
 translations.user_id = user_1
 ```
 
-ถ้าลบ `user_1`:
+กรณีตรวจทันทีและ `user_id` ยอมรับ `NULL` ถ้าลบ `user_1` จะได้ผลดังนี้
 
 ```text
 RESTRICT / NO ACTION -> ไม่ให้ลบ เพราะยังมี translations อ้างอยู่
 CASCADE -> ลบ translations ของ user_1 ตามไปด้วย
 SET NULL -> translations ยังอยู่ แต่ user_id กลายเป็น null
 ```
+
+`NO ACTION` เป็นค่าเริ่มต้น ถ้า constraint เป็น `DEFERRABLE` และเลื่อนเวลาตรวจไว้ สามารถแก้การอ้างอิงให้ถูกก่อนถึงจุดตรวจได้ ส่วน `RESTRICT` ไม่อนุญาตให้เลื่อนการตรวจนี้ ดู [PostgreSQL Constraints](https://www.postgresql.org/docs/current/ddl-constraints.html#DDL-CONSTRAINTS-FK)
 
 ## Flow ทีละขั้น
 
@@ -95,6 +98,10 @@ SET NULL -> translations ยังอยู่ แต่ user_id กลายเ
 - [Primary Key](primary-key.md)
 - [Check Constraint](check-constraint.md)
 - [PostgreSQL Learning Hub](../index.md)
+
+## ลองทำเอง
+
+กำหนดให้ `users.id` มีเพียง A กับ B ลองจับคู่ `translations.user_id` ทีละค่า ถ้าป้อน A อีกสองครั้ง ความสัมพันธ์ยังถูกต้อง แต่ค่า C ต้องถูกปฏิเสธเมื่อเช็ก constraint เพราะไม่มีแถวต้นทาง
 
 ## เช็กตัวเอง
 
