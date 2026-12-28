@@ -1,17 +1,26 @@
 <script setup lang="ts">
-import { withBase } from 'vitepress';
+import { computed } from 'vue';
+import { useData, withBase } from 'vitepress';
+import type { TopicGroup } from '../topic-groups.mts';
+
+const { theme } = useData<{ topicGroups: TopicGroup[] }>();
 
 const paths = [
   { number: '01', title: 'เพิ่งเริ่มเรียน', detail: 'เลือกเส้นทางและรู้ว่าควรอ่านอะไรก่อน', link: '/reading-guide' },
   { number: '02', title: 'กำลังหาคำสั่ง', detail: 'เปิดอ้างอิง แล้วกลับไปทำงานต่อ', link: '/commands' },
   { number: '03', title: 'จะเริ่มโปรเจกต์', detail: 'เตรียม stack และ checklist ให้พร้อม', link: '/project-start-here' },
 ];
-const topics = [
-  { number: '01', name: 'Frontend', title: 'จากหน้าจอ สู่การโต้ตอบ', description: 'Component, state และ styling ที่ประกอบเป็นแอป', links: [{ name: 'Angular', href: '/angular/' }, { name: 'Tailwind CSS', href: '/angular/tailwind/' }], mark: '</>' },
-  { number: '02', name: 'Backend', title: 'เข้าใจระบบเบื้องหลัง', description: 'Request, API และ logic ที่ทำให้ข้อมูลเดินทาง', links: [{ name: 'พื้นฐาน API', href: '/backend/' }, { name: 'Node.js', href: '/nodejs/' }, { name: 'NestJS', href: '/nestjs/' }, { name: 'ASP.NET Core', href: '/aspnet-core/' }], mark: '{ }' },
-  { number: '03', name: 'Database', title: 'ออกแบบข้อมูลให้มั่นใจ', description: 'ความสัมพันธ์ ความถูกต้อง และการเข้าถึงข้อมูล', links: [{ name: 'PostgreSQL', href: '/postgresql/' }, { name: 'ORM', href: '/postgresql/teach/orm-and-database-access' }], mark: '[ ]' },
-  { number: '04', name: 'Developer tools', title: 'ทำงานอย่างเป็นระบบ', description: 'เก็บประวัติ รันบริการ และสร้างตัวติดตั้ง', links: [{ name: 'Git', href: '/git/' }, { name: 'Docker', href: '/docker/' }, { name: 'Inno Setup', href: '/inno-setup/' }], mark: '>_' },
-];
+const cardDetails: Record<string, { title: string; description: string; mark: string }> = {
+  Frontend: { title: 'จากหน้าจอ สู่การโต้ตอบ', description: 'Component, state และ styling ที่ประกอบเป็นแอป', mark: '</>' },
+  Backend: { title: 'เข้าใจระบบเบื้องหลัง', description: 'Request, API และ logic ที่ทำให้ข้อมูลเดินทาง', mark: '{ }' },
+  Database: { title: 'ออกแบบข้อมูลให้มั่นใจ', description: 'ความสัมพันธ์ ความถูกต้อง และการเข้าถึงข้อมูล', mark: '[ ]' },
+  เครื่องมือพัฒนา: { title: 'ทำงานอย่างเป็นระบบ', description: 'เก็บประวัติ รันบริการ และสร้างตัวติดตั้ง', mark: '>_' },
+};
+const topics = computed(() => theme.value.topicGroups.map((group, index) => ({
+  ...group,
+  ...cardDetails[group.name],
+  number: String(index + 1).padStart(2, '0'),
+})));
 const recall = [
   { name: 'Angular', href: '/angular/memory-aids' },
   { name: 'Backend', href: '/backend/memory-aids' },
@@ -52,12 +61,13 @@ const recall = [
       </div>
       <div class="topic-grid">
         <article v-for="topic in topics" :key="topic.name" class="topic-card">
-          <div class="topic-card-top"><span class="topic-mark" aria-hidden="true">{{ topic.mark }}</span><span class="topic-number">{{ topic.number }}</span></div>
+          <div class="topic-card-top"><span class="topic-mark" aria-hidden="true">{{ topic.mark ?? '↗' }}</span><span class="topic-number">{{ topic.number }}</span></div>
           <p class="topic-name">{{ topic.name }}</p>
-          <h3>{{ topic.title }}</h3>
-          <p class="topic-description">{{ topic.description }}</p>
+          <h3 v-if="topic.title">{{ topic.title }}</h3>
+          <p v-if="topic.description" class="topic-description">{{ topic.description }}</p>
           <div class="topic-links">
             <a v-for="link in topic.links" :key="link.href" :href="withBase(link.href)">{{ link.name }} <span aria-hidden="true">↗</span></a>
+            <a v-if="topic.name === 'Database'" :href="withBase('/postgresql/teach/orm-and-database-access')">ORM <span aria-hidden="true">↗</span></a>
           </div>
         </article>
       </div>

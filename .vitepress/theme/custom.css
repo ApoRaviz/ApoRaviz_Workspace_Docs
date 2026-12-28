@@ -43,6 +43,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-vis
 .VPNavBarTitle .title { letter-spacing: -.4px; font-weight: 750; }
 .VPNavBarTitle .logo { width: 28px; height: 28px; }
 .VPNavBarMenuLink, .VPNavBarMenuGroup .button { font-size: 14px; }
+.VPNavBarMenu { position: relative; }
 .VPSidebarItem .text { line-height: 1.65; }
 .VPSidebarItem.level-0 > .item > .text { font-size: 15px; font-weight: 700; }
 .VPSidebarItem .link { border-radius: 5px; }

@@ -2,12 +2,14 @@ import DefaultTheme from 'vitepress/theme';
 import type { Theme } from 'vitepress';
 import { onMounted, onUnmounted } from 'vue';
 import KnowledgeHome from './KnowledgeHome.vue';
+import TopicMenu from './TopicMenu.vue';
 import './custom.css';
 
 export default {
   extends: DefaultTheme,
   enhanceApp({ app }) {
     app.component('KnowledgeHome', KnowledgeHome);
+    app.component('TopicMenu', TopicMenu);
   },
   setup() {
     let frame = 0;

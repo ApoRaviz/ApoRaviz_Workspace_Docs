@@ -1,4 +1,6 @@
-import { defineConfig } from 'vitepress';
+import { readFileSync } from 'node:fs';
+import { defineConfigWithTheme, type DefaultTheme } from 'vitepress';
+import { readTopicGroups, type TopicGroup } from './topic-groups.mts';
 import { pageNavigation, sidebar } from './navigation.mts';
 
 const rewrites: Record<string, string> = {
@@ -13,7 +15,7 @@ const rewrites: Record<string, string> = {
   'AI_UPDATE_RULE.md': 'ai-update-rule.md',
 };
 
-export default defineConfig({
+export default defineConfigWithTheme<DefaultTheme.Config & { topicGroups: TopicGroup[] }>({
   lang: 'th-TH',
   title: 'ApoRaviz Workspace Docs',
   description: 'คลังความรู้ภาษาไทยสำหรับ Angular, Node.js, Backend, Database และเครื่องมือพัฒนา',
@@ -46,9 +48,10 @@ export default defineConfig({
   themeConfig: {
     logo: '/aporaviz-docs-logo.svg',
     siteTitle: 'ApoRaviz Docs',
+    topicGroups: readTopicGroups(readFileSync('topics.md', 'utf8')),
     nav: [
       { text: 'เริ่มเรียน', link: '/reading-guide' },
-      { text: 'หัวข้อทั้งหมด', link: '/topics' },
+      { component: 'TopicMenu' },
       { text: 'คำสั่ง', link: '/commands' },
       { text: 'Workspace', items: [
         { text: 'เริ่มโปรเจกต์', link: '/project-start-here' },
