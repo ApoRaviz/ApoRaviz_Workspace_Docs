@@ -1,4 +1,59 @@
-# NestJS Module
+---
+title: สร้างไฟล์แล้วทำไม NestJS ยังหา Service ไม่เจอ
+description: นิดเขียนส่วนอ่านใบยืมไว้แล้ว แต่พอเริ่มแอปกลับขึ้นว่าหาตัวช่วยไม่เจอ Module คือกลุ่มงานที่บอก Nest ว่าต้องประกอบอะไรไว้ด้วยกัน ไฟล์อยู่ในโฟลเดอร์เดียวกันยังไม่พอ ต้องตรวจการลงทะเบียนด้วย
+pageClass: workdocs-lesson
+outline: 2
+---
+
+<div class="lesson-path">
+
+[NestJS](../index.md) <span> / </span> [แนวคิด](index.md) <span> / </span> Module
+
+</div>
+
+# สร้างไฟล์แล้วทำไม NestJS ยังหา Service ไม่เจอ {#nestjs-module}
+
+> **สรุปใน 1 นาที**<br>
+> นิดเขียนส่วนอ่านใบยืมไว้แล้ว แต่พอเริ่มแอปกลับขึ้นว่าหาตัวช่วยไม่เจอ **Module** คือกลุ่มงานที่บอก Nest ว่าต้องประกอบอะไรไว้ด้วยกัน ไฟล์อยู่ในโฟลเดอร์เดียวกันยังไม่พอ ต้องตรวจการลงทะเบียนด้วย
+
+## เปิดแผนที่กลุ่มงานยืมหนังสือ {#loan-module}
+
+สมมติเราต้องการตรวจเฉพาะ [ส่วนอ่านรายการยืม](service.md#loan-service) ทีมเก็บ `LoansService` และชื่อของตัวช่วยอ่านข้อมูลไว้ใน `loans.service.ts` แล้วใช้ Module เลือกว่าจะส่งตัวช่วยชุดไหนให้
+
+```text
+AppModule → นำเข้า LoansModule
+             ├─ LoansService รับผิดชอบรายการยืม
+             └─ LoansRepository ระบุว่าไปอ่านข้อมูลที่ใด
+```
+
+<details>
+<summary>ดู Module สำหรับตรวจในหน่วยความจำ</summary>
+
+```ts
+import { Module } from '@nestjs/common';
+import { LoansRepository, LoansService } from './loans.service';
+
+@Module({
+  providers: [
+    LoansService,
+    {
+      provide: LoansRepository,
+      useValue: {
+        async findOpen(memberId: number) {
+          return memberId === 7 ? [{ title: 'สวนในขวดแก้ว' }] : [];
+        },
+      },
+    },
+  ],
+})
+export class LoansModule {}
+```
+
+`provide` ระบุสิ่งที่ Service ขอ ส่วน `useValue` ให้ใช้ตัวแทนที่ตอบตามข้อมูลสมมติ มีเฉพาะรายการของสมาชิก 7 สำหรับทดสอบเท่านั้น ห้ามใช้ตัวแทนนี้เป็นระบบตรวจสิทธิ์หรือเชื่อมข้อมูลจริง
+
+ตัวอย่างยังไม่ประกาศเส้นทาง HTTP หากต้องการเปิดรับคำขอต้องมี [Controller](controller.md#loan-route) และตรวจสิทธิ์ก่อนให้บริการ ส่วนตัวอย่างด้านล่างใช้การตรวจสถานะเพื่ออธิบายการต่อ Module แบบเต็มขึ้น
+
+</details>
 
 ## ภาพจำ
 
@@ -219,16 +274,15 @@ syntax ส่วนนี้ควรเรียนพร้อมบทเช�
 - [NestJS Modules — Official Documentation](https://docs.nestjs.com/modules)
 - [NestJS Custom Providers — Official Documentation](https://docs.nestjs.com/fundamentals/custom-providers)
 
-## ลองทำเอง
+## วิธีตรวจจากตัวอย่าง {#ลองทําเอง}
 
-เริ่มจาก `HealthModule` เปล่า เพิ่ม `HealthController` ใน `controllers` แล้ววาดเส้นว่า root module นำเข้าโมดูลนี้ที่ใด ควรตามจากจุดเริ่มแอปถึงผู้รับ request ได้
+ตามชื่อจาก `AppModule` ไปยัง `HealthModule` ในตัวอย่าง ดูทั้ง `imports` ที่เชื่อมสองส่วนเข้ากันและ `controllers` ที่ประกาศผู้รับคำขอ หากมีแค่ไฟล์แต่อ่านข้ามไปไม่ถึง ให้ตรวจการประกอบก่อนตรวจฐานข้อมูล
 
-## เช็กตัวเอง
+## คำถามจากหน้างาน {#เช็กตัวเอง}
 
-- `imports`, `controllers`, `providers`, `exports` ต่างกันอย่างไร?
-- TypeScript import กับ Nest imports metadata ทำคนละหน้าที่อย่างไร?
-- ถ้า ReportsModule ต้องใช้ UsersService ต้องเพิ่มอะไรใน UsersModule และ ReportsModule?
-- เหตุใด `export class UsersModule` อย่างเดียวจึงยังไม่เปิด UsersService ให้ Module อื่น?
+**ทำไมเพิ่ม `import` บนไฟล์แล้วโปรแกรมยังไม่รู้จัก Service** บรรทัดนั้นทำให้ TypeScript รู้จักชื่อในไฟล์ ฝั่ง Nest ยังต้องมีตัวช่วยใน `providers` หรือนำเข้า Module ที่เปิดตัวช่วยนั้นให้ใช้
+
+**ถ้ารายงานต้องใช้ข้อมูลจากส่วนสมาชิกต้องเปิดทั้งกลุ่มไหม** ให้ UsersModule ส่งออกเฉพาะ UsersService ใน `exports` แล้วให้ ReportsModule นำเข้า UsersModule ใน `imports`
 
 ## จำสั้น ๆ
 
@@ -239,3 +293,26 @@ constructor = ขอใช้ dependency
 exports     = เจ้าของเปิด Provider
 imports     = ผู้ใช้นำ Module เจ้าของเข้ามา
 ```
+
+<details>
+<summary>แหล่งอ้างอิงและขอบเขตการตรวจ</summary>
+
+ตรวจ การประกอบกลุ่มงานและการกำหนด useValue กับ NestJS 11.2.3 ตัวอย่าง TypeORM เป็นแนวทางเท่านั้น เมื่อ 30 ธันวาคม 2026
+
+[Modules](https://docs.nestjs.com/modules) · [Custom providers](https://docs.nestjs.com/fundamentals/custom-providers)
+
+</details>
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| อ้างอิง NestJS 11.2.3 | 2026-12-30 | 6 | 2027-06-30 |
+
+<!-- /workdocs-review -->
+
+</details>

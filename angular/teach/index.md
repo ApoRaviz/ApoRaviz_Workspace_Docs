@@ -1,64 +1,82 @@
-# Angular Teach Index
+---
+title: เส้นทางอ่าน Angular ตั้งแต่เปิดโครงการจนเผยแพร่เว็บ
+description: เลือกจากงานที่ต้องทำหรืออ่านบทเรียน Angular ตามลำดับ 14 บท
+pageClass: workdocs-lesson
+outline: 2
+---
 
-ชุดนี้คือบทเรียน Angular/Tailwind กลาง สรุปจากงานจริงในโปรเจกต์ `ApoRaviz_*` เป็นความรู้ตาม topic ที่ใช้ซ้ำได้ทุกโปรเจกต์
+<div class="lesson-path">
 
-เป้าหมายคืออ่านภาพรวม ศัพท์ flow และตัวอย่างได้ครบในเอกสารชุดนี้ แล้วค่อยเปิด repo โปรเจกต์จริงเมื่อต้องการเทียบ implementation เพิ่มเติม
+[Angular](../index.md) <span> / </span> บทเรียน
 
-## Lessons — ลำดับที่ควรอ่าน
+</div>
 
-จัดลำดับบทจากพื้นฐานจนถึงการทดสอบและเผยแพร่ เลือกอ่านตามช่วงหรือเปิด [แนวคิด](../concepts/) กับ [คำสั่ง](../commands.md) เมื่อต้องการทบทวน
+# เส้นทางอ่าน Angular ตั้งแต่เปิดโครงการจนเผยแพร่เว็บ {#angular-teach-index}
+
+> **สรุปใน 1 นาที**<br>
+> ถ้าอยากรู้ว่าเว็บอ่านข้อมูลจากฐานได้อย่างไร เริ่มจาก [การขอรายการยืม](http-client-and-http-testing.md#loan-request) แล้วดู [สิ่งที่ผู้ใช้เห็นหลังได้คำตอบ](data-binding-ui-state-and-component-testing.md#loan-screen) ถ้ากำลังเปิดโครงการครั้งแรก ลำดับด้านล่างช่วยให้เห็นว่าแต่ละไฟล์เกี่ยวข้องกันอย่างไร
+
+## เลือกอ่านตามงาน {#lessons-—-ลําดับที่ควรอ่าน}
 
 <!-- tutorial:start -->
 
-**Stage 1 — Foundation (เข้าใจโปรเจกต์ก่อนเขียน code)**
+**Stage 1 — เปิดโครงการและอ่านไฟล์**
 
-1. [Angular 22 Baseline](angular-22-baseline.md) — version/stack ที่ workspace ยึด
-2. [TypeScript ใน Angular](typescript-in-angular.md) — ภาษาที่ใช้เขียน + tsconfig
-3. [Angular Run Flow And angular.json](angular-run-flow-and-angular-json.md) — โปรเจกต์รัน/build ยังไง
-4. [Angular Config Files](angular-config-files.md) — ไฟล์ config แต่ละตัวทำอะไร
+1. [เครื่องมือสำหรับ Angular 22](angular-22-baseline.md) — รุ่นเครื่องมือที่ใช้ร่วมกัน
+2. [TypeScript ใน Angular](typescript-in-angular.md) — ภาษาและกฎตรวจโค้ด
+3. [เปิดแอป Angular ผ่าน angular.json](angular-run-flow-and-angular-json.md) — ขั้นตอนเริ่มโปรแกรมและสร้างเว็บ
+4. [ไฟล์ตั้งค่า Angular](angular-config-files.md) — หน้าที่ของไฟล์ตั้งค่า
 
-**Stage 2 — Build Components (เริ่มเขียนของจริง)**
+**Stage 2 — จากหน้าจอถึงข้อมูล**
 
-5. [Component Structure และ Data Flow](component-structure-data-flow.md)
-6. [Reactive State และ Signals](reactive-signals.md)
-7. [Services และ Dependency Injection](services-dependency-injection.md)
-8. [HttpClient และ HTTP Unit Test](http-client-and-http-testing.md)
-9. [Data Binding, UI State และ Component Test](data-binding-ui-state-and-component-testing.md)
+5. [โครงสร้างและการส่งข้อมูลใน Component](component-structure-data-flow.md)
+6. [จัดการสถานะด้วย Signals](reactive-signals.md)
+7. [การใช้ Service และ Dependency Injection](services-dependency-injection.md)
+8. [ส่งและทดสอบคำขอด้วย HttpClient](http-client-and-http-testing.md)
+9. [ผูกข้อมูลและทดสอบหน้าจอ](data-binding-ui-state-and-component-testing.md)
 
-**Stage 3 — Rendering / SSR**
+**Stage 3 — สร้างหน้าเว็บล่วงหน้า**
 
-10. [App Config, SSR และ Hydration](app-config-ssr-hydration.md)
-11. [Browser APIs และ SSR Safety](browser-apis-ssr-safety.md)
+10. [ตั้งค่าแอป SSR และ Hydration](app-config-ssr-hydration.md)
+11. [ใช้ Browser API ร่วมกับ SSR](browser-apis-ssr-safety.md)
 
-**Stage 4 — Styling**
+**Stage 4 — ปรับหน้าตา**
 
 12. [Tailwind CSS v4 ใน Angular](tailwind-css-v4.md)
 
-**Stage 5 — Quality & Ops**
+**Stage 5 — ตรวจงานและเผยแพร่**
 
-13. [Unit Test และ Regression Safety](unit-test-regression.md)
-14. [CI/CD และ GitHub Pages](cicd-github-pages.md)
+13. [เขียน Unit Test ป้องกันปัญหาซ้ำ](unit-test-regression.md)
+14. [เผยแพร่ผ่าน GitHub Pages ด้วย CI/CD](cicd-github-pages.md)
 
 <!-- tutorial:end -->
 
-## How to Read with Real Projects
+## ถ้าอยากเทียบกับเว็บที่กำลังดูแล {#how-to-read-with-real-projects}
 
-ส่วนนี้เป็นทางเลือกสำหรับฝึกอ่าน code เพิ่มเติม ไม่ต้องมี repo ลูกเพื่อเข้าใจบทเรียนหลัก ถ้าติดศัพท์ ให้เปิด [Concepts](../concepts/) เฉพาะเรื่องที่กำลังใช้ก่อน
+1. เลือกสิ่งที่สังเกตได้หนึ่งอย่าง เช่น ปุ่มขึ้นว่ากำลังโหลดแล้วไม่กลับมาให้กด
+2. หาข้อความปุ่มในแม่แบบหน้าจอ ซึ่งอาจอยู่ในไฟล์ HTML แยกหรือเขียนไว้ใน `template` ของไฟล์ TypeScript ดูว่าปุ่มเรียกฟังก์ชันไหน แล้วตามไปยังส่วนที่เปลี่ยนสถานะ
+3. ดูว่าไฟล์ที่ขอข้อมูลเรียกเส้นทางไหน เทียบกับคำขอในแท็บ Network ของเบราว์เซอร์ด้วยบัญชีทดสอบ ระวังไม่เผยข้อมูลส่วนตัวหรือคุกกี้
+4. ดูว่าโครงการตั้งค่าให้รันไฟล์ทดสอบใดบ้าง เช่น `.spec.ts` หรือ `.test.ts` แล้วเปิด [กรณีปุ่มค้างและกดซ้ำ](unit-test-regression.md#retry) เพื่อดูว่าชุดทดสอบตรวจทั้งระหว่างรอและหลังเกิดข้อผิดพลาดหรือยัง
 
-```text
-อ่าน concept กลางใน angular/teach/
--> เปิด repo ของโปรเจกต์จริง (เช่น ApoRaviz_DevEng, ApoRaviz_Portfolio) เพื่อดูตัวอย่าง
--> เปิด source code ของโปรเจกต์ถ้าต้องการดู implementation
--> ถ้าเจอ rule reusable ให้กลับมาเพิ่มเป็นตัวอย่างในหน้า topic ของ angular/
-```
+ถ้ายังไม่มีโครงการในเครื่อง สามารถตามผลตัวอย่างในบทได้ทันที [เปิดศัพท์ Angular](../concepts/index.md) · [ค้นคำสั่ง](../commands.md)
 
-ตัวอย่าง:
+<details>
+<summary>หลักฐานและขอบเขตที่ตรวจ</summary>
 
-- อ่าน `reactive-signals.md` แล้วดู state/service ในโปรเจกต์จริง
-- อ่าน `component-structure-data-flow.md` แล้วดู component ของ `ApoRaviz_Mooping`
-- อ่าน `cicd-github-pages.md` แล้วดู workflow deploy ของ repo ลูก
-- อ่าน `angular-run-flow-and-angular-json.md` แล้วเปิด `angular.json` ของ Portfolio หรือ MooPing เทียบ flow
-- อ่าน `angular-config-files.md` แล้วเปิดไฟล์ config เช่น `tsconfig.app.json`, `.prettierrc`, `.vscode/settings.json` เทียบกับ repo จริง
-- อ่าน `typescript-in-angular.md` แล้วเปิด `app.ts`, `package.json`, `tsconfig.json` เทียบว่า TypeScript อยู่ตรงไหนของ Angular flow
-- อ่าน `http-client-and-http-testing.md` แล้วตามว่า Service, testing backend และ test ส่ง request/response ต่อกันอย่างไร
-- อ่าน `data-binding-ui-state-and-component-testing.md` แล้วตามว่า event, Signal, HTTP response, change detection และ DOM ต่อกันอย่างไร
+เทียบรายการ 14 บทกับไฟล์บทเรียนจริงและลำดับในสารบัญ ตรวจตำแหน่งแม่แบบกับ [คู่มือ Component](https://angular.dev/guide/components) และรูปแบบชื่อไฟล์กับ [คู่มือการทดสอบ Angular](https://angular.dev/guide/testing) โครงการตัวอย่างใช้ Angular 22 การตรวจสารบัญครั้งนี้ไม่ได้รันทุกคำสั่งหรือเผยแพร่เว็บ
+
+</details>
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| ลำดับบทและวิธีตามโค้ดใน Angular 22 | 2026-12-30 | 6 | 2027-06-30 |
+
+<!-- /workdocs-review -->
+
+</details>

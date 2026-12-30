@@ -1,88 +1,81 @@
-# CORS
+---
+title: ทำไม API ตอบ 200 แต่เว็บอ่านข้อมูลไม่ได้เพราะ CORS
+description: ตามนิดตรวจหน้าสถานะห้องสมุด แยก Origin, CORS, OPTIONS และการตรวจสิทธิ์ออกจากกัน
+pageClass: workdocs-lesson
+outline: 2
+---
 
-CORS ช่วยให้ browser ตัดสินว่า JavaScript จากหน้าเว็บหนึ่งอ่าน response ของอีกต้นทางได้หรือไม่
+<div class="lesson-path">
 
-## ภาพจำ
+[Backend](../index.md) <span> / </span> [แนวคิด](index.md) <span> / </span> CORS
 
-Backend ส่งพัสดุออกมาได้ แต่ browser เป็นด่านหน้าสุดท้ายก่อนส่งพัสดุต่อให้ JavaScript:
+</div>
 
-```text
-Backend ตอบ response
--> browser ตรวจว่าต้นทางของหน้าเว็บได้รับอนุญาตหรือไม่
--> ตรงกัน: JavaScript อ่าน response ได้
--> ไม่ตรงกัน: JavaScript อ่าน response ไม่ได้
-```
+# ทำไม API ตอบ 200 แต่เว็บอ่านข้อมูลไม่ได้เพราะ CORS {#cors}
 
-การที่ API ตอบสำเร็จจึงไม่เท่ากับ JavaScript อ่าน response ได้เสมอ
+> **สรุปใน 1 นาที**<br>
+> เมื่อหน้าเว็บเรียกข้อมูลจากอีกต้นทาง เบราว์เซอร์ตรวจว่าเซิร์ฟเวอร์อนุญาตให้โค้ดของเว็บอ่านคำตอบหรือไม่ บางกรณี API ทำงานสำเร็จแล้ว แต่เบราว์เซอร์ยังปฏิเสธการส่งคำตอบให้หน้าเว็บ
 
-## Origin คืออะไร
+## เว็บเปิดได้ ทำไมช่องสถานะยังว่าง {#ภาพจํา}
 
-`origin` หรือต้นทางของหน้าเว็บประกอบด้วยสามส่วน:
-
-```text
-protocol + host + port
-```
-
-ตัวอย่าง:
+นิดทดสอบเว็บห้องสมุดบนเครื่องพัฒนา เธอเปลี่ยนหมายเลขพอร์ตที่ใช้เปิดหน้าเว็บจาก `4200` เป็น `4300` แล้วกดดูสถานะระบบ ที่แท็บ Network ในเครื่องมือผู้พัฒนาเห็นว่า API ตอบ `200` แต่แท็บ Console แจ้งข้อผิดพลาด **CORS** และหน้าเว็บไม่แสดงผล
 
 ```text
-http://localhost:4200
-│      │         │
-protocol host     port
+เว็บที่พอร์ต 4300 ขอข้อมูลสถานะ
+   ↓
+API ตอบ 200 อนุญาตให้เว็บที่พอร์ต 4200 อ่าน
+   ↓
+เบราว์เซอร์เปรียบเทียบ 4300 กับ 4200
+   ↓ ไม่ตรงกัน
+โค้ดของหน้าเว็บอ่านคำตอบไม่ได้
 ```
 
-สอง URL เป็น origin เดียวกันเมื่อทั้งสามส่วนตรงกัน ส่วน path ไม่ได้เป็นส่วนของ origin:
+นิดเปิดที่อยู่ API ตรง ๆ แล้วยังเห็นข้อมูล เพราะการเปิดหน้าโดยตรงกับการที่โค้ดในหน้าเว็บหนึ่งขออ่านข้อมูลจากอีกต้นทางเป็นคนละกรณีกัน
+
+## ต้นทางหรือ Origin คืออะไร {#origin-คืออะไร}
+
+ต้นทางของเว็บทั่วไปประกอบด้วย **วิธีเชื่อมต่อ** เช่น `https` **ชื่อโฮสต์** เช่น `localhost` และ **พอร์ต** หรือหมายเลขทางเข้าของบริการ เช่น `4200` เส้นทางหลังชื่อเว็บ เช่น `/home` ไม่มีผลต่อการเทียบต้นทาง
 
 | URL A | URL B | ผล |
 |---|---|---|
 | `http://localhost:4200/home` | `http://localhost:4200/status` | origin เดียวกัน |
 | `http://localhost:4200` | `http://localhost:3000` | คนละ origin เพราะ port ต่างกัน |
-| `http://example.com` | `https://example.com` | คนละ origin เพราะ protocol ต่างกัน |
-| `https://app.example.com` | `https://api.example.com` | คนละ origin เพราะ host ต่างกัน |
+| `http://example.com` | `https://example.com` | คนละ origin เพราะ วิธีเชื่อมต่อต่างกัน |
+| `https://app.example.com` | `https://api.example.com` | คนละ origin เพราะ ชื่อโฮสต์ต่างกัน |
 
-## Same-Origin Policy และ CORS
+## กฎของเบราว์เซอร์และ CORS {#same-origin-policy-และ-cors}
 
-`same-origin policy` คือกฎความปลอดภัยของ browser ที่จำกัด JavaScript ไม่ให้ปฏิสัมพันธ์กับ resource จาก origin อื่นตามใจชอบ
+**Same-Origin Policy** คือกฎที่จำกัดการเข้าถึงข้อมูลข้ามต้นทาง ตัวอย่างเช่น เราอาจเปิดเว็บห้องสมุดและเว็บไซต์อื่นในเบราว์เซอร์เดียวกัน เว็บไซต์อื่นไม่ควรอ่านรายการยืมส่วนตัวของเราได้ตามใจ
 
-`CORS` ย่อมาจาก Cross-Origin Resource Sharing คือกลไกผ่าน HTTP headers ที่ให้ backend ระบุว่า origin อื่นใดได้รับอนุญาตให้อ่าน response
+**Cross-Origin Resource Sharing (CORS)** เป็นกลไกที่ให้เซิร์ฟเวอร์ระบุผ่านส่วนหัว HTTP ว่าอนุญาตให้โค้ดจากต้นทางใดอ่านคำตอบข้ามต้นทางได้บ้าง เบราว์เซอร์เป็นผู้บังคับใช้กฎนี้
 
-```text
-หน้าเว็บ origin A
--> ขอ API จาก origin B
--> backend B ส่ง CORS response headers
--> browser เปรียบเทียบ origin A กับสิ่งที่ B อนุญาต
-```
+### ใครทำอะไร {#ผู้ทํางานและหน้าที่}
 
-## ผู้ทำงานและหน้าที่
-
-| ผู้ทำงาน | หน้าที่ |
+| ผู้เกี่ยวข้อง | หน้าที่ |
 |---|---|
-| Frontend JavaScript | ขอข้อมูลผ่าน HTTP client |
-| Browser | บังคับใช้ same-origin policy และตรวจ CORS headers |
-| Backend | ทำ route และส่ง response พร้อม CORS headers |
-| `curl` หรือ Postman | ส่ง HTTP request แต่ไม่บังคับใช้ CORS แบบ browser |
+| JavaScript หรือโค้ดของหน้าเว็บ | ขอข้อมูล แล้วนำคำตอบที่อ่านได้มาแสดง |
+| เบราว์เซอร์ | ตรวจต้นทางและข้อตกลง CORS |
+| API หรือระบบหน้าบ้านที่รับส่งต่อคำขอ | กำหนดส่วนหัวตามต้นทางที่อนุญาต |
+| เครื่องมือเรียก API เช่น curl หรือ Postman แบบเดสก์ท็อป | แสดงคำตอบโดยไม่บังคับใช้ CORS เหมือนโค้ดในหน้าเว็บ |
 
-## Header หลัก
+## เมื่อต้นทางตรงกับที่อนุญาต {#header-หลัก}
 
-Request จาก browser อาจมี:
+ก่อนเปลี่ยนพอร์ต เบราว์เซอร์ระบุต้นทางของหน้าเว็บใน **Header** หรือส่วนหัวที่ส่งข้อมูลกำกับคำขอ
 
 ```http
 Origin: http://localhost:4200
 ```
 
-Backend ที่อนุญาต origin นี้ตอบ:
+ตัวอย่างส่วนหัวที่ API ตอบกลับเมื่ออนุญาตต้นทางนี้
 
 ```http
 Access-Control-Allow-Origin: http://localhost:4200
+Vary: Origin
 ```
 
-Browser เปรียบเทียบสองค่า ถ้า origin ของหน้าเว็บไม่ตรงกับค่าที่ backend อนุญาต JavaScript จะอ่าน response ไม่ได้
+`Vary: Origin` บอกระบบเก็บคำตอบชั่วคราวให้คำนึงถึงต้นทางด้วย เมื่อเซิร์ฟเวอร์ตอบต่างกันตามต้นทาง ต้องระวังการนำคำตอบเดิมไปใช้ข้ามเว็บไซต์
 
-`Vary: Origin` บอก cache ว่า response อาจต่างกันตาม `Origin` request header จึงไม่ควรนำ response ของ origin หนึ่งไปใช้กับอีก origin โดยไม่ตรวจสอบ
-
-## API ตอบ 200 แต่ CORS ยังไม่ผ่านได้
-
-ตัวอย่าง:
+## เมื่อ API ตอบ 200 แต่ CORS ไม่ผ่าน {#api-ตอบ-200-แต่-cors-ยังไม่ผ่านได้}
 
 ```text
 หน้าเว็บจริง:                     http://localhost:4300
@@ -91,30 +84,30 @@ HTTP status:                      200
 JSON body:                        {"status":"ok"}
 ```
 
-Backend ทำ route สำเร็จและสร้าง JSON แล้ว แต่ browser เห็นว่า `4300` ไม่ตรงกับ `4200` จึงไม่ส่ง body ต่อให้ JavaScript ของหน้า `4300` อ่าน
+ผลจำลองนี้บอกได้ว่าเส้นทางตรวจสถานะทำงาน แต่ยังไม่ได้อนุญาตให้หน้าเว็บของนิดที่พอร์ตใหม่อ่านผลนั้น ทีมต้องตรวจว่านิดเปิดที่อยู่ถูกต้องหรือยัง หากตั้งใจเปลี่ยนพอร์ต ให้ผู้ดูแลตรวจรายการต้นทางที่อนุญาตของชุดทดสอบ แล้วทดสอบจากหน้าเว็บอีกครั้ง
 
-```text
-HTTP 200          = API ทำ request สำเร็จ
-{"status":"ok"}  = ข้อมูลตาม contract ของ API
-CORS ผ่าน         = browser ยอมให้ JavaScript อ่าน response
-```
+<details>
+<summary>ถ้าเว็บต้องแนบคุกกี้ข้ามต้นทางด้วยล่ะ</summary>
 
-สามเรื่องนี้ต้องตรวจแยกกัน
+การเรียกข้ามต้นทางด้วย `fetch` ที่ต้องแนบคุกกี้ใช้ตัวเลือก `credentials` เป็น `include` เซิร์ฟเวอร์ต้องตอบ `Access-Control-Allow-Credentials: true` และระบุต้นทางที่อนุญาตอย่างเจาะจงใน `Access-Control-Allow-Origin` ค่า `*` ใช้แทนต้นทางในกรณีนี้ไม่ได้
 
-## Preflight Request
+นโยบายของเบราว์เซอร์และเงื่อนไขของ [Cookie](session-cookie.md#จุดที่มักสับสน) ยังอาจทำให้ไม่มีบัตรแนบไป แม้ CORS จะตั้งไว้ถูกต้องแล้ว
 
-บาง request ต้องให้ browser ถามสิทธิ์ล่วงหน้าก่อนส่ง request จริง การถามนี้เรียกว่า `preflight request`
+</details>
 
-Browser ใช้ HTTP method `OPTIONS` พร้อมบอกสิ่งที่ request จริงกำลังจะใช้:
+## ทำไมบางครั้งเห็น OPTIONS ก่อนคำขอจริง {#preflight-request}
+
+**Preflight** คือคำถามล่วงหน้าที่เบราว์เซอร์ส่งด้วยวิธี `OPTIONS` เพื่อดูว่าปลายทางอนุญาตวิธีเรียกและส่วนหัวที่ต้องการใช้หรือไม่ กรณีต่อไปนี้สมมติว่าเว็บต้องส่งส่วนหัว `Authorization` สำหรับแสดงหลักฐานการเข้าใช้ด้วย
 
 ```http
-OPTIONS /status
+OPTIONS /status HTTP/1.1
+Host: localhost:3000
 Origin: http://localhost:4200
 Access-Control-Request-Method: GET
 Access-Control-Request-Headers: Authorization
 ```
 
-Backend อาจตอบ:
+ตัวอย่างคำตอบที่อนุญาตคำขอข้างต้น
 
 ```http
 HTTP/1.1 204 No Content
@@ -123,86 +116,58 @@ Access-Control-Allow-Methods: GET,POST
 Access-Control-Allow-Headers: Authorization
 ```
 
-`204 No Content` หมายถึง request สำเร็จแต่ไม่มี response body ส่วน CORS headers ยังมีได้ตามปกติ
+รหัส `204` แสดงว่าคำขอรอบนี้สำเร็จและไม่มีข้อมูลหลักในคำตอบ ต้องตรวจส่วนหัวที่อนุญาตด้วย หากผลผ่าน เบราว์เซอร์จึงส่งคำขอจริง คำตอบของคำขอจริงก็ต้องผ่านเงื่อนไข CORS เช่นกัน
 
-Flow:
+คำขออ่านแบบ `GET` ธรรมดาที่ไม่มีส่วนหัวพิเศษมักส่งได้ทันที ส่วน `PUT`, `PATCH`, `DELETE` หรือการแนบ `Authorization` ทำให้การเรียกข้ามต้นทางต้องผ่านการถามล่วงหน้า เว้นแต่เบราว์เซอร์มีผลอนุญาตที่ยังใช้ได้ในหน่วยความจำ
 
-```text
-OPTIONS preflight
--> backend ตอบสิ่งที่อนุญาต
--> browser ตรวจคำตอบ
--> ผ่าน: ส่ง request จริง
--> ไม่ผ่าน: ไม่ส่ง request จริง
-```
+### ทำไมตัวรับคำขอของแอปไม่เห็น OPTIONS {#preflight-กับ-middleware-short-circuit}
 
-GET ธรรมดาที่ไม่มี header พิเศษมักไม่ต้อง preflight ส่วน method หรือ header บางชนิด เช่น `PUT`, `PATCH`, `DELETE` หรือ `Authorization` มักทำให้ browser ต้องถามก่อน
+ส่วนที่ตรวจคำขอก่อนส่งเข้าโปรแกรมหลักเรียกว่า [Middleware](../../nestjs/concepts/middleware-and-request-pipeline.md) ตัวตรวจ CORS อาจตอบ `OPTIONS` แล้วจบการทำงานรอบนี้ทันที เรียกว่า **Short-circuit** จึงไม่มีการส่งต่อไปถึง Controller ซึ่งเป็นส่วนรับคำขอของแอป
 
-## Preflight กับ Middleware Short-Circuit
+## เว็บอ่านคำตอบได้กับผู้ใช้มีสิทธิ์เป็นคนละเงื่อนไข {#cors-ไม่ใช่-authentication}
 
-CORS middleware สามารถตอบ `OPTIONS` และจบ response เองโดยไม่ส่งต่อถึง Controller:
+- CORS ตรวจว่า **เว็บต้นทางนี้อ่านคำตอบได้ไหม**
+- [Authentication](authentication.md) ตรวจว่า **ผู้ใช้คือใคร**
+- [Authorization](privilege-escalation.md) ตรวจว่า **ผู้ใช้นั้นทำงานนี้กับรายการนี้ได้ไหม**
 
-```text
-OPTIONS request
--> CORS middleware
--> ตอบ 204
--> จบ response
-```
+เซิร์ฟเวอร์ต้องตรวจสิทธิ์ของงานที่จำกัดการเข้าถึงทุกครั้ง แม้ผู้เรียกเป็นโปรแกรมที่ไม่ผ่านเบราว์เซอร์
 
-นี่คือ `short-circuit` หรือการที่ middleware จบ request เองแทนการเรียกขั้นถัดไป
+## ตรวจจากอาการอย่างปลอดภัย {#unit-test-ไม่ได้พิสูจน์-cors-เสมอไป}
 
-อ่านพื้นฐาน pipeline ต่อที่ [Middleware และ Request Pipeline](../../nestjs/concepts/middleware-and-request-pipeline.md)
+1. ใช้เว็บทดสอบที่ได้รับอนุญาต เปิดแท็บ Network แล้วกดดูสถานะซึ่งเป็นงานอ่านอย่างเดียว ตรวจต้นทางของหน้าและปลายทางของ API
+2. ถ้าเห็น `OPTIONS` แต่ไม่เห็นคำขอจริง ให้ตรวจการอนุญาตวิธีและส่วนหัวของคำถามล่วงหน้า
+3. ถ้าเห็นคำขอจริงแล้ว ให้เทียบ `Origin` กับ `Access-Control-Allow-Origin` ของคำตอบนั้นและอ่านข้อความ Console ประกอบ ถ้าไม่มีคำตอบ HTTP ให้ตรวจ [การเชื่อมต่อ HTTPS](https-tls-certificate.md) ด้วย
 
-## CORS ไม่ใช่ Authentication
+การทดสอบส่วนย่อยที่ใช้คำตอบจำลองช่วยตรวจวิธีแสดงผลของเว็บ ส่วนการตรวจ CORS ให้ใช้เบราว์เซอร์กับปลายทางทดสอบจริงประกอบการตรวจส่วนหัว ระวังอย่าส่งคุกกี้หรือข้อมูลยืนยันตัวตนให้คนอื่น
 
-CORS ตอบคำถามว่า:
+## คำถามจากหน้างาน {#จุดที่มักงง}
 
-> JavaScript จาก origin ใดอ่าน response ผ่าน browser ได้
+**ถ้ากดบันทึกแล้วขึ้น CORS ต้องกดซ้ำเลยไหม**
 
-Authentication ตอบคำถามว่า:
+ให้ตรวจผลการบันทึกจากช่องทางที่ได้รับอนุญาตก่อน ถ้าคำขอจริงถูกส่งไปแล้ว เซิร์ฟเวอร์อาจบันทึกสำเร็จแม้เว็บอ่านคำตอบไม่ได้ การกดซ้ำอาจสร้างข้อมูลซ้ำได้
 
-> ผู้เรียกคือใคร
+**เห็น 204 แปลว่า API คืนสถานะระบบแล้วใช่ไหม**
 
-Authorization ตอบคำถามว่า:
+หากเป็นแถว `OPTIONS` ผลนั้นตอบเฉพาะคำถามล่วงหน้า ให้ดูแถวคำขอจริงแยกต่างหาก
 
-> ผู้เรียกที่รู้ตัวตนแล้วทำอะไรได้บ้าง
+## จำสั้น ๆ {#สรุปจําสั้น-ๆ}
 
-CORS ไม่ได้ป้องกันการเรียก API ผ่าน `curl`, Postman หรือ backend อื่น หาก API ต้องปฏิเสธผู้ไม่มีสิทธิ์ด้วย `401` หรือ `403` ต้องใช้ Authentication/Authorization เพิ่ม
+ดูสามจุดตามลำดับ **คำขอจริงถูกส่งไหม → เซิร์ฟเวอร์ตอบว่าอย่างไร → เบราว์เซอร์ยอมให้หน้าเว็บอ่านไหม**
 
-## Unit Test ไม่ได้พิสูจน์ CORS เสมอไป
+## แหล่งอ้างอิง {#references}
 
-HTTP Unit Test ที่ใช้ testing backend มี flow เช่น:
+เทียบเงื่อนไขของต้นทาง คำขอล่วงหน้า และการแนบคุกกี้เมื่อ 30 ธันวาคม 2026 จาก [MDN เรื่อง Origin](https://developer.mozilla.org/en-US/docs/Glossary/Origin), [Same-Origin Policy](https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Same-origin_policy), [CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS) และ [Fetch Standard](https://fetch.spec.whatwg.org/#cors-protocol-and-credentials) พอร์ตและผลตอบเป็นตัวอย่างสมมติ
 
-```text
-Service
--> HTTP client
--> testing backend
--> response จำลอง
-```
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
 
-เมื่อไม่มี browser, network และ API server จริง test นี้จึงไม่พิสูจน์ CORS ต้องใช้ browser integration, runtime probe หรือ backend E2E test ที่ตรวจ CORS headers เพิ่ม
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
 
-## จุดที่มักงง
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| วิธีใช้และตัวอย่าง | 2026-12-30 | 6 | 2027-06-30 |
 
-- `200 OK` ไม่ได้หมายความว่า CORS ผ่าน
-- JSON property เช่น `status: "ok"` ไม่ใช่ผลการตรวจ CORS
-- `curl` อ่าน body ได้ไม่ได้แปลว่า browser JavaScript อ่านได้
-- preflight `204` ไม่ใช่ response จาก Controller ของ request จริง
-- CORS ไม่ได้ทำหน้าที่แทน Authentication หรือ Authorization
-- `Access-Control-Allow-Methods` ไม่ได้ยืนยันว่าทุก route มีทุก method นั้นจริง
+<!-- /workdocs-review -->
 
-## สรุปจำสั้น ๆ
-
-```text
-origin             = protocol + host + port
-same-origin policy = กฎของ browser
-CORS                = backend บอก browser ว่า origin ใดอ่าน response ได้
-preflight           = OPTIONS ถามก่อนส่ง request จริง
-200                 = API สำเร็จ ไม่ได้แปลว่า CORS ผ่าน
-curl                = ไม่บังคับใช้ CORS แบบ browser
-```
-
-## References
-
-- [MDN — Origin](https://developer.mozilla.org/en-US/docs/Glossary/Origin)
-- [MDN — Cross-Origin Resource Sharing](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS)
-- [MDN — Same-origin policy](https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Same-origin_policy)
+</details>

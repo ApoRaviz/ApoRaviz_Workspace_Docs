@@ -1,4 +1,34 @@
-# NestJS Dependency Injection
+---
+title: Nest บอกว่าแก้ dependency ไม่ได้ เลข index บอกอะไร
+description: โปรแกรมยังไม่เริ่มรับคำขอ แต่ขึ้นว่า Nest can’t resolve dependencies หมายถึง Nest จัดหาสิ่งที่คลาสขอใช้ไม่สำเร็จ เลขในวงเล็บเหลี่ยมช่วยบอกว่าควรเริ่มตรวจตัวไหน
+pageClass: workdocs-lesson
+outline: 2
+---
+
+<div class="lesson-path">
+
+[NestJS](../index.md) <span> / </span> [แนวคิด](index.md) <span> / </span> Dependency Injection
+
+</div>
+
+# Nest บอกว่าแก้ dependency ไม่ได้ เลข index บอกอะไร {#nestjs-dependency-injection}
+
+> **สรุปใน 1 นาที**<br>
+> โปรแกรมยังไม่เริ่มรับคำขอ แต่ขึ้นว่า **Nest can’t resolve dependencies** หมายถึง Nest จัดหาสิ่งที่คลาสขอใช้ไม่สำเร็จ เลขในวงเล็บเหลี่ยมช่วยบอกว่าควรเริ่มตรวจตัวไหน
+
+## เปิดโปรแกรมแล้วเจอ index [0] {#dependency-error}
+
+นิดประกอบระบบห้องสมุด เธอเห็นว่าตัวช่วยอ่านข้อมูลมีไฟล์อยู่แล้ว แต่โปรแกรมยังเริ่มไม่ได้ ข้อความตัวอย่างย่ออาจมีลักษณะนี้
+
+```text
+Nest can't resolve dependencies of the LoansService (?).
+LoansRepository at index [0] ... LoansModule
+```
+
+1. เปิด [LoansService](service.md#loan-service) ดู `constructor` หรือจุดรับสิ่งที่คลาสนี้ต้องใช้ เลข 0 หมายถึงช่องแรก ซึ่งขอ `LoansRepository`
+2. ตรวจ [LoansModule](module.md#loan-module) ว่าระบุให้ใช้ตัวอ่านข้อมูลชนิดใด เวลาทดสอบอาจส่งตัวแทนที่ตอบได้โดยไม่เปิดฐาน
+3. ถ้าขอใช้จากอีก Module ตรวจว่าต้นทางส่งออกและปลายทางนำเข้า ตรวจชื่อที่ใช้ลงทะเบียนให้ตรงกับตอนขอด้วย เช่น การนำเข้าเฉพาะชนิดด้วย `import type` ใช้แทนคลาสที่ต้องค้นหาขณะโปรแกรมทำงานไม่ได้
+4. เมื่อเริ่มแอปทดสอบผ่าน แปลว่าประกอบส่วนนี้ได้แล้ว ยังต้องตรวจคำตอบของ [รายการยืม](middleware-and-request-pipeline.md#loan-pipeline) อีกครั้ง
 
 ## ภาพจำ
 
@@ -155,7 +185,7 @@ Nest providers ลงทะเบียน `UsersService` กับ DI container
 export class UsersService {}
 ```
 
-`@Injectable()` ทำเครื่องหมายว่า class นี้ให้ Nest จัดการผ่าน DI ได้ และช่วยให้ TypeScript สร้าง metadata ของ constructor dependency ที่ Nest ต้องอ่าน
+`@Injectable()` ทำเครื่องหมายว่า class นี้ให้ Nest จัดการผ่าน DI ได้ เมื่อใช้ TypeScript กับ `experimentalDecorators` และ `emitDecoratorMetadata` เครื่องมือจะสร้างข้อมูลกำกับพารามิเตอร์ให้ Nest อ่านได้
 
 การมี `@Injectable()` อย่างเดียวยังไม่พอ ต้องลงทะเบียน Service ใน `providers` ของ Module หรือได้รับผ่าน Module ที่ import เข้ามาด้วย
 
@@ -212,27 +242,29 @@ index เริ่มนับจาก `0`:
 ```ts
 constructor(
   private readonly usersRepository: UsersRepository, // index [0]
-  private readonly passwordService: PasswordService, // index [1]
+  private readonly memberCodeService: MemberCodeService, // index [1]
 ) {}
 ```
 
-ถ้าไม่มี `PasswordService` Nest จะชี้ไปที่ `index [1]`
+ถ้าไม่มี `MemberCodeService` Nest จะชี้ไปที่ `index [1]`
 
 ถ้ามี parameter เดียว:
 
 ```ts
-constructor(private readonly passwordService: PasswordService) {}
+constructor(private readonly memberCodeService: MemberCodeService) {}
 ```
 
 ตัวนี้อยู่ที่ `index [0]`
 
 ## หนึ่ง Module มีหลาย Service ได้
 
+ตัวอย่างแยกงานตรวจรูปแบบเลขบัตรสมมติ เช่น `LIB-0042` ออกจากงานรับสมัคร ตรวจเพียงรูปแบบจึงยังยืนยันเจ้าของบัตรไม่ได้
+
 ```ts
 @Injectable()
-export class PasswordService {
-  verify(password: string): boolean {
-    return password.length >= 8;
+export class MemberCodeService {
+  verify(code: string): boolean {
+    return /^LIB-[0-9]{4}$/.test(code);
   }
 }
 ```
@@ -240,10 +272,10 @@ export class PasswordService {
 ```ts
 @Injectable()
 export class UsersService {
-  constructor(private readonly passwordService: PasswordService) {}
+  constructor(private readonly memberCodeService: MemberCodeService) {}
 
-  register(password: string): string {
-    return this.passwordService.verify(password)
+  register(code: string): string {
+    return this.memberCodeService.verify(code)
       ? 'register'
       : 'reject';
   }
@@ -254,7 +286,7 @@ export class UsersService {
 
 ```ts
 @Module({
-  providers: [UsersService, PasswordService],
+  providers: [UsersService, MemberCodeService],
 })
 export class UsersModule {}
 ```
@@ -263,15 +295,15 @@ dependency graph คือ:
 
 ```text
 UsersService
-└── PasswordService
+└── MemberCodeService
 ```
 
-ถ้า Controller เรียกเฉพาะ `UsersService` ไม่จำเป็นต้องฉีด `PasswordService` เข้า Controller ซ้ำ:
+ถ้า Controller เรียกเฉพาะ `UsersService` ไม่จำเป็นต้องฉีด `MemberCodeService` เข้า Controller ซ้ำ:
 
 ```text
 UsersController
 └── UsersService
-    └── PasswordService
+    └── MemberCodeService
 ```
 
 หลักจำง่ายคือ class ใดเรียกใช้ dependency โดยตรง class นั้นรับ dependency ผ่าน constructor
@@ -332,18 +364,15 @@ constructor = class ผู้ใช้ประกาศว่าต้องก
 - [NestJS Providers — Official Documentation](https://docs.nestjs.com/providers)
 - [NestJS Injection Scopes — Official Documentation](https://docs.nestjs.com/fundamentals/injection-scopes)
 
-## ลองทำเอง
+## วิธีตรวจจากตัวอย่าง {#ลองทําเอง}
 
-วาดเส้นจาก `UsersController` ไปยัง provider ที่ฉีดผ่าน constructor ลองแทน provider ในชุดทดสอบด้วยตัวจำลอง ควรเปลี่ยนพฤติกรรมที่ส่งกลับได้โดยไม่แก้ controller
+ถ้าใน `constructor` มีตัวอ่านข้อมูลก่อน แล้วมีตัวตรวจรูปแบบรหัสเป็นตัวที่สอง ข้อความ `index [1]` ชี้ไปที่ตัวตรวจรูปแบบ ตรวจใน Module ที่ข้อความระบุ โดยเฉพาะเมื่อชุดทดสอบสร้าง Module แยก
 
-## เช็กตัวเอง
+## คำถามจากหน้างาน {#เช็กตัวเอง}
 
-- ใครเป็นผู้เรียก `new Service()` เมื่อใช้ Nest DI?
-- `providers` กับ constructor injection ทำหน้าที่ต่างกันอย่างไร?
-- ทำไม TypeScript import อย่างเดียวจึงยังฉีด Service ไม่ได้?
-- metadata `design:paramtypes` ช่วย Nest อย่างไร?
-- ถ้า constructor dependency ตัวที่สองหาย error จะชี้ index ใด?
-- ถ้า Service อยู่คนละ Module เจ้าของและผู้ใช้ต้องเพิ่มอะไรบ้าง?
+**ทำไมแอปทำงานแต่ชุดทดสอบหา Service ไม่เจอ** ชุดทดสอบมีรายชื่อสิ่งที่ลงทะเบียนเอง ตรวจว่าลงทะเบียนตัวจริงหรือตัวแทนไว้ตรงกับที่ขอ
+
+**หลายคนใช้ Service ร่วมกันแล้วข้อมูลจะปนไหม** ตัวแปรภายในเมธอดเป็นของการเรียกแต่ละครั้ง หลีกเลี่ยงการเก็บรหัสสมาชิกปัจจุบันในฟิลด์ที่ทุกคำขอใช้ร่วมกัน ส่งค่าของคำขอนั้นเข้าเมธอดโดยตรง
 
 ## จำสั้น ๆ
 
@@ -357,3 +386,26 @@ reference   = ค่าที่ชี้ไปยัง instance
 exports     = เจ้าของเปิด provider
 imports     = ผู้ใช้เชื่อม Module เจ้าของ
 ```
+
+<details>
+<summary>แหล่งอ้างอิงและขอบเขตการตรวจ</summary>
+
+ตรวจ วิธีค้นหาตัวช่วยและตำแหน่งพารามิเตอร์กับ NestJS 11.2.3 เมื่อจำลองการขาด LoansRepository ในหน่วยความจำ พบว่าข้อความระบุ index [0] จริง ข้อความในบทเป็นฉบับย่อ เมื่อ 30 ธันวาคม 2026
+
+[การกำหนด Provider](https://docs.nestjs.com/fundamentals/custom-providers) · [ขอบเขตการใช้ร่วมกัน](https://docs.nestjs.com/fundamentals/injection-scopes)
+
+</details>
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| อ้างอิง NestJS 11.2.3 | 2026-12-30 | 6 | 2027-06-30 |
+
+<!-- /workdocs-review -->
+
+</details>

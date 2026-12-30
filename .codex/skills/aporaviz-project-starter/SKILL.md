@@ -1,6 +1,6 @@
 ---
 name: aporaviz-project-starter
-description: Use when the user wants to create, scaffold, initialize, rename, plan, continue, maintain, refactor, document, or set up any ApoRaviz_* project/repository/app, or when a request mentions a project name starting with ApoRaviz_, an existing/new workspace project, repo startup, project docs, implementation plan, product spec, Angular project setup, Tailwind setup, GitHub Pages demo, reusable learning capture, or project-specific Codex skill. Enforce ApoRaviz workspace rules and capture reusable terms/concepts back to ApoRaviz_Workspace_Docs before finishing.
+description: Use when the user wants to create, scaffold, initialize, rename, plan, continue, maintain, refactor, document, or set up any ApoRaviz_* project/repository/app, or when a request mentions a project name starting with ApoRaviz_, an existing/new workspace project, repo startup, project docs, implementation plan, product spec, Angular project setup, Tailwind setup, GitHub Pages demo, reusable learning capture, or project-specific Codex skill. Check each project entry point and assess knowledge before finishing.
 ---
 
 # ApoRaviz Project Starter
@@ -16,21 +16,11 @@ ApoRaviz_Workspace_Docs = learning hub and source of truth
 ApoRaviz_* project repo = app/product implementation plus project-specific docs
 ```
 
-## Always-On Workspace Rule
+## Shared agreement for current and future projects
 
-For every `ApoRaviz_*` repo, actively watch for reusable learning while working.
+Apply WORKSPACE_RULES.md#phase-1, WORKSPACE_RULES.md#proactive-review and AI_UPDATE_RULE.md#knowledge-check from ApoRaviz_Workspace_Docs (the hub, abbreviated as _docs below). Start with the project AGENTS.md and docs/HANDOFF.md if available. Locate the hub beside the checkout or from the project's verified references. If unavailable, preserve local rules and report what is unverified. Never claim a remote copy matches local unpublished work.
 
-If the work introduces a new term, API, command, flow, Tailwind pattern, browser/SSR issue, CI/CD pattern, Git workflow, or testing idea that can help future projects, update `ApoRaviz_Workspace_Docs` instead of leaving it only in chat or inside the project repo.
-
-This applies both when:
-
-- creating a brand-new project
-- continuing an existing project such as `ApoRaviz_Portfolio`
-- refactoring or debugging an app
-- writing project docs
-- adding deployment or CI/CD
-
-Do not create a project-local skill just to repeat this rule. This rule belongs in this global workspace skill.
+For every existing or new ApoRaviz_* project, check the local AGENTS.md for all three links, the project AI's duty to review the result and assess reusable knowledge before closing, and the local safety and acceptance rules. Preserve project-specific constraints. If a hook is missing, repair it when authorized or flag it in the summary. Use the same agreement for design, development, analysis and support. For discussion-only, plan-only or no-edit requests, write nothing. No new learning chats, Pages, quizzes or progress tracking. Answer in Thai with an overview first. Respect the scope of each phase and wait for explicit publication authority.
 
 ## Required Reading
 
@@ -62,7 +52,7 @@ TEACHING_RULES.md
 When continuing an existing `ApoRaviz_*` project, at minimum inspect the project-local docs/skill plus the relevant `_docs` files:
 
 ```text
-project README/progress/docs
+project AGENTS.md, README.md and docs/HANDOFF.md
 project .codex/skills/*/SKILL.md if present
 _docs/WORKSPACE_RULES.md
 _docs/AI_UPDATE_RULE.md
@@ -73,13 +63,13 @@ _docs/TEACHING_RULES.md when reusable learning appears
 
 For a new `ApoRaviz_*` project, do this in order:
 
-1. Confirm or infer the project name, user, problem, first usable flow, and **Project Mode** (`learning` or `build`).
-2. Check `_docs/NEW_PROJECT_GUIDE.md` for the current baseline.
+1. Confirm or infer the project name, user, problem, first usable flow and acceptance criteria.
+2. Check `_docs/NEW_PROJECT_GUIDE.md` and `_docs/baseline.md` for the current baseline.
 3. Decide what belongs in the project repo vs `_docs`.
 4. Scaffold the repo/app only after the purpose and docs shape are clear.
-5. Follow NEW_PROJECT_GUIDE.md and templates/project-bootstrap/index.md. Put HANDOFF.template.md in docs/HANDOFF.md. Keep CLAUDE.md and .nvmrc, fill placeholders, and check the README link to the handoff.
+5. Follow NEW_PROJECT_GUIDE.md and templates/project-bootstrap/index.md. Put HANDOFF.template.md in docs/HANDOFF.md. Use CLAUDE.md to reference AGENTS.md when applicable. Include .nvmrc for Node projects. Fill placeholders and check the README link to the handoff.
 6. Run build/test when possible.
-7. Update `_docs` only when genuinely new reusable learning appears (more in learning mode, deltas-only in build mode).
+7. Verify all three links from the actual AGENTS.md, apply the proactive review and knowledge check below, and report what was verified.
 
 ## Default Project Docs
 
@@ -103,7 +93,7 @@ Project docs should store project-specific details:
 port, deploy URL, base-href, output folder, product requirement, UI decision, environment detail, repo-specific command
 ```
 
-Shared/reusable knowledge must go back to `_docs`:
+Evaluate reusable knowledge for `_docs` using the knowledge check below. Examples include
 
 ```text
 Angular concept, Git concept, VitePress concept, Tailwind pattern, command pattern, reusable workflow, teaching lab, lesson, glossary term
@@ -147,26 +137,13 @@ npm test -- --watch=false
 
 If exact Angular version may have changed, verify from `_docs/angular/commands.md` or official Angular docs before generating.
 
-## Learning Capture Rule
+## Proactive review
 
-During project work, actively check for reusable learning:
+Use WORKSPACE_RULES.md#proactive-review before delivery. Agree on or infer an observable success criterion up front. At the requested scope and risk level, check the real user or caller outcome, affected existing behavior and a plausible false success. Use project-specific rules. For reviews without changes, stay read-only. Distinguish unmet criteria, checks that lack evidence, optional improvements and owner decisions. Recheck authorized fixes and preserve owner acceptance gates.
 
-```text
-new Angular term/API          -> _docs/angular/concepts/
-new Angular flow              -> _docs/angular/teach/
-small reusable exercise        -> _docs/angular/labs/
-Tailwind pattern               -> _docs/angular/tailwind/
-Git concept                    -> _docs/git/concepts/ if present, otherwise create the structure
-Git command pattern            -> _docs/git/commands.md
-VitePress concept              -> _docs/vitepress/concepts/ if present, otherwise create the structure
-VitePress command pattern      -> _docs/vitepress/commands.md
-reusable lesson from a project -> fold into the related _docs topic page as an example
-project-specific detail        -> project repo README/docs
-```
+## Knowledge check
 
-Never leave useful knowledge only in chat.
-
-When adding a command that uses a new term, also create or link the concept page. Commands are not a replacement for concept learning.
+The AI handling the task owns the decision before every close, including analysis. Follow AI_UPDATE_RULE.md#knowledge-check. If there is no reusable lesson, leave the hub unchanged. Otherwise compare the question, context, version and outcome with existing answers. Link a complete answer. Within permitted scope, automatically improve the original or add a new topic only for verified public-safe gaps. Keep project evidence and private details local. Use TEACHING_RULES.md and check dates. If the hub changed, run npm test, npm run docs:build and npm run docs:check-links there and verify the relevant pages. Return links, distinguish local and published status and state pending access or evidence.
 
 ## Project-Specific Skill
 
@@ -206,7 +183,8 @@ Follow WORKSPACE_RULES.md for publishing authorization. For a new repo, when ask
 ```bash
 git init
 git status --short --branch
-git add AGENTS.md README.md docs/HANDOFF.md CLAUDE.md .nvmrc
+git add AGENTS.md README.md docs/HANDOFF.md
+# Include CLAUDE.md and .nvmrc if present and reviewed.
 git commit -m "Initialize project docs"
 ```
 
@@ -218,9 +196,9 @@ Before saying project setup is done:
 
 - Project purpose and first usable flow are written down.
 - Required docs exist or the user explicitly postponed them.
-- Stack follows workspace baseline.
+- Project-specific stack rules are preserved. For new work, verify the baseline and any justified exceptions.
 - Build/test ran or the reason is stated.
-- Reusable terms/concepts/flows/patterns were added back to `_docs` or explicitly not needed.
+- Report the project entry point, proactive review outcome, knowledge decision and any missing evidence.
 - New command terms link to concept pages when appropriate.
 - Git status is checked.
 - Any push requested by the user is completed and sync verified.

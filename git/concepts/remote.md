@@ -1,166 +1,100 @@
-# Remote คืออะไร
+---
+title: ทำไม main ในเครื่องไม่ตรงกับ GitHub
+description: แยก main, origin และ origin/main อ่าน ahead กับ behind และตรวจปลายทางก่อนดึงหรือส่งงาน
+pageClass: workdocs-lesson
+outline: 2
+---
 
-## ภาพจำง่าย ๆ
+<div class="lesson-path">
 
-```text
-main        = บ้านเรา
-origin      = ที่อยู่ของบ้าน GitHub
-origin/main = รูปถ่ายล่าสุดของบ้าน GitHub ที่เรา fetch มา
-ls-remote   = โทรไปถาม GitHub ตอนนี้เลย
-```
+[Git](../index.md) <span> / </span> [แนวคิด](index.md) <span> / </span> Remote
 
-## แปลเป็นภาษาคนธรรมดา
+</div>
 
-local repo คือ Git ในเครื่องเรา
+# ทำไม main ในเครื่องไม่ตรงกับ GitHub {#remote-คืออะไร}
 
-remote repo คือ Git ที่อยู่บน server เช่น GitHub
+> **สรุปใน 1 นาที**<br>
+> เมย์บันทึกการแก้เวลาจองแล้วส่งให้ทีม นิดเปิด Git ในเครื่องของตัวเองยังเห็นเวลาเดิม เพราะ `origin/main` เป็นข้อมูลที่เครื่องนิดรู้ล่าสุด ส่วนงานของเมย์อาจอยู่ที่คลังส่วนกลางแล้ว
 
-การตั้ง remote คือการบอก Git ว่า:
+## ต่างกันได้แม้ขึ้นว่าไม่มีไฟล์ค้าง {#ภาพจําง่าย-ๆ}
 
-```text
-ถ้าจะ sync กับ GitHub ให้ใช้ URL นี้
-```
+สมมติทีมใช้ GitHub เก็บงานร่วมกัน ช่วงเช้าทั้งสองคนเริ่มจากจุด A ตอนบ่ายเมย์ส่ง B สำเร็จ ส่วนนิดยังไม่อัปเดตข้อมูล
 
-ชื่อ remote หลักที่นิยมใช้คือ `origin`
+| เวลา | `main` ของนิด | `origin/main` ของนิด | `main` ที่ GitHub |
+|---|---|---|---|
+| เช้า | A | A | A |
+| เมย์ส่งงาน | A | A | B |
+| นิดรับข้อมูลด้วย Fetch | A | B | B |
+| นิดรวมแบบเลื่อนไปข้างหน้าสำเร็จ | B | B | B |
 
-## แปลเป็น Git
+## Remote คืออะไร {#แปลเป็นภาษาคนธรรมดา}
 
-```text
-remote = named URL for another Git repository
-origin = default remote name
-main = local branch
-origin/main = remote-tracking branch after fetch
-```
+**Remote** คือปลายทางคลังอีกแห่งที่ Git รู้จักด้วยชื่อ เช่น `origin` เมื่อนิดโคลนคลังจาก GitHub มักได้ชื่อปลายทางนี้โดยอัตโนมัติ โครงการหนึ่งอาจมีหลายปลายทางและใช้ชื่ออื่นได้
 
-## main ต่างจาก origin/main ยังไง
+## จุดที่ต้องอ่านในเครื่อง {#แปลเป็น-git}
 
-```text
-main
-= branch local ในเครื่องเรา
+`main` เป็นสาขาของนิด ส่วน `origin/main` เป็นชื่อที่ใช้ติดตามตำแหน่งสาขาหลักของปลายทางตามการตั้งค่าปกติ เครื่องมือบางตัวอาจรับข้อมูลให้เบื้องหลัง
 
-origin/main
-= snapshot ของ GitHub main ที่เรา fetch มาเก็บไว้ในเครื่อง
-```
+## เทียบสองสาขาหลังรับข้อมูล {#main-ต่างจาก-origin-main-ยังไง}
 
-สำคัญ:
-
-```text
-origin/main ไม่ได้ live update เอง
-ถ้า GitHub เปลี่ยน ต้อง git fetch ใหม่
-```
-
-Flow:
+จากคลังที่ใช้ `origin` และ `main` ให้ตรวจชื่อปลายทางด้วย `git remote` และยืนยันกับทีมว่าเป็นคลังที่ต้องการก่อนติดต่อ คำสั่งแรกด้านล่างใช้อินเทอร์เน็ตเมื่อปลายทางอยู่บน GitHub และอัปเดตข้อมูล Git ในเครื่อง ส่วนคำสั่งที่สองอ่านความต่าง
 
 ```bash
-git remote add origin <url>
 git fetch origin
-git log main -5
-git log origin/main -5
+git rev-list --left-right --count main...origin/main
 ```
 
-## Fetch ต่างจาก ls-remote
+`--left-right` แยกสองฝั่ง `--count` นับ Commit ที่มีเฉพาะแต่ละฝั่ง ในตัวอย่างเมื่อรับข้อมูลสำเร็จควรได้ `0  1` หมายถึงฝั่งที่นิดติดตามมีงานเพิ่มหนึ่งจุด ถ้าทั้งสองข้างมากกว่าศูนย์ ให้ [อ่านกราฟก่อนรวมงาน](merge.md)
 
-`git fetch origin`:
+## ถามปลายทางตรง ๆ ต่างจาก Fetch อย่างไร {#fetch-ต่างจาก-ls-remote}
 
-```text
-ไปเอาข้อมูล branch/hash จาก GitHub
-มาอัปเดต remote-tracking branch ในเครื่อง เช่น origin/main
-```
+`git ls-remote origin refs/heads/main` สอบถามรหัสของสาขา `main` จากปลายทางโดยตรง โดยไม่ดึงประวัติลงมารวม ถ้าไม่เห็นบรรทัดผลลัพธ์ ให้ตรวจสิทธิ์ ข้อผิดพลาดและชื่อสาขา ยังสรุปไม่ได้ว่าคลังว่าง
 
-`git ls-remote <url>`:
+## Upstream คืออะไร {#upstream-คืออะไร}
 
-```text
-ถาม remote โดยตรงว่าตอนนี้มี ref/hash อะไร
-ไม่จำเป็นต้องมี origin/main ใน repo นี้ก่อน
-```
+Upstream คือสาขาที่ตั้งไว้ให้สาขาในเครื่องติดตาม เมื่อเห็น `## main...origin/main` จาก `git status --short --branch` แสดงความเชื่อมโยงนี้ สัญลักษณ์ `ahead` นับงานที่ฝั่งเราเดินหน้า ส่วน `behind` นับงานที่ฝั่งติดตามเดินหน้า เทียบกับข้อมูลในเครื่องขณะนั้น
 
-ใช้เช็กว่า GitHub repo ว่างไหม:
+## ถ้า Git บอก unrelated histories {#unrelated-histories-คืออะไร}
 
-```bash
-git ls-remote --heads https://github.com/ApoRaviz/ApoRaviz_DevEng.git
-```
+อาจเริ่มด้วยการสร้างคลังในเครื่องแยกจากคลังที่มีเอกสารอยู่แล้วบน GitHub จนประวัติไม่มีจุดร่วม ตรวจชื่อปลายทาง โฟลเดอร์ และความครบถ้วนของประวัติก่อน ทางเลือกที่รักษาต้นฉบับคือโคลนลงโฟลเดอร์ใหม่แล้วเปรียบเทียบ หลีกเลี่ยงตัวเลือกบังคับรวมจนกว่าทีมจะยืนยันว่าต้องการรวมทั้งสองประวัติ
 
-ถ้าไม่มี output:
+## สถานะตรงกัน แต่ปุ่มยังไม่เปลี่ยน {#จุดที่มักงง}
 
-```text
-remote ยังไม่มี branch/commit
-```
+ตรวจว่าเพื่อนส่งสาขาทดลองหรือรวมเข้า `main` แล้ว ถ้าคนละสาขา ต่อให้เทียบสาขาหลักได้ `0  0` ก็ยังไม่เห็นปุ่มใหม่
 
-ถ้ามี output:
+## อ่านต่อ {#ศัพท์ที่เกี่ยวข้อง}
 
-```text
-remote มี branch/commit แล้ว ต้องดูให้ชัดก่อน push
-```
+[Branch](branch.md) · [Merge](merge.md) · [Merge Conflict](merge-conflict.md) · [Commit](commit.md) · [คำสั่ง Remote](../commands.md#remote)
 
-## Upstream คืออะไร
+## คำถามจากหน้างาน {#เช็กตัวเอง}
 
-หลัง push ครั้งแรกมักใช้:
+**กด Fetch แล้วต้องเห็นหน้าใหม่ทันทีไหม** ยังต้องดูว่ารวมเข้าชุดที่เปิดอยู่หรือยัง ส่วนเว็บที่ลูกค้าใช้ต้องตรวจการเผยแพร่แยกอีกครั้ง
 
-```bash
-git push -u origin main
-```
+**ตั้งชื่อคนบันทึกแล้วส่งงานได้เลยไหม** ชื่อที่บันทึกในประวัติและสิทธิ์เข้าใช้ปลายทางเป็นคนละเรื่อง [ดูวิธีตรวจ](../commands.md#clone-and-first-setup)
 
-`-u` หรือ `--set-upstream` บอก Git ว่า:
+## จำสั้น ๆ {#จําสั้น-ๆ}
 
-```text
-local main ติดตาม origin/main
-```
+ตรวจปลายทาง อัปเดตข้อมูล แล้วเทียบสาขาก่อนรวม
 
-หลังจากนั้น `git status --short --branch` จะเห็น:
+<details>
+<summary>แหล่งอ้างอิงและขอบเขตที่ตรวจ</summary>
 
-```text
-## main...origin/main
-```
+ตรวจคำสั่งและข้อจำกัดกับคู่มือต้นทางเมื่อ 30 ธันวาคม 2026 ตัวอย่างเป็นสถานการณ์สมมติ อ้างอิง Git 2.48.1 บน Windows ไม่ได้รันทุกคำสั่ง
 
-แปลว่า local `main` ผูกกับ remote-tracking branch `origin/main` แล้ว
+[git-remote](https://git-scm.com/docs/git-remote) · [git-fetch](https://git-scm.com/docs/git-fetch) · [git-ls-remote](https://git-scm.com/docs/git-ls-remote) · [git-rev-list](https://git-scm.com/docs/git-rev-list) · [git-push](https://git-scm.com/docs/git-push) · [git-merge](https://git-scm.com/docs/git-merge)
 
-## Unrelated Histories คืออะไร
+</details>
 
-ถ้า local repo กับ GitHub repo ถูกสร้างคนละที่ เช่น:
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
 
-```text
-local main เริ่มจาก Angular scaffold
-origin/main เริ่มจาก GitHub Initial commit ที่มี LICENSE/.gitignore
-```
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
 
-สอง history ไม่มี ancestor ร่วมกัน Git จะไม่ merge ให้อัตโนมัติ
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| อ้างอิง Git 2.48.1 | 2026-12-30 | 6 | 2027-06-30 |
 
-ถ้าตั้งใจรวมจริง ใช้:
+<!-- /workdocs-review -->
 
-```bash
-git merge origin/main --allow-unrelated-histories
-```
-
-แล้วแก้ conflict ตามปกติ
-
-## จุดที่มักงง
-
-- `origin` คือชื่อ remote ไม่ใช่ branch
-- `origin/main` คือ remote-tracking branch ในเครื่องหลัง fetch
-- `origin/main` อาจเก่าได้ ถ้ายังไม่ได้ fetch
-- `git ls-remote` ถาม GitHub ตรง ๆ ได้ แม้ยังไม่มี `origin/main`
-- `git push -u origin main` ทั้ง push และตั้ง upstream
-
-## ศัพท์ที่เกี่ยวข้อง
-
-- [Branch](branch.md)
-- [Merge](merge.md)
-- [Merge Conflict](merge-conflict.md)
-- [Commit](commit.md)
-- คำสั่ง Git: [Git Commands](../commands.md)
-
-## เช็กตัวเอง
-
-- `main` กับ `origin/main` ต่างกันยังไง
-- ทำไมต้อง `git fetch origin` ก่อนดู `origin/main`
-- `git ls-remote <url>` ต่างจาก `git log origin/main` ยังไง
-- `git push -u origin main` ทำอะไรสองอย่าง
-
-## จำสั้น ๆ
-
-```text
-origin = remote URL
-origin/main = รูปถ่ายของ GitHub main หลัง fetch
-fetch = อัปเดตรูปถ่าย
-push -u = ส่ง local main และตั้งให้ตาม origin/main
-```
+</details>

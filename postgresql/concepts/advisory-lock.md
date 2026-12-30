@@ -1,85 +1,117 @@
-# PostgreSQL Advisory Lock คืออะไร
+---
+title: เปิดโปรแกรมสามชุด ทำอย่างไรให้สรุปยอดทีละชุด
+description: เปรียบเทียบการล็อกระดับการเชื่อมต่อกับระดับ Transaction เมื่อหลายเครื่องพยายามสรุปยอดยืมพร้อมกัน
+pageClass: workdocs-lesson
+outline: 2
+---
 
-## ภาพจำง่าย ๆ
+<div class="lesson-path">
 
-ให้นึกถึงงาน cron ที่รันอยู่บน API 3 เครื่อง แต่มี “กุญแจห้องเก็บของ” เพียงดอกเดียว เครื่องที่หยิบกุญแจได้ทำ cleanup ส่วนเครื่องอื่นข้ามรอบนั้นไป จึงไม่ลบข้อมูลชุดเดียวกันซ้ำ
+[PostgreSQL](../index.md) <span> / </span> [แนวคิด](index.md) <span> / </span> Advisory Lock
 
-## แปลเป็นภาษาคนธรรมดา
+</div>
 
-Advisory lock คือกุญแจที่ application ตั้งชื่อด้วยตัวเลขเอง PostgreSQL ไม่ได้เดาว่า row ไหนต้องล็อกให้ เราใช้มันประสานงานข้าม process หรือหลาย replicas เช่น cleanup, reconciliation และ singleton background job
+# เปิดโปรแกรมสามชุด ทำอย่างไรให้สรุปยอดทีละชุด {#postgresql-advisory-lock-คืออะไร}
 
-## Technical terms
+> **สรุปใน 1 นาที**<br>
+> ห้องสมุดเปิดโปรแกรมเหมือนกันสามชุด ทุกชุดถูกตั้งให้สรุปยอดยืมตอนสองทุ่ม **Advisory Lock** เป็นกุญแจหมายเลขเดียวกันที่ทุกชุดตกลงว่าจะต้องขอจาก PostgreSQL ก่อนทำงาน ใครขอได้ก็ทำ ใครไม่ได้ก็ข้ามรอบ
 
-```text
-session-level lock     = ล็อกอยู่จนสั่ง unlock หรือ connection ปิด
-transaction-level lock = ล็อกอยู่จน transaction จบ
-blocking lock          = รอจนได้ล็อก
-try lock               = ถ้าไม่ได้ล็อกให้ตอบ false ทันที
-```
+## ถ้ามีคนทำเสร็จเร็วมาก {#ภาพจําง่าย-ๆ}
 
-ฟังก์ชันที่ใช้บ่อย:
+สมมติว่า A, B และ C ใช้การเชื่อมต่อคนละเส้นกับฐานเดียวกัน และตกลงใช้หมายเลข 71001 สำหรับงานนี้
 
-```sql
-SELECT pg_try_advisory_lock(71001);
-SELECT pg_advisory_unlock(71001);
-SELECT pg_try_advisory_xact_lock(71001);
-```
+| เหตุการณ์ | ผลที่คาด |
+|---|---|
+| A ขอเป็นคนแรก | ได้กุญแจ เริ่มคำนวณ |
+| B ขอระหว่าง A ยังทำอยู่ | ไม่ได้กุญแจ ข้ามรอบโดยไม่รอ |
+| A เสร็จและปล่อยกุญแจ | หมายเลขนี้ว่างอีกครั้ง |
+| C เพิ่งขอหลัง A เสร็จ | ได้กุญแจ ต้องตรวจว่าวันนี้บันทึกยอดแล้วหรือยัง |
 
-## Flow สำหรับ scheduled job หลาย replicas
+<span id="แปลเป็นภาษาคนธรรมดา"></span>
 
-1. แต่ละ replica ขอ `pg_try_advisory_lock` ด้วย key เดียวกัน
-2. มีเพียง connection เดียวที่ได้ `true`
-3. เจ้าของ lock ทำงานและบันทึกผลแบบ idempotent
-4. สั่ง unlock ด้วย connection เดิมใน `finally`
-5. คืน connection เข้า pool
+**กุญแจป้องกันงานซ้อน แต่ยังอาจเกิดงานซ้ำ** หากต้องมีรายงานเดียวต่อวันต่อสาขา ให้บังคับ [ห้ามซ้ำ](unique-constraint.md) ที่คู่รหัสสาขากับวันที่ และออกแบบให้ทำซ้ำแล้วผลยังถูกต้อง เรียกว่า `Idempotency` โปรแกรมที่ไม่ขอกุญแจนี้ยังเขียนตารางได้ตามสิทธิ์ปกติ
 
-## ตัวอย่าง Node.js กับ connection pool
+## เลือกระยะเวลาถือกุญแจ {#technical-terms}
 
-```ts
-const client = await pool.connect();
-let acquired = false;
+| ประเภท | ปล่อยเมื่อไร | เหมาะกับ |
+|---|---|---|
+| Transaction | จบชุดงานด้วยการยืนยันหรือยกเลิก | งานเขียนสั้น ๆ ในฐานเดียว |
+| Session | คืนผ่านการเชื่อมต่อเดิมครบทุกครั้งที่ขอ หรือการเชื่อมต่อฝั่งฐานสิ้นสุด | งานที่คร่อมหลายชุดและควบคุมการเชื่อมต่อเดิมได้ |
 
-try {
-  const result = await client.query(
-    'SELECT pg_try_advisory_lock($1) AS acquired',
-    [71001],
-  );
-  acquired = Boolean(result.rows[0]?.acquired);
-  if (!acquired) return;
+`Session` ในที่นี้คือช่วงการเชื่อมต่อฐานข้อมูล แยกจากรอบที่ผู้ใช้เข้าสู่เว็บ ฟังก์ชันที่มี `try` คืน `false` ทันทีเมื่อถูกอีกงานล็อกอยู่ แบบที่ไม่มี `try` อาจรอจนได้กุญแจ
 
-  await runCleanup();
-} finally {
-  if (acquired) {
-    await client.query('SELECT pg_advisory_unlock($1)', [71001]);
+## ลำดับงานเมื่อมีหลายเครื่อง {#flow-สําหรับ-scheduled-job-หลาย-replicas}
+
+1. ทุกชุดเปิด [Transaction](database-transaction.md) ของตนเองแล้วเรียก `SELECT pg_try_advisory_xact_lock(71001);`
+2. ถ้าได้ `false` ให้จบชุดงานนั้นและข้าม ถ้าได้ `true` ให้ตรวจว่ามีรายงานแล้วหรือไม่ก่อนบันทึก
+3. ยืนยันงานหรือย้อนกลับจากการเชื่อมต่อเดิม ฐานจะปล่อยกุญแจอัตโนมัติ
+
+**ถ้าแยกขอกุญแจเป็นคำสั่งเดี่ยวที่ยืนยันเอง** กุญแจระดับ Transaction จะหลุดทันทีที่คำสั่งนั้นจบ งานถัดไปจึงอยู่นอกช่วงที่ป้องกัน
+
+## ตัวอย่าง Node.js กับ Connection Pool
+
+**Pool** คือชุดการเชื่อมต่อที่โปรแกรมยืมมาใช้แล้วคืน ตัวอย่างแนวทางด้านล่างใช้ `node-postgres` โดยสมมติว่าเชื่อม PostgreSQL ตรง และมีฟังก์ชันบันทึกรายงานที่ป้องกันการทำซ้ำอยู่แล้ว
+
+<details>
+<summary>ดูตัวอย่างขอกุญแจระดับ Transaction พร้อมคืนการเชื่อมต่อ</summary>
+
+```js
+async function summarize(pool, day) {
+  const client = await pool.connect()
+  let discard = false
+  try {
+    await client.query('BEGIN')
+    const { rows } = await client.query(
+      'SELECT pg_try_advisory_xact_lock($1) AS acquired',
+      [71001]
+    )
+    if (rows[0].acquired) await saveReportOnce(client, day)
+    await client.query('COMMIT')
+    return rows[0].acquired
+  } catch (error) {
+    try {
+      await client.query('ROLLBACK')
+    } catch {
+      discard = true
+    }
+    throw error
+  } finally {
+    client.release(discard)
   }
-  client.release();
 }
 ```
 
+ตัวอย่างนี้คืนผลว่าได้กุญแจหรือไม่ ส่วน `saveReportOnce` ต้องใช้ `client` เดิมและตรวจผลการเขียนเอง หากย้อนงานไม่ได้ให้ตัดการเชื่อมต่อนั้นออกจากชุด ถ้าขาดการติดต่อขณะยืนยัน ต้องตรวจผลที่บันทึกก่อนเริ่มใหม่
+
+</details>
+
 ## จุดที่มักพลาด
 
-- Session-level lock ผูกกับ database connection ไม่ได้ผูกกับ service object หรือ request
-- ห้าม acquire ผ่าน pooled query หนึ่งครั้งแล้ว unlock ผ่าน pooled query อีกครั้ง เพราะ pool อาจเลือกคนละ connection ทำให้ lock เดิมค้าง
-- ถ้างานครอบอยู่ใน database transaction สั้น ๆ ใช้ `pg_try_advisory_xact_lock`; lock จะปล่อยเองเมื่อ commit/rollback
-- อย่าเปิด transaction ค้างระหว่างเรียก network ภายนอกนาน ๆ เพียงเพื่อถือ lock
-- Lock ป้องกันงานซ้อน แต่ไม่ได้แทน idempotency; งานที่ retry ได้ยังต้องออกแบบให้ทำซ้ำอย่างปลอดภัย
-- กำหนด key เป็นค่าคงที่และจด ownership ไม่ให้คนละ job ใช้เลขชนกันโดยไม่ตั้งใจ
+- หากเลือกแบบ Session ให้คู่ `pg_try_advisory_lock` กับ `pg_advisory_unlock` บนการเชื่อมต่อเดิมเสมอ การคืนสายเข้า Pool ยังไม่ใช่การปิดสาย
+- อย่าใช้ `pool.query` แยกคำสั่งที่ต้องอยู่บนสายเดียวกัน หากยืนยันการคืนกุญแจไม่ได้ อย่าส่งสายนั้นกลับให้คนถัดไปใช้
+- จดเลขกุญแจตามประเภทงานเพื่อกันใช้ชนกัน และอย่าถือ Transaction ค้างเพื่อรอบริการภายนอกนาน ๆ
 
-## เช็กตัวเอง
+## คำถามจากหน้างาน {#เช็กตัวเอง}
 
-1. เพราะเหตุใด session-level lock จึงต้อง unlock ด้วย connection เดิม?
-2. เมื่อไรควรเลือก transaction-level lock?
-3. Advisory lock ทำให้ไม่ต้องมี idempotency แล้วหรือไม่?
+**จะตรวจอย่างไรว่าไม่ได้สรุปยอดซ้ำ** ในระบบฝึกแยก ให้ชุดแรกถือกุญแจระหว่างชุดที่สองขอ ตรวจว่าชุดที่สองข้าม จากนั้นลองรอบใหม่หลังชุดแรกจบ ต้องยังมีรายงานเดียวต่อสาขาและวัน ตรวจทั้งสองเงื่อนไขแยกกัน
 
-## อ่านต่อจากตัวอย่าง
+**ใช้แทนการล็อกแถวหนังสือได้ไหม** ถ้าข้อตกลงขึ้นกับหนังสือหนึ่งเล่ม การ [ตรวจตอนปรับข้อมูล](../../backend/concepts/race-condition.md) สื่อกฎได้ตรงกว่า เพราะทุกจุดที่แก้รายการต้องรักษาเงื่อนไขเดียวกัน
 
-เทียบกับ [Transaction](database-transaction.md) เพื่อเลือกว่าต้องถือ lock ถึงจุดใด
+<span id="อ่านต่อจากตัวอย่าง"></span>
+<span id="จําสั้น-ๆ"></span>
 
-## จำสั้น ๆ
+เทียบกับ [PostgreSQL 18 · Advisory Locks](https://www.postgresql.org/docs/18/explicit-locking.html#ADVISORY-LOCKS) เมื่อ 30 ธันวาคม 2026 · [ฟังก์ชันขอกุญแจ](https://www.postgresql.org/docs/18/functions-admin.html#FUNCTIONS-ADVISORY-LOCKS) · node-postgres [Pool](https://node-postgres.com/apis/pool) และ [Transaction](https://node-postgres.com/features/transactions) ตัวอย่างเป็นแนวทางสำหรับอ่าน ยังไม่ได้เชื่อมฐานจริง
 
-```text
-Advisory lock = กุญแจประสานงานที่ application ตั้งชื่อเอง
-session lock = connection เดิมตั้งแต่ lock ถึง unlock
-transaction lock = ปล่อยเองเมื่อ transaction จบ
-หลาย replicas = lock + idempotent job
-```
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| อ้างอิง PostgreSQL 18 | 2026-12-30 | 6 | 2027-06-30 |
+
+<!-- /workdocs-review -->
+
+</details>

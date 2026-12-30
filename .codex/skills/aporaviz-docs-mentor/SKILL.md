@@ -1,24 +1,13 @@
 ---
 name: aporaviz-docs-mentor
-description: Use when working in or discussing ApoRaviz_Workspace_Docs, the _docs folder, ApoRaviz learning hub, Angular/Git/VitePress docs, learning content, concepts, glossary terms, labs, lessons, commands, sidebar/navigation, GitHub Pages deployment, or project knowledge-capture rules. Always read the workspace docs rules first and enforce the New Term Rule: reusable new terms must become concept pages and link to related existing concepts.
+description: Use when working in or discussing ApoRaviz_Workspace_Docs, the _docs folder, ApoRaviz learning hub, Angular/Git/VitePress docs, learning content, concepts, glossary terms, labs, lessons, commands, sidebar/navigation, GitHub Pages deployment, or project knowledge-capture rules. Apply the shared rules and assess knowledge before closing.
 ---
 
 # ApoRaviz Docs Mentor
 
 ## Purpose
 
-Treat `ApoRaviz_Workspace_Docs` (`_docs/`) as the learning hub and source of truth for ApoRaviz. Do not treat it as ordinary notes. It is a Thai-first teaching site **organized by topic** (W3Schools ของ ApoRaviz): workspace rulebook, command reference, concept glossary, and lab collection. Reusable lessons from real projects are folded into the related topic page as examples — `_docs` is **not** a per-project case-study home.
-
-Core memory:
-
-```text
-คุยแล้วหาย = ความรู้หาย
-คุยแล้วจดเป็นระบบ = ความรู้กลายเป็น asset
-```
-
-## North Star Check
-
-เมื่อแก้ `_docs` ให้ยึด **North Star** ใน `WORKSPACE_RULES.md` เป็นตัวตัดสินสูงสุด: **topic-first / single-source / machine-agnostic** ถ้าเนื้อหาที่ไหน drift ให้ดึงกลับเข้าหาหลักนั้น อย่าเพิ่มกฏใหม่ที่ขัดกัน (ห้าม copy เนื้อ North Star มาที่นี่ — ชี้ไป `WORKSPACE_RULES.md`)
+WorkDocs is a primary ApoRaviz deliverable. Here `_docs` means the ApoRaviz_Workspace_Docs checkout. Read AGENTS.md, docs/HANDOFF.md and WORKSPACE_RULES.md#phase-1. Follow the user's scope. For a discussion-only or plan-only request, answer without writing files, creating learning chats, changing services or publishing. Explain in Thai, start with the outcome and expand when asked. No mode selection, quizzes or progress tracking.
 
 ## Required Reading Before Changes
 
@@ -39,7 +28,6 @@ When the task touches Angular learning, also inspect:
 ```text
 angular/index.md
 angular/concepts/index.md
-angular/labs/index.md
 angular/teach/index.md
 angular/commands.md when commands are involved
 ```
@@ -48,7 +36,6 @@ When the task touches Git or VitePress learning, inspect:
 
 ```text
 git/commands.md
-vitepress/index.md
 vitepress/commands.md
 vitepress/index.md for tutorial order and navigation
 .vitepress/config.mts for top-level nav, .vitepress/navigation.mts for reference groups
@@ -59,7 +46,7 @@ vitepress/index.md for tutorial order and navigation
 Keep content in the correct home:
 
 ```text
-Concept   = one term or one idea, one page
+Concept   = a focused explanation of a reusable idea
 Lesson    = flow/process explained step by step
 Lab       = tiny exercise or mini example
 Guide     = workflow, setup, or operating rule
@@ -76,44 +63,13 @@ templates/LESSON_TEMPLATE.md
 templates/LAB_TEMPLATE.md
 ```
 
-## New Term Rule
+## Proactive review
 
-If a task introduces a term that a beginner may not understand, do not leave it floating in chat, commands, or a long guide.
+Follow WORKSPACE_RULES.md#proactive-review. Define what the reader should find or do, then trace that journey at the requested scope and risk level. Compare related labels, search phrases, existing routes and content with the project's language and accessibility expectations. Check both old and new entry points as applicable. Passing link checks alone does not establish that readers can find the answer. Report observations separately from inferred usability concerns. For review-only requests, report findings without editing.
 
-Decision:
+## Knowledge check
 
-```text
-Angular term/API/concept      -> angular/concepts/<term>.md
-Git term/concept              -> git/concepts/<term>.md, create index if missing
-VitePress/docs-site concept   -> vitepress/concepts/<term>.md, create index if missing
-Tailwind concept/pattern      -> angular/tailwind/ or angular/concepts/ depending on scope
-Command syntax/pattern        -> relevant commands.md, with links to concept pages
-Flow/process                  -> teach/ page
-Small exercise                -> labs/
-Reusable lesson from a project -> fold into the related topic page as an example
-Project-specific detail        -> that project repo README/docs
-```
-
-Every concept page should be one concept only and include:
-
-- ภาพจำง่าย ๆ
-- ความหมายแบบคนธรรมดา
-- ความหมายแบบ technical term
-- ตัวอย่างสั้นที่สุด when useful
-- flow ทีละขั้น when useful
-- จุดที่มักงง
-- links to related concepts before external docs
-- เช็กตัวเอง or self-check
-- จำสั้น ๆ
-
-If a command page uses a term, link to its concept page:
-
-```md
-`git add` ย้าย change เข้า [staging area](concepts/staging-area.md)
-`(input)` คือ [event binding](concepts/event-binding.md)
-```
-
-If the concept page does not exist yet, create at least a small placeholder page that follows the teaching style and links back to related existing concepts.
+Apply AI_UPDATE_RULE.md#knowledge-check to each task, including analysis. Verify facts against actual versions and suitable primary sources. Search by meaning, symptoms, Thai variants and English terms. Read the candidate sections. Explain unfamiliar terms inline and link existing explanations. Leave the hub unchanged if the work has no reusable lesson or the existing answer covers it. Within authorized scope, automatically improve the canonical topic or add a discoverable page only for a verified gap. Use public-safe examples. Never create placeholders, raw chat archives or module copies. Record uncertainty or missing access in the handoff. Apply AI_UPDATE_RULE.md#date-check-rule to dated or versioned claims.
 
 ## Link And Learning Path Rule
 
@@ -134,22 +90,12 @@ Avoid:
 New pages must be discoverable:
 
 - Add concept pages to the relevant concept index.
-- Add labs to `angular/labs/index.md` when Angular labs are added.
+- For an Angular lab, use the existing Angular topic or syllabus. Link a separate lab index only if it exists.
 - Follow vitepress/index.md#tutorial-order. Edit the marked Markdown syllabus once for lessons. Link the same page from its concept index when relevant.
 
 ## Teaching Style
 
-Write Thai-first. Start from a life analogy or concrete question, then translate to technical language.
-
-Preferred flow:
-
-```text
-ชีวิตจริงก่อน -> แปลเป็น technical term -> flow ทีละขั้น -> tiny code/example -> จุดที่มักงง -> จำสั้น ๆ
-```
-
-Avoid starting with hard definitions such as "Signal is a reactive primitive...".
-
-Keep examples tiny and self-contained inside `_docs`. Do not require readers to open `ApoRaviz_Portfolio` or app source code to understand a shared concept.
+Use TEACHING_RULES.md. Establish who is doing what, the initial conditions and the expected change. Follow one concrete action through the system. Explain terms and reasons, show safe checks and answers to real-world questions. The lesson must stand alone without private project files or chat history.
 
 ## Commands Are Not Concepts
 
@@ -157,7 +103,7 @@ Do not confuse command references with concept learning.
 
 - `commands.md` teaches what to type, when to use it, and what output means.
 - `concepts/*.md` teaches vocabulary and mental models.
-- Command pages should link to concept pages when terms appear.
+- Link existing concept pages where helpful.
 
 Example:
 
@@ -176,13 +122,13 @@ Project repos keep only project-specific details:
 specific port, deploy URL, base-href, product spec, implementation plan, brand decision, environment detail
 ```
 
-If a project-specific note becomes generally reusable, summarize it back into `_docs`.
+Use the knowledge check before recording any general lesson.
 
 ## Validation
 
 Before finishing `_docs` work:
 
-1. Check whether new terms need concept pages.
+1. Report the proactive review outcome, knowledge decision, direct topic links, evidence and unresolved checks. Distinguish local changes from published material.
 2. Check whether new pages need index/sidebar links.
 3. Run VitePress build with the baseline Node (see `baseline.md`) when files changed. Select the version machine-agnostically (macOS `nvm use`, Windows `nvm use <version>`), then:
 

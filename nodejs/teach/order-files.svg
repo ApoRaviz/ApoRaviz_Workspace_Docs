@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 610 365" role="img" aria-labelledby="title desc" font-family="Leelawadee UI, Tahoma, sans-serif">
+  <title id="title">งานแยกไฟล์สองสาขาเมื่อสาขา B เขียนไม่ได้</title>
+  <desc id="desc">ต้นฉบับยังอยู่ สาขา A เขียนเสร็จแต่ B ค้าง งานชุดนี้ต้องรอตรวจทั้งสองสาขาก่อนส่ง</desc>
+  <defs>
+    <marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 6 3 0 6Z" fill="#6247a3"/></marker>
+  </defs>
+  <rect width="610" height="365" rx="18" fill="#f6f3fe"/>
+  <rect x="130" y="18" width="350" height="54" rx="12" fill="#6442a5"/>
+  <g fill="none" stroke="#6247a3" stroke-width="3" marker-end="url(#arrow)">
+    <path d="M305 72V94H158V119"/><path d="M305 72V94H452V119"/>
+    <path d="M158 211V249"/><path d="M452 211V249"/>
+  </g>
+  <rect x="22" y="122" width="272" height="89" rx="12" stroke="#64b398" fill="#daf6ee"/>
+  <rect x="316" y="122" width="272" height="89" rx="12" stroke="#e087a2" fill="#ffe5ec"/>
+  <rect x="22" y="252" width="566" height="94" rx="12" fill="#fff" stroke="#bda7ea"/>
+  <g font-size="22" font-weight="bold" text-anchor="middle">
+    <text x="305" y="53" fill="white">ต้นฉบับ · order.txt</text>
+    <text x="158" y="158" fill="#00654b">สาขา A · ครบ</text>
+    <text x="452" y="158" fill="#a5264d">สาขา B · ไม่ครบ</text>
+    <text x="305" y="289" fill="#4c3086">พักงานทั้งชุดก่อนส่ง</text>
+    <g font-size="20" font-weight="normal" fill="#292443">
+      <text x="158" y="189">เขียน apple สำเร็จ</text>
+      <text x="452" y="189">เขียน tea ไม่สำเร็จ</text>
+      <text x="305" y="322">เก็บต้นฉบับไว้ · ตรวจผลที่ค้างก่อนทำต่อ</text>
+    </g>
+  </g>
+</svg>

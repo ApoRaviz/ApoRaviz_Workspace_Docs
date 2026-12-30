@@ -1,75 +1,85 @@
-# HEAD คืออะไร
+---
+title: HEAD อยู่ตรงไหน ทำไมบางครั้งไม่มีชื่อสาขา
+description: อ่าน HEAD ชี้ main, detached HEAD และ fatal could not resolve HEAD ก่อนบันทึกครั้งแรก
+pageClass: workdocs-lesson
+outline: 2
+---
 
-## ภาพจำง่าย ๆ
+<div class="lesson-path">
 
-ให้นึกว่า commit history เป็นแถวรูปถ่าย และ `HEAD` คือป้ายบอกว่าเรายืนอยู่ที่รูปไหน
+[Git](../index.md) <span> / </span> [แนวคิด](index.md) <span> / </span> HEAD
 
-```text
-cf6a04b -> c5ff988
-            ^
-          HEAD
-```
+</div>
 
-## แปลเป็นภาษาคนธรรมดา
+# HEAD อยู่ตรงไหน ทำไมบางครั้งไม่มีชื่อสาขา {#head-คืออะไร}
 
-`HEAD` คือจุดอ้างอิง commit ปัจจุบันที่ working tree ของเรากำลังยืนอยู่
+> **สรุปใน 1 นาที**<br>
+> นิดเปิดปุ่มเวอร์ชันเก่าเพื่อตรวจคำเดิม ถ้า Git แจ้ง `detached HEAD` เธอกำลังดูจุดบันทึกโดยตรง การสร้างงานต่อที่นี่ต้องดูแลให้มีชื่อสาขาอ้างถึงงาน ไม่เช่นนั้นอาจตามหาภายหลังได้ยาก
 
-โดยปกติบน branch `main` เราจะเห็น:
-
-```text
-c5ff988 (HEAD -> main) Document DevEng learning purpose
-```
-
-แปลว่า `HEAD` และ branch `main` ชี้มาที่ commit เดียวกัน
-
-## แปลเป็น Git
+## อ่านลูกศรในประวัติ {#ภาพจําง่าย-ๆ}
 
 ```text
-HEAD = symbolic reference to the current commit
+a10b2c3 (HEAD -> feature/button-label) Clarify the booking button
+c11d2e3 (main) Add a booking button
 ```
 
-ถ้า repository ยังไม่มี commit แรก Git จะยังไม่มี commit ให้ `HEAD` ชี้ได้
+นิดอยู่ที่สาขาทดลองซึ่งมีข้อความ “ยืนยันการจอง” ส่วน `main` ยังอยู่ที่ข้อความ “ตกลง” รหัสเป็นตัวอย่างสมมติ
 
-## ตัวอย่างสั้นที่สุด
+## ถ้ากดบันทึกประวัติ สาขาไหนเลื่อน {#แปลเป็นภาษาคนธรรมดา}
 
-ก่อนมี commit แรก คำสั่งนี้อาจ error:
+โดยปกติ **HEAD** ระบุสาขาที่กำลังใช้งาน สาขานั้นชี้ไปยัง Commit หรือจุดบันทึกปัจจุบัน เมื่อสร้าง Commit บนสาขาทดลอง ชื่อสาขาทดลองขยับตาม ส่วน `main` ยังคงที่เดิม
+
+## ถ้า HEAD ชี้ Commit โดยตรง {#แปลเป็น-git}
+
+เรียกสถานะนี้ว่า **Detached HEAD** มักพบเมื่อเปิดงานจากรหัสเก่า ในสภาพนี้ Git ยังสามารถสร้าง Commit ได้ แต่ชื่อสาขาเดิมไม่เลื่อนตาม หากมีงานที่ต้องการเก็บให้หยุดก่อนสลับออก ตรวจสิ่งที่บันทึกแล้วและเก็บงานค้างแยกด้วย
+
+## ตรวจโดยไม่เปลี่ยนตำแหน่ง {#ตัวอย่างสั้นที่สุด}
 
 ```bash
-git restore --staged README.md
+git status --short --branch
+git branch --show-current
+git log --oneline --decorate -3
 ```
 
-ผลลัพธ์:
+ทำในคลังที่มีประวัติแล้ว บรรทัดแรกดูสถานะ บรรทัดสองดูชื่อสาขาซึ่งอาจว่างเมื่อแยก HEAD ออกมา บรรทัดสามดูสามจุดล่าสุดพร้อมชื่ออ้างอิง
 
-```text
-fatal: could not resolve HEAD
-```
+ถ้าต้องการเพียงอ่านข้อความเดิม ใช้ `git show main:button.txt` จากคลังตัวอย่างโดยไม่ต้องสลับสาขา
 
-เพราะยังไม่มี commit ล่าสุดให้ Git ใช้เป็นฐานอ้างอิง
+## สร้างคลังแล้วทำไมขึ้น could not resolve HEAD {#จุดที่มักงง}
 
-หลังมี commit แรกแล้ว คำสั่งเดิมใช้ unstage ได้ตามปกติ
+คลังที่ยังไม่มี Commit แรกอาจมีชื่อสาขาที่ตั้งใจใช้แล้ว แต่ไม่มีจุดบันทึกให้คำสั่งอย่าง `git restore --staged` ใช้เป็นฐาน ตรวจ `git status` ถ้าเห็น `No commits yet` ให้อ่าน [วิธีถอนสิ่งที่เลือกก่อนบันทึกครั้งแรก](../commands.md#restore-and-unstage)
 
-## จุดที่มักงง
+## อ่านต่อ {#ศัพท์ที่เกี่ยวข้อง}
 
-- `HEAD` ไม่ใช่ GitHub
-- `HEAD` ไม่ใช่ branch เอง แต่เป็นตำแหน่งที่เรายืนอยู่
-- ก่อน commit แรก คำสั่งบางตัวที่ต้องอ้าง commit ล่าสุดอาจใช้ไม่ได้
-- `HEAD -> main` ใน `git log --oneline` แปลว่าเรายืนอยู่บน commit ล่าสุดของ branch `main`
+[Commit](commit.md) · [Staging Area](staging-area.md) · [Repository](git-repository.md) · [คำสั่ง Git](../commands.md)
 
-## ศัพท์ที่เกี่ยวข้อง
+## คำถามจากหน้างาน {#เช็กตัวเอง}
 
-- [Commit](commit.md)
-- [Staging Area](staging-area.md)
-- [Git Repository](git-repository.md)
-- คำสั่ง Git: [Git Commands](../commands.md)
+**สร้าง Commit ตอนดูงานเก่าแล้วกลับสาขาหลักไปแล้ว จะหาเจอไหม** ลองดู [Reflog](reflog.md) ในเครื่องเดิม ถ้ายังมีรหัสและข้อมูลอยู่ ให้ตรวจเนื้อหาก่อนสร้างชื่อสาขาใหม่มาชี้งานที่ต้องการเก็บ
 
-## เช็กตัวเอง
+## จำสั้น ๆ {#จําสั้น-ๆ}
 
-- `HEAD` คืออะไร
-- ทำไมก่อน commit แรก `git restore --staged` ถึงอาจ error
-- `HEAD -> main` แปลว่าอะไร
+ดูทั้งชื่อสาขาและรหัสปัจจุบันก่อนเริ่มแก้ไข
 
-## จำสั้น ๆ
+<details>
+<summary>แหล่งอ้างอิงและขอบเขตที่ตรวจ</summary>
 
-```text
-HEAD = ป้ายบอกว่าเรายืนอยู่ที่ commit ไหน
-```
+ตรวจคำสั่งและข้อจำกัดกับคู่มือต้นทางเมื่อ 30 ธันวาคม 2026 ตัวอย่างเป็นสถานการณ์สมมติ อ้างอิง Git 2.48.1 บน Windows ไม่ได้รันทุกคำสั่ง
+
+[gitglossary](https://git-scm.com/docs/gitglossary) · [git-switch](https://git-scm.com/docs/git-switch) · [git-branch](https://git-scm.com/docs/git-branch) · [git-restore](https://git-scm.com/docs/git-restore) · [git-log](https://git-scm.com/docs/git-log)
+
+</details>
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| อ้างอิง Git 2.48.1 | 2026-12-30 | 6 | 2027-06-30 |
+
+<!-- /workdocs-review -->
+
+</details>

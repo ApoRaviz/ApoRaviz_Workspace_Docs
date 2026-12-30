@@ -1,4 +1,33 @@
-# NestJS Backend E2E Test ด้วย Jest และ Supertest
+---
+title: ทำไมทดสอบ API ผ่าน แต่เปิดหน้าเว็บแล้วยังไม่เห็นข้อมูล
+description: Backend E2E Test ตรวจจากทางเข้า HTTP ถึงคำตอบของระบบหลังบ้านในชุดทดสอบ ถ้าชุดนี้ใช้ฐานจำลองหรือไม่ได้เปิดเบราว์เซอร์ ต้องตรวจสองจุดนั้นเพิ่มก่อนสรุปว่าผู้ใช้เห็นข้อมูลจริง
+pageClass: workdocs-lesson
+outline: 2
+---
+
+<div class="lesson-path">
+
+[NestJS](../index.md) <span> / </span> [แนวคิด](index.md) <span> / </span> Backend E2E ด้วย Jest และ Supertest
+
+</div>
+
+# ทำไมทดสอบ API ผ่าน แต่เปิดหน้าเว็บแล้วยังไม่เห็นข้อมูล {#nestjs-backend-e2e-test-ด้วย-jest-และ-supertest}
+
+> **สรุปใน 1 นาที**<br>
+> **Backend E2E Test** ตรวจจากทางเข้า HTTP ถึงคำตอบของระบบหลังบ้านในชุดทดสอบ ถ้าชุดนี้ใช้ฐานจำลองหรือไม่ได้เปิดเบราว์เซอร์ ต้องตรวจสองจุดนั้นเพิ่มก่อนสรุปว่าผู้ใช้เห็นข้อมูลจริง
+
+## ตามรอยการตรวจรายการยืม {#loan-checks}
+
+นิดดูแลเว็บห้องสมุด มีบัญชีจำลองของสมชายเลข 7 กับเมย์เลข 8 ทั้งคู่ยืมคนละเล่ม เมื่อ [สมชายกดดูรายการ](middleware-and-request-pipeline.md#loan-pipeline) มีหลายเรื่องที่ต้องแยกตรวจ
+
+| หลักฐาน | สิ่งที่ตรวจ |
+|---|---|
+| [ตรวจ Service](unit-test.md#loan-unit) ด้วยตัวแทนของฐาน | ขอค้นสมาชิก 7 และเลือกส่งเฉพาะชื่อหนังสือ |
+| เปิดแอปทดสอบแล้วขอ `GET /me/loans` ด้วยบัญชีสมชาย | ตรวจทั้ง 200 และชื่อ “สวนในขวดแก้ว” รวมทั้งไม่มีรายการของเมย์ ต้องใช้ตัวตรวจบัญชีจริงในชุดทดสอบถ้าต้องการยืนยันการแยกเจ้าของ |
+| ส่งอีกครั้งโดยไม่มีหลักฐานเข้าใช้ | ควรได้ 401 ตามเงื่อนไขสมมติ ตรวจว่าไม่มีข้อมูลหนังสือในคำตอบ |
+| ทดลองผ่านหน้าเว็บ | ตรวจ [สถานะและสิ่งที่เห็นบนจอ](../../angular/teach/data-binding-ui-state-and-component-testing.md#loan-screen) รวมถึง [CORS](cors-configuration-and-testing.md) ถ้าเว็บกับ API อยู่คนละต้นทาง |
+
+ต่อไปใช้ `GET /status` เพื่อแยกเรื่องการทดสอบ HTTP ออกจากการเข้าสู่ระบบ ตรวจว่าโครงการใช้ Jest, Supertest และค่าตั้งสำหรับทดสอบจริงก่อนรัน การนำเข้า Module อาจเรียกฐานข้อมูลหรือบริการภายนอก ให้ตรวจว่าชี้ไปชุดทดสอบแยกแล้ว
 
 ## ภาพจำ
 
@@ -16,11 +45,12 @@ Backend E2E Test จึงส่ง HTTP request ผ่านส่วนที�
 
 ```text
 HTTP request
--> Router
--> Controller
--> Service
--> Filter/Pipe/Interceptor ที่ผูกใน test application
+-> Router และจุดตรวจที่ลงทะเบียนก่อนเข้าฟังก์ชัน
+-> Controller → Service
+-> Interceptor ขากลับถ้ามี
 -> HTTP response
+
+ข้อผิดพลาดที่ยังไม่มีใครจัดการ → Exception Filter ที่ตรงเงื่อนไข
 ```
 
 คำว่า E2E ต้องอ่านคู่กับขอบเขตเสมอ Backend E2E ไม่ได้เปิด browser หรือพิสูจน์ว่า frontend ใช้งานได้
@@ -98,7 +128,7 @@ configureApp()      = global application config ที่ runtime กับ E2E 
   "moduleFileExtensions": ["js", "json", "ts"],
   "rootDir": ".",
   "testEnvironment": "node",
-  "testRegex": ".e2e-spec.ts$",
+  "testRegex": "\\.e2e-spec\\.ts$",
   "transform": {
     "^.+\\.(t|j)s$": "ts-jest"
   }
@@ -139,7 +169,7 @@ npx.cmd jest --showConfig --config ./test/jest-e2e.json
 A dynamic import callback was invoked without --experimental-vm-modules
 ```
 
-กรณีนี้ไม่ใช่ query หรือ schema ผิด แต่ Node process ที่เปิด Jest ยังไม่อนุญาต VM module ที่ Prisma runtime ต้องใช้ ให้เปิด Jest ผ่าน Node โดยตรง:
+ข้อความนี้ชี้ให้ตรวจการโหลดโมดูลของ Jest ก่อน ยืนยันรุ่น Node.js, Jest และตัวแปลงที่ใช้กับโครงการนั้น ดู [คู่มือ ESM ของ Jest](https://jestjs.io/docs/ecmascript-modules) ก่อนเลือกชุดคำสั่งสำหรับกรณีที่ต้องเปิด VM modules ตัวอย่างหนึ่งคือ
 
 ```json
 {
@@ -211,7 +241,7 @@ app.close()
 -> ปล่อย resource หลังแต่ละ test
 ```
 
-`app.init()` ไม่เท่ากับ `app.listen(3000)` E2E สามารถใช้ underlying HTTP server ผ่าน Supertest โดยไม่ต้องเปิด fixed port หรือรัน `start:dev` แยก
+Supertest อาจเปิดพอร์ตชั่วคราวสำหรับส่งคำขอ แม้ไม่ต้องระบุพอร์ตเองก็ตาม `app.init()` ไม่เท่ากับ `app.listen(3000)` E2E สามารถใช้ underlying HTTP server ผ่าน Supertest โดยไม่ต้องเปิด fixed port หรือรัน `start:dev` แยก
 
 ## ส่ง Request และตรวจ Response
 
@@ -331,13 +361,13 @@ it('/status (GET)', async () => {
 
 ## ตรวจ Error Response ที่มีค่า dynamic
 
-ถ้า error body มี timestamp ที่เปลี่ยนทุกครั้ง ไม่ควร hardcode เวลาเดียว ตัวอย่าง:
+ตัวอย่างนี้ใช้ [ตัวกรองข้อผิดพลาด](exception-filter.md) ลงทะเบียนผ่าน `configureApp(app)` ก่อน `app.init()` ตามหัวข้อการตั้งค่าร่วมด้านล่าง ถ้าเวลาเปลี่ยนทุกครั้งให้ตรวจเงื่อนไขที่ต้องการแทนการระบุเวลาคงที่
 
 ```ts
 interface HttpErrorResponse {
   statusCode: number;
   timestamp: string;
-  path: string;
+  path: string | null;
   message: string;
 }
 
@@ -351,7 +381,7 @@ it('/missing (GET)', () => {
       expect(body.statusCode).toBe(404);
       expect(typeof body.timestamp).toBe('string');
       expect(body.path).toBe('/missing');
-      expect(body.message).toBe('Cannot GET /missing');
+      expect(body.message).toBe('Not found');
     });
 });
 ```
@@ -415,7 +445,7 @@ await app.init();
 
 ## Negative Control
 
-Negative control พิสูจน์ว่า assertion มีฟันจริง เช่นเปลี่ยน path ที่คาดชั่วคราว:
+ในชุดทดสอบแยก ให้เปลี่ยนค่าที่คาดไว้ชั่วคราวเพื่อตรวจว่าชุดทดสอบตรวจจับความผิดพลาดได้จริง
 
 ```ts
 expect(body.path).toBe('/wrong');
@@ -485,21 +515,19 @@ npm run test:e2e
 - [Nest CLI และโครงสร้างโปรเจกต์](../nest-cli-project-structure.md)
 - [NestJS Testing — Official Documentation](https://docs.nestjs.com/fundamentals/testing)
 - [Jest Configuration — Official Documentation](https://jestjs.io/docs/configuration)
-- [Supertest Repository](https://github.com/ladjs/supertest)
+- [Supertest Repository](https://github.com/forwardemail/supertest)
 
-## ลองทำเอง
+## วิธีตรวจจากตัวอย่าง {#ลองทําเอง}
 
-เปลี่ยนเฉพาะชื่อ test จาก `/status` เป็น `/missing` บนกระดาษ แล้วตาม request ในโค้ด ผลที่คาดคือยังยิง `GET /status` เพราะ `.get()` เป็นตัวเลือกเส้นทาง
+ถ้าตั้งชื่อกรณีว่า `/missing` แต่ในโปรแกรมเขียน `.get('/status')` การทดสอบยังขอ `/status` เสมอ ดูบรรทัดส่งคำขอก่อนอ่านหัวข้อรายงาน
 
-## เช็กตัวเอง
+## คำถามจากหน้างาน {#เช็กตัวเอง}
 
-- Backend E2E ต่างจาก Unit Test และ Full E2E อย่างไร?
-- `.compile()`, `createNestApplication()` และ `app.init()` ทำคนละหน้าที่อย่างไร?
-- `.expect(404)` กับ `.expect(callback)` ลงทะเบียน assertion ต่างกันอย่างไร?
-- ใครเป็นผู้ส่ง response เข้า parameter ของ callback?
-- เพราะเหตุใด `as HttpErrorResponse` จึงไม่ใช่ runtime validation?
-- ทำไม E2E ที่ import `AppModule` จึงอาจไม่เห็น configuration ใน `main.ts`?
-- ผล test ผ่านสองข้อยังไม่รับประกันอะไรบ้าง?
+**ทำไมต้องรอด้วย `await` หรือ `return`** เพื่อให้ Jest รู้ว่ายังมีงานตรวจคำตอบค้างอยู่และรอรายงานผลให้ตรงกรณี
+
+**ได้ 404 แล้วรู้หรือยังว่าตัวกรองของเราทำงาน** ตัวจัดการเดิมก็อาจตอบ 404 ต้องตรวจช่องข้อมูลที่เพิ่มเอง เช่น เวลาตอบและข้อความที่กำหนด
+
+**ถ้าเปิดเว็บจริงแล้วต่างจากตอนตรวจ ควรเริ่มที่ไหน** เทียบค่าที่ทั้งสองชุดใช้ตอนเริ่มแอป โดยเฉพาะส่วนต้นของ URL ตัวตรวจสิทธิ์ ตัวกรองและการอนุญาตต้นทาง
 
 ## จำสั้น ๆ
 
@@ -511,3 +539,26 @@ callback    = function ที่ Supertest เรียกพร้อม respon
 configureApp = shared global application configuration
 PASS        = รับประกันเฉพาะสิ่งที่ assertions ตรวจ
 ```
+
+<details>
+<summary>แหล่งอ้างอิงและขอบเขตการตรวจ</summary>
+
+ตรวจ ขั้นประกอบแอปทดสอบตามคู่มือ NestJS และการส่งคำขอของ Supertest เทียบรุ่นที่ติดตั้งคือ 7.1.4 ยังไม่ได้เปิด HTTP หรือรันตัวอย่างด้วย Jest และ Prisma เมื่อ 30 ธันวาคม 2026
+
+[NestJS testing](https://docs.nestjs.com/fundamentals/testing) · [Supertest](https://github.com/forwardemail/supertest) · [Jest](https://jestjs.io/docs/asynchronous)
+
+</details>
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| วิธีใช้และตัวอย่าง | 2026-12-30 | 6 | 2027-06-30 |
+
+<!-- /workdocs-review -->
+
+</details>

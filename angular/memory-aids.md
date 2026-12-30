@@ -1,17 +1,34 @@
-# Quick Recall — Angular
+---
+title: ทบทวน Angular จากงานที่ต้องทำ
+description: ตารางช่วยแยกการส่งข้อมูล การตรวจชนิด และการสร้างหน้าจอ พร้อมลิงก์เปิดบทเต็ม
+pageClass: workdocs-lesson
+outline: 2
+---
 
-หน้านี้รวมเฉพาะภาพจำสั้น ๆ สำหรับทบทวน Angular โดยไม่ต้องอ่านบทเต็ม
+# ทบทวน Angular จากงานที่ต้องทำ {#quick-recall-—-angular}
 
-เมื่อเพิ่มภาพจำใหม่ในเนื้อหา Angular ให้เพิ่มสรุปและลิงก์กลับมาที่หน้านี้ด้วย
+> **สรุปใน 1 นาที**<br>
+> ถ้าสมชายกดดูรายการแล้วไม่เห็นหนังสือ ให้แยกดูก่อนว่าเว็บส่งคำขอหรือยัง ได้ข้อมูลหรือยัง และนำผลที่ได้มาแสดงถูกต้องไหม
+
+| สิ่งที่ต้องดู | เปิดบทอธิบาย |
+|---|---|
+| คำขอถูกส่งไหม | [HttpClient](concepts/http-client.md) และ [Observable](concepts/observable.md) |
+| ทำไมข้อมูลที่ตอบกลับไม่ตรงกับโค้ด | [Generic](concepts/typescript-generics.md) และ [การตรวจข้อมูลจริง](teach/http-client-and-http-testing.md#service-จริง) |
+| ข้อมูลถูกแต่หน้าจอยังว่าง | [Data Binding](concepts/data-binding.md) และ [Change Detection](concepts/change-detection.md) |
+| ตัวทดสอบผ่านแต่เว็บยังมีปัญหา | [ขอบเขตของการทดสอบ](teach/data-binding-ui-state-and-component-testing.md#testing-backend-เทียบกับ-browser-runtime) |
+
+**ถ้าเว็บตอบ 200 แต่ยังขึ้นว่าโหลดไม่สำเร็จ** ในตัวอย่างสมชาย หน้าจอต้องการช่อง `items` แต่ได้ `books` แทน โปรแกรมจึงแสดงข้อผิดพลาด ลอง [สลับรูปแบบคำตอบ](teach/http-client-and-http-testing.md#request-lab) เพื่อเทียบกับกรณีคืนหนังสือครบ
 
 ## [TypeScript](concepts/typescript.md)
 
 ```text
-JavaScript = ของจริงที่ขึ้นเวทีและถูกรัน
-TypeScript = ครูตรวจบทก่อนขึ้นเวที
+TypeScript = ช่วยตรวจชนิดข้อมูลในโค้ดตอนพัฒนา
+JavaScript = โค้ดที่เบราว์เซอร์รันหลังสร้างเว็บ
 ```
 
 ## [Angular Run Flow](teach/angular-run-flow-and-angular-json.md)
+
+ตัวอย่างนี้ใช้โครงการที่กำหนดสคริปต์เปิดเว็บผ่าน Angular CLI ชื่อไฟล์และค่าตั้งอาจต่างกัน ให้เริ่มจากสคริปต์ของโครงการเสมอ
 
 ```text
 package.json  = ปุ่มสั่งงาน
@@ -45,7 +62,7 @@ Angular    = คนที่ช่วยประกาศให้หน้า�
 
 ```text
 signal   = กล่องเก็บค่าต้นทาง
-computed = เครื่องคิดเลขที่คำนวณใหม่เมื่อค่าต้นทางเปลี่ยน
+computed = คำนวณเมื่ออ่านครั้งแรกและอ่านซ้ำหลังต้นทางเปลี่ยน
 template = จุดที่นำคำตอบไปแสดง
 ```
 
@@ -70,23 +87,24 @@ output = เสียงที่ child ส่งกลับไปบอก par
 ## [inject()](concepts/inject.md)
 
 ```text
-component/service
--> ยื่นมือขอเครื่องมือด้วย inject(SomeService)
--> Angular ส่ง instance ที่เตรียมไว้ให้
+ตอน Angular สร้าง Component หรือ Service
+→ ขอเครื่องมือด้วย inject(SomeService) ในจุดที่ Angular เปิดให้ขอได้
+→ Angular หาตามขอบเขตที่ลงทะเบียนไว้ อาจสร้างให้ครั้งแรกหรือใช้ตัวเดิม
 ```
 
 ## [Environment Files](concepts/environment-files.md)
 
 ```text
-development = ป้ายบอกทางไป API บน localhost
-production  = ป้ายบอกทางไป API บน domain จริง
+development = ชุดค่าตอนพัฒนา
+production  = ชุดค่าที่ตั้งสำหรับใช้งานจริง
+ทั้งคู่ต้องตรวจว่าเลือกปลายทางใดไว้
 ```
 
 ## [SSR Browser Guard](concepts/ssr-browser-guard.md)
 
 ```text
-browser = มี window, document, localStorage
-server  = ไม่มีของเหล่านี้
+browser = มีเครื่องมือสำหรับหน้าจอ แต่อาจจำกัดพื้นที่เก็บข้อมูล
+server  = อย่าอาศัยว่าจะมีเครื่องมือเหมือนเบราว์เซอร์
 
 ก่อนหยิบเครื่องมือของ browser ต้องเช็กก่อนว่าอยู่ฝั่ง browser จริง
 ```
@@ -94,14 +112,16 @@ server  = ไม่มีของเหล่านี้
 ## [Hydration](concepts/hydration.md)
 
 ```text
-SSR       = server จัดจานอาหารไว้ให้ก่อน
-hydration = browser ทำให้จานนั้นกด ใช้ และโต้ตอบได้
+SSR       = เซิร์ฟเวอร์สร้าง HTML ให้ก่อน
+hydration = Angular บนเบราว์เซอร์ใช้โครงเดิมและเชื่อมการโต้ตอบ
 ```
 
 ## [ViewEncapsulation](concepts/view-encapsulation.md)
 
+ตัวอย่างสองแบบที่ช่วยตรวจกรณีเปลี่ยนสีปุ่มแล้วกระทบปุ่มอื่น
+
 ```text
-Emulated = CSS อยู่ในรั้ว component เป็นหลัก
+Emulated = จำกัดสไตล์ของ Component เป็นหลัก แต่สไตล์ส่วนกลางยังมีผลได้
 None     = CSS ไม่มีรั้วและกระทบทั้งหน้าได้
 ```
 
@@ -112,3 +132,24 @@ wireframe     = แปลนห้อง ประตู และตำแห�
 visual design = สีผนัง วัสดุ แสง และของตกแต่ง
 code          = การลงมือสร้างบ้านจริง
 ```
+
+<details>
+<summary>หลักฐานและขอบเขตที่ตรวจ</summary>
+
+ทดลองกับ Angular 22.1.6 ใน TestBed โดยใช้คำตอบจำลอง ตรวจการขอ HttpClient ผ่าน `inject()` การเก็บผลของ `computed()` จนกว่าค่าต้นทางเปลี่ยน และการรับข้อมูลผิดรูปแบบ ตรวจเทียบกับ [การขอตัวช่วย](https://angular.dev/guide/di/dependency-injection-context) · [Signals](https://angular.dev/guide/signals) · [ขอบเขตของสไตล์](https://angular.dev/guide/components/styling) ไม่ได้เปิดเซิร์ฟเวอร์จริงหรือทดสอบทุกตัวเลือกสร้างเว็บ
+
+</details>
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| คำสั่งและพฤติกรรมของ Angular 22 | 2026-12-30 | 6 | 2027-06-30 |
+
+<!-- /workdocs-review -->
+
+</details>

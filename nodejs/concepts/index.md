@@ -1,14 +1,52 @@
-# Node.js Concepts
+---
+title: โปรแกรมได้ค่าจากไหน และค่าไหนควรเก็บเป็นความลับ
+description: แยก Environment Variable, .env และ Secret จากการย้ายโปรแกรมไปเครื่องใหม่
+pageClass: workdocs-lesson
+outline: 2
+---
 
-หน้านี้รวมศัพท์และแนวคิด Node.js ที่ใช้ซ้ำได้ในหลายโปรเจกต์ของ ApoRaviz
+<div class="lesson-path">
 
-## Current Concepts
+[Node.js](../index.md) <span> / </span> แนวคิด
 
-- [Environment Variable](environment-variable.md)
-- [.env File](dotenv-file.md)
-- [Secret](secret.md)
+</div>
 
-## อ่านคู่กับ
+# โปรแกรมได้ค่าจากไหน และค่าไหนควรเก็บเป็นความลับ {#node-js-concepts}
 
-- [Node.js Commands](../commands.md)
-- [Node And npm Version Check](../teach/06-node-npm-version-check.md)
+> **สรุปใน 1 นาที**<br>
+> นิดย้ายโปรแกรมแยกคำสั่งซื้อไปอีกเครื่อง ไฟล์โค้ดเหมือนเดิมแต่เลือกสาขาผิด ให้เริ่มจากดูว่าโปรแกรมได้รับค่าอะไรผ่านช่องทางไหน ก่อนตัดสินใจว่าต้องแก้โค้ดหรือการตั้งค่า
+
+## เลือกจากอาการ {#current-concepts}
+
+| สิ่งที่พบ | เริ่มอ่าน |
+|---|---|
+| เปิดหน้าต่างใหม่แล้วตัวแปรหาย | [Environment Variable](environment-variable.md) อธิบายว่าใครส่งค่าให้ใคร |
+| แก้ไฟล์แล้วสาขายังเป็นค่าเดิม | [ไฟล์ .env](dotenv-file.md#env-priority) อธิบายว่าค่าใดถูกเลือกก่อน |
+| เกือบส่งกุญแจระบบไปกับโค้ด | [Secret](secret.md) อธิบายวิธีแยกค่าที่เปิดเผยได้กับค่าที่ใช้สิทธิ์แทนเรา |
+
+## ไฟล์เขียนว่า B แต่โปรแกรมเลือก A
+
+นิดตั้ง `ORDER_GROUP=A` ในหน้าต่างคำสั่งก่อนเปิดโปรแกรม ส่วนไฟล์ทดลองระบุ `ORDER_GROUP=B` เมื่อสั่ง Node.js 24 ด้วย `--env-file` ค่า A ที่ได้รับจากหน้าต่างคำสั่งจะมาก่อน ถ้าใช้ตัวโหลดแบบอื่นต้องตรวจลำดับของเครื่องมือนั้น
+
+**แล้วค่าไหนต้องปิดบัง** ในตัวอย่างนี้รหัสสาขาเป็นข้อมูลสมมติที่แสดงได้ ส่วนกุญแจที่ใช้เข้าระบบต้องเก็บเป็นความลับ แม้ทั้งสองค่าจะอยู่ในไฟล์เดียวกัน ให้ตรวจทีละชื่อและอย่าคัดลอกค่าลับมาถามในแชท
+
+## จากคำศัพท์ไปสู่การตรวจจริง {#อ่านคู่กับ}
+
+[ตรวจรุ่น Node กับ npm](../teach/06-node-npm-version-check.md) · [คำสั่งดูว่าค่าที่รับมาไม่ว่างหรือไม่](../commands.md#environment-variables) · [ดูว่า Git ติดตามไฟล์อยู่ไหม](../../git/concepts/gitignore.md)
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+เทียบกับ [ลำดับค่าใน Node.js 24.16.0](https://nodejs.org/download/release/v24.16.0/docs/api/cli.html#--env-filefile) และ [การจัดการข้อมูลลับของ OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html) ทดลองไฟล์ `demo.env` ด้วยค่าจำลอง เมื่อไม่ส่งค่าเดิมได้ B เมื่อส่ง A ได้ A ตรวจเฉพาะตัวโหลดของ Node.js โดยตรง
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| การโหลดค่าด้วย Node.js 24 | 2026-12-30 | 6 | 2027-06-30 |
+| แยกแหล่งที่มาของค่าและความลับ | 2026-12-30 | 12 | 2027-12-30 |
+
+<!-- /workdocs-review -->
+
+</details>

@@ -1,176 +1,142 @@
-# CLI Arguments and Errors
+---
+title: พิมพ์คำสั่งแล้วโปรแกรมรู้ได้อย่างไรว่าต้องเปิดไฟล์ไหน
+description: แยก process.argv จากตัวเลือก CLI ตรวจชื่อไฟล์ที่มีช่องว่าง ค่า --output ที่หาย และรหัสจบงาน
+pageClass: workdocs-lesson
+outline: 2
+---
 
-บทนี้สรุปวิธีคิดของ Node.js CLI จาก `ApoRaviz_Tools/split-order-txt`: รับ argument จาก terminal, แปลงเป็น options, เรียก core logic, แล้วรายงาน error ให้คนใช้เข้าใจ
+<div class="lesson-path">
 
-## ภาพจำง่าย ๆ
+[Node.js](../index.md) <span> / </span> CLI Arguments
 
-CLI เหมือนพนักงานรับใบงานหน้าเคาน์เตอร์:
+</div>
 
-```text
-terminal argument = ใบงานที่ user ยื่นมา
-parser            = คนอ่านใบงาน
-options           = รายละเอียดงานที่ส่งให้ระบบทำ
-core logic        = คนทำงานจริง
-```
+# พิมพ์คำสั่งแล้วโปรแกรมรู้ได้อย่างไรว่าต้องเปิดไฟล์ไหน {#cli-arguments-and-errors}
 
-## Technical Term
+> **สรุปใน 1 นาที**<br>
+> นิดต้องการอ่านไฟล์ `order 1.txt` แล้วเก็บผลใน `result` ถ้าไม่ได้ใส่เครื่องหมายคำพูดรอบชื่อไฟล์ หน้าต่างคำสั่งอาจแบ่งชื่อออกเป็นสองค่า โปรแกรมจึงควรตรวจให้ครบก่อนเปิดหรือเขียนไฟล์
 
-```text
-CLI = Command Line Interface
-argument = ค่าที่ส่งมากับคำสั่ง
-flag = option ที่ขึ้นต้นด้วย -- เช่น --output
-process.argv = array argument ที่ Node.js ได้รับ
-exitCode = รหัสจบโปรแกรม 0 คือสำเร็จ ไม่ใช่ 0 คือมีปัญหา
-custom error = Error class เฉพาะของโปรแกรม
-```
-
-## process.argv คืออะไร
-
-ตัวอย่างคำสั่ง:
-
-```bash
-npm run start -- input/order.txt --output output --no-backup
-```
-
-ใน Node.js เรามักอ่าน argument แบบนี้:
-
-```ts
-const args = process.argv.slice(2);
-```
-
-เพราะสองตัวแรกมักเป็น path ของ node และ path ของ script
+## แยกสิ่งที่พิมพ์ออกเป็นส่วน ๆ {#ภาพจําง่าย-ๆ}
 
 ```text
-process.argv[0] = node
-process.argv[1] = script file
-process.argv[2] = argument ตัวแรกของ user
+node options.mjs "order 1.txt" --output result
 ```
 
-## แปลง args เป็น options
+| ส่วน | ความหมาย |
+|---|---|
+| `node` | โปรแกรมที่รัน JavaScript |
+| `options.mjs` | ไฟล์โค้ดตัวอย่างด้านล่าง |
+| `"order 1.txt"` | ชื่อไฟล์หนึ่งชื่อ เครื่องหมายคำพูดช่วยเก็บช่องว่าง |
+| `--output result` | ชื่อตัวเลือกและโฟลเดอร์ที่ต้องการให้โปรแกรมใช้ |
 
-ตัวอย่างแนวคิด:
+## ศัพท์บนหน้าต่างคำสั่ง {#technical-term}
 
-```ts
-interface CliOptions {
-  inputPath?: string;
-  outputDir: string;
-  backupDir: string;
-  shouldBackup: boolean;
-}
+**Argument** คือค่าแต่ละตัวที่ส่งให้โปรแกรม **Option** คือตัวเลือก เช่น `--output` ที่ต้องมีค่าตามหลัง ส่วนตัวเลือกเปิดปิด เช่น `--no-backup` ในโปรแกรมสมมตินี้ใช้เพียงชื่อ ความหมายของตัวเลือกขึ้นกับโปรแกรมที่เขียนไว้
 
-function parseArgs(args: string[]): CliOptions {
-  const options: CliOptions = {
-    outputDir: 'output',
-    backupDir: 'backup',
-    shouldBackup: true,
+## process.argv คืออะไร {#process-argv-คืออะไร}
+
+เมื่อเรียกไฟล์ด้วย `node options.mjs` สองช่องแรกใน `process.argv` คือที่อยู่ของ Node และสคริปต์ การใช้ `slice(2)` จึงเริ่มอ่านจากค่าที่ผู้ใช้ส่งมา
+
+```text
+["order 1.txt", "--output", "result"]
+```
+
+ถ้าโครงการประกาศ `"start": "node options.mjs"` ใน `package.json` จะเรียกผ่าน `npm run start -- "order 1.txt" --output result` ได้ ตัวคั่น `--` บอก npm ให้ส่งตัวเลือกถัดไปให้สคริปต์
+
+## แปลงคำสั่งเป็นค่าที่โปรแกรมใช้ได้ {#แปลง-args-เป็น-options}
+
+ตัวอย่าง `options.mjs` อ่านแค่คำสั่งและแสดงผลด้วยข้อมูลสมมติ ไม่เปิดไฟล์ ไม่สร้างโฟลเดอร์ และไม่ย้ายต้นฉบับ
+
+```js
+import { parseArgs } from 'node:util';
+
+function readOptions(args) {
+  const { values, positionals } = parseArgs({
+    args, allowPositionals: true, strict: true,
+    options: {
+      output: { type: 'string', default: 'output' },
+      'no-backup': { type: 'boolean' }
+    }
+  });
+  if (positionals.length !== 1 || !positionals[0].trim() || !values.output.trim()) {
+    throw new Error('Invalid paths');
+  }
+  return {
+    inputPath: positionals[0],
+    outputDir: values.output,
+    shouldBackup: !values['no-backup']
   };
-
-  for (let index = 0; index < args.length; index += 1) {
-    const arg = args[index];
-
-    if (arg === '--no-backup') {
-      options.shouldBackup = false;
-      continue;
-    }
-
-    if (arg === '--output') {
-      options.outputDir = args[index + 1];
-      index += 1;
-      continue;
-    }
-
-    if (!options.inputPath) {
-      options.inputPath = arg;
-    }
-  }
-
-  return options;
 }
-```
 
-แนวคิดสำคัญ:
-
-- ตั้ง default ก่อน
-- อ่าน flag ทีละตัว
-- flag ที่ต้องมีค่าต่อท้าย เช่น `--output output` ต้องขยับ index
-- argument ที่ไม่ใช่ flag อาจเป็น input path
-
-## Error ที่คนใช้เข้าใจ
-
-ควรแยก error ที่เราคาดไว้กับ error ที่ไม่คาดไว้
-
-```ts
-class SplitOrderError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = 'SplitOrderError';
-  }
-}
-```
-
-ใน `main()`:
-
-```ts
 try {
-  await runCli();
-} catch (error) {
-  if (error instanceof SplitOrderError) {
-    console.error(error.message);
-    process.exitCode = 1;
-  } else {
-    throw error;
-  }
+  console.log(readOptions(process.argv.slice(2)));
+} catch {
+  console.error('ระบุไฟล์เดียว และใส่ชื่อโฟลเดอร์หลัง --output ถ้าใช้ตัวเลือกนี้');
+  process.exitCode = 1;
 }
 ```
 
-ข้อดี:
+Node มี `parseArgs` สำหรับอ่านตัวเลือกอยู่แล้ว ในตัวอย่างนี้ถ้าไม่ระบุที่เก็บผล จะใช้ `output` และค่าเริ่มต้นให้เก็บต้นฉบับ ค่าที่ได้ยังไม่ยืนยันว่าโฟลเดอร์นั้นมีอยู่หรือได้รับอนุญาตให้เขียน
 
-- error ที่ user แก้เองได้ แสดงข้อความอ่านง่าย
-- error แปลก ๆ ยัง throw ออกมาให้ debug ได้
-- ใช้ `process.exitCode = 1` เพื่อบอกว่าโปรแกรมจบแบบไม่สำเร็จ
+## บอกสาเหตุและวิธีแก้ {#error-ที่คนใช้เข้าใจ}
 
-## แยก CLI ออกจาก core logic
+| สิ่งที่พิมพ์ต่อจาก `node options.mjs` | ผลคาดหมาย |
+|---|---|
+| `"order 1.txt" --output result` | ชื่อไฟล์ครบ ที่เก็บผลคือ result และ shouldBackup เป็น true |
+| `order 1.txt` | พบชื่อสองส่วน จบด้วยรหัส 1 |
+| `order.txt --output` | ขาดชื่อโฟลเดอร์ จบด้วยรหัส 1 |
+| `order.txt --unknown` | ตัวเลือกไม่รู้จัก จบด้วยรหัส 1 |
 
-โครงที่ดี:
+โปรแกรมจริงควรแยกข้อความสำหรับแต่ละสาเหตุ เช่น “ไม่ได้ระบุชื่อโฟลเดอร์หลัง --output” อาจใช้ชนิดข้อผิดพลาดเฉพาะงานเพื่อแยกจากความขัดข้องภายใน ตัวอย่างย่อนี้ใช้ข้อความเดียวเพราะไม่มีขั้นตอนอ่านเขียนจริง
 
-```text
-index.ts       = รับ args, แสดง message, ตั้ง exitCode
-splitter.ts    = ทำ business logic
-parser.ts      = parse line
-writer.ts      = เขียน output/backup
-```
-
-เหตุผล:
-
-- core logic test ง่าย
-- อนาคต NestJS service เรียก logic เดิมได้
-- UI หรือ backend ไม่ต้องรู้ว่า CLI args หน้าตาเป็นอย่างไร
-
-## จุดที่มักงง
-
-- `npm run start -- input.txt` ต้องมี `--` เพื่อส่ง argument เข้า script
-- `process.exitCode = 1` ต่างจาก `process.exit(1)` ตรงที่ไม่บังคับตัด process ทันที
-- ไม่ควรให้ core logic อ่าน `process.argv` เอง
-- error message ควรบอก user ว่าแก้ตรงไหน ไม่ใช่โชว์ stack trace อย่างเดียว
-
-## ลองทำเอง
-
-ตัด `--no-backup` ออกจากคำสั่งตัวอย่าง แล้วเขียน `process.argv.slice(2)` บนกระดาษ ควรเหลือ `input/order.txt`, `--output` และ `output` ตามลำดับ ตัวคั่น `--` ของ npm ไม่ใช่ชื่อไฟล์
-
-## Self-check
-
-ลองตอบเอง:
-
-1. ทำไมต้องใช้ `process.argv.slice(2)`
-2. `--output output` ต่างจาก `--no-backup` อย่างไร
-3. ทำไม core logic ไม่ควรอ่าน CLI args เอง
-4. custom error ช่วยอะไร
-5. `exitCode = 1` หมายความว่าอะไร
-
-## สรุปจำสั้น ๆ
+## ทำไมต้องแยกคนรับคำสั่งจากงานหลัก {#แยก-cli-ออกจาก-core-logic}
 
 ```text
-CLI layer = รับคำสั่งจากคน
-core layer = ทำงานจริง
-แยกกันไว้ จะ test ง่าย และย้ายไป NestJS ได้ง่าย
+index       รับตัวเลือกและรายงานผล
+splitter    จัดลำดับงานแยกสาขา
+parser      อ่านข้อมูลหนึ่งบรรทัด
+writer      เขียนผลและรายงานสถานะไฟล์
 ```
+
+ส่งตัวเลือกที่ตรวจแล้วเข้า [งานแยกไฟล์](01-cli-file-processing.md) ทำให้การทดสอบส่งข้อมูลสมมติให้ตัวแยกได้โดยไม่ต้องเปิดหน้าต่างคำสั่ง และเรียกงานเดียวกันจากระบบหลังบ้านได้
+
+## ทำไมเห็นข้อความผิดพลาดแล้วงานถัดไปยังทำต่อ {#จุดที่มักงง}
+
+ระบบอัตโนมัติมักอ่าน **รหัสจบงาน** โดย 0 คือสำเร็จ ตัวเลขอื่นบอกปัญหาตามข้อตกลง แค่พิมพ์ข้อความผิดพลาดอาจยังจบด้วย 0 การกำหนด `process.exitCode = 1` ให้โปรแกรมจบตามปกติพร้อมรหัสผิดพลาด ช่วยหลีกเลี่ยงการตัดงานเขียนข้อความที่ยังไม่เสร็จ
+
+## วิธีตรวจในเครื่อง {#ลองทําเอง}
+
+ใช้เฉพาะไฟล์ตัวอย่างด้านบน หลังรันคำสั่งให้ดู `$LASTEXITCODE` ทันทีใน PowerShell หรือ `echo $?` ใน Bash ก่อนเรียกคำสั่งอื่น
+
+## คำถามจากหน้างาน {#self-check}
+
+**ทำไมใส่ --no-backup แล้วยังเห็นไฟล์เดิม** ตัวอย่างนี้แสดงเพียงตัวเลือกที่อ่านได้ โปรแกรมจริงต้องระบุพฤติกรรมแยกกัน ดู [การจัดเก็บต้นฉบับหลังงานเสร็จ](04-file-backup-safety.md)
+
+**ส่งรหัสผ่านเป็นตัวเลือกได้ไหม** ประวัติคำสั่งหรือรายการโปรแกรมอาจแสดงค่านั้น ให้ใช้ [ช่องทางจัดการความลับ](../concepts/secret.md) ตามที่ระบบรองรับ
+
+## จำสั้น ๆ {#สรุปจําสั้น-ๆ}
+
+ตรวจตัวเลือกก่อนเริ่มงาน และให้ทั้งคนกับระบบอัตโนมัติรู้ว่าจบสำเร็จหรือไม่
+
+<details>
+<summary>แหล่งอ้างอิงและขอบเขตการตรวจ</summary>
+
+ตรวจการอ่านตัวเลือกด้วย Node.js 24.16.0 และเทียบการส่งตัวเลือกของ npm 11 กับคู่มือ เมื่อ 30 ธันวาคม 2026
+
+[parseArgs](https://nodejs.org/api/util.html#utilparseargsconfig) · [process](https://nodejs.org/api/process.html) · [npm run](https://docs.npmjs.com/cli/v11/commands/npm-run/)
+
+</details>
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| อ้างอิง Node.js 24.16.0 | 2026-12-30 | 6 | 2027-06-30 |
+
+<!-- /workdocs-review -->
+
+</details>

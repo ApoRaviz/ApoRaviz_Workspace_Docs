@@ -1,123 +1,152 @@
-# Component Structure และ Data Flow
+---
+title: ปุ่มด้านบนกับด้านล่างควรใช้เลขหน้าจากไหน
+description: แยกหน้าที่ Component แม่และลูกด้วย input และ output เมื่อกดลูกศรเร็ว ๆ แล้วเลื่อนไม่ครบ
+pageClass: workdocs-lesson
+outline: 2
+---
 
-บทนี้สรุปการแยก component และการส่งข้อมูลใน Angular app
+<div class="lesson-path">
+
+[Angular](../index.md) <span> / </span> [บทเรียน](index.md) <span> / </span> Component และ Data Flow
+
+</div>
+
+# ปุ่มด้านบนกับด้านล่างควรใช้เลขหน้าจากไหน {#component-structure-และ-data-flow}
+
+> **สรุปใน 1 นาที**<br>
+> สมชายอ่านหนังสือบนเว็บ มีปุ่มเปลี่ยนหน้าทั้งบนและล่าง ถ้าแต่ละจุดจำเลขหน้าเอง ตัวเลขอาจไม่ตรงกัน ให้ส่วนที่ครอบทั้งสองจุดเก็บเลขหน้าไว้ที่เดียว แล้วส่งเลขลงไปให้ปุ่มทั้งคู่แสดง
 
 ## ทำไมไม่ใส่ทุกอย่างไว้ใน app component
 
-ตอนเริ่ม MVP การใส่ทุกอย่างใน `app.ts`, `app.html`, `app.css` ช่วยให้ขึ้นรูปเร็ว
-
-แต่เมื่อระบบมี nav, hero, POS, reward, LINE mock, modal และ page data การรวมไว้ไฟล์เดียวจะเริ่มมีปัญหา:
-
-- หา logic ยาก
-- test ยาก
-- component ทำหลายหน้าที่เกินไป
-- แก้ UI จุดหนึ่งแล้วกระทบส่วนอื่นง่าย
+**Component** คือส่วนของหน้าจอที่มีทั้งวิธีแสดงผลและโค้ดควบคุม ถ้าเพิ่งเริ่ม หน้าเล็ก ๆ อาจใช้ส่วนเดียวได้ เมื่อมีทั้งเนื้อหา ปุ่ม ชุดค้นหา และเมนู การรวมทุกเรื่องไว้ที่เดียวทำให้หาจุดแก้และทดสอบแยกยาก
 
 ## Container Component
 
-Container component คือ component ที่ถือ state หรือ orchestrate flow
-
-หน้าที่ของ container:
-
-- ถือ state หลักของหน้า
-- คำนวณ business logic หรือเรียก service
-- ส่ง data ลง component ลูก
-- รับ event จาก component ลูก
-
-ตัวอย่าง concept:
-
-```text
-App/Page container
--> ส่ง customer, rewards, draftSale ลง child
-<- รับ confirmSale, clearDraft, redeemReward จาก child
-```
+ส่วนแม่ที่ดูแลทั้งหน้า เช่น `Reader` เก็บเลขหน้าปัจจุบัน รับคำขอเลื่อนจากทั้งสองตำแหน่ง และตรวจว่าเลขหน้าใหม่อยู่ในขอบเขตหนังสือหรือไม่ ในงานที่ต้องอ่านข้อมูลจากเซิร์ฟเวอร์อาจเรียก [Service](services-dependency-injection.md) มาช่วย
 
 ## Presentation Component
 
-Presentation component เน้นแสดงผลและ emit event
-
-หน้าที่ของ presentation component:
-
-- รับ data ผ่าน input
-- แสดง UI
-- emit event เมื่อผู้ใช้ทำ action
-- ไม่ถือ business rule หลักมากเกินไป
+ส่วนลูก เช่น `PageKeys` รับเลขมาแสดง รับการกดแล้วบอกแม่ว่าให้เลื่อนไปทางไหน ชื่อเรียกทั้งสองแบบอธิบายการแบ่งหน้าที่ ทั้งคู่สร้างด้วย Component ของ Angular ได้เหมือนกัน
 
 ## input() และ output()
 
-Angular รุ่นใหม่ใช้ `input()` และ `output()` ได้
+```text
+แม่ Reader เก็บหน้า 1 → ลูกทั้งสองแสดงหน้า 1
+ลูกด้านล่างแจ้ง +1   → แม่เปลี่ยนเป็นหน้า 2
+แม่ส่งเลขหน้าใหม่    → ลูกทั้งสองแสดงหน้า 2
+```
+
+[Input และ Output](../concepts/input-output.md) เป็นคนละทิศทาง `input.required<number>()` ระบุว่าแม่ต้องส่งเลขมา ส่วน `output<-1 | 1>()` กำหนดว่าลูกส่งเหตุการณ์ให้เลื่อนถอยหลังหรือไปข้างหน้าทีละหนึ่งหน้าได้
+
+### กดลูกศรเร็ว ๆ แล้วเลื่อนไม่ครบ เกิดอะไรขึ้น {#rapid-key-events}
+
+สมมติหน้าหนังสือมีปุ่มเปลี่ยนหน้าทั้งด้านบนและด้านล่าง ตอนนี้อยู่หน้า 1 ถ้ากดลูกศรขวาสองครั้งติดกัน ทั้งสองชุดควรแสดงหน้า 3 ทำไมบางครั้งจึงหยุดที่หน้า 2?
+
+ถ้า Component ลูกคำนวณเลขหน้าถัดไปด้วย `page() + 1` เหตุการณ์ที่สองอาจมาถึงก่อนที่ Angular จะส่งเลขหน้าใหม่จาก Component แม่กลับลงมา ลูกจึงอ่าน 1 ทั้งสองครั้งและส่ง 2 ซ้ำ ให้ลูกส่งจำนวนหน้าที่ต้องเลื่อน แล้วให้แม่ซึ่งเก็บเลขหน้าร่วม อ่านค่าล่าสุดทุกครั้งที่รับเหตุการณ์
+
+ตัวอย่างสมมติใช้ [input และ output](../concepts/input-output.md) ส่งข้อมูลคนละทิศทาง และใช้ [Signal](../concepts/signal.md) เก็บเลขหน้า
+
+<details>
+<summary>เปิดดูโค้ดของปุ่มและส่วนที่เก็บเลขหน้า</summary>
 
 ```ts
-readonly customer = input.required<Customer>();
-readonly confirmSale = output<void>();
+import { Component, input, output, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-page-keys',
+  template: `
+    <div (keydown.arrowleft)="move.emit(-1); $event.preventDefault()"
+         (keydown.arrowright)="move.emit(1); $event.preventDefault()">
+      <button type="button" (click)="move.emit(-1)">ก่อนหน้า</button>
+      หน้า {{ page() }}
+      <button type="button" (click)="move.emit(1)">ถัดไป</button>
+    </div>
+  `
+})
+export class PageKeys {
+  readonly page = input.required<number>();
+  readonly move = output<-1 | 1>();
+}
+
+@Component({
+  selector: 'app-reader',
+  imports: [PageKeys],
+  template: `
+    <app-page-keys [page]="page()" (move)="turn($event)" />
+    <p>เนื้อหาหน้า {{ page() }}</p>
+    <app-page-keys [page]="page()" (move)="turn($event)" />
+  `
+})
+export class Reader {
+  readonly page = signal(1);
+
+  turn(step: -1 | 1) {
+    this.page.update(current => Math.max(1, Math.min(20, current + step)));
+  }
+}
 ```
 
-ใน template:
+</details>
 
-```html
-<button type="button" (click)="confirmSale.emit()">
-  Confirm sale
-</button>
-```
+`update` รับเลขหน้าล่าสุดจากแม่ เมื่อรับ `+1` สองครั้งจึงเปลี่ยนจาก 1 → 2 → 3 โดยจำกัดให้อยู่ในหน้า 1 ถึง 20 ถ้าคลิกสารบัญเพื่อไปหน้า 8 โดยตรง ให้เพิ่มเหตุการณ์อีกชนิดที่รับเลขปลายทาง 8 เพราะปลายทางไม่ขึ้นกับหน้าเดิม
 
-นี่คือ one-way data flow:
+**ตรวจอย่างไรให้จับอาการได้** เริ่มหน้า 1 ให้โฟกัสอยู่ที่ปุ่มด้านบน กดลูกศรขวา 10 ครั้งติดกันโดยไม่รอหน้าจอเปลี่ยนทีละครั้ง จากนั้นตรวจว่าปุ่มทั้งสองชุดและเนื้อหาอยู่หน้า 11 กดซ้ายหนึ่งครั้งจากปุ่มด้านล่าง ทุกจุดควรกลับมาหน้า 10 อ่านวิธีแยกจังหวะเปลี่ยนค่าและตรวจหน้าจอใน [บททดสอบ Component](data-binding-ui-state-and-component-testing.md)
 
-```text
-parent ส่ง data ลง
-child ส่ง event ขึ้น
-```
+ตรวจหลักการด้วย Angular 21.2.28 และ Playwright 1.66.1 เมื่อ 30 ธันวาคม 2026 จากการทดสอบกดลูกศรขวาต่อเนื่อง 10 ครั้งในเครื่อง พบอาการก่อนย้ายการคำนวณไปที่แม่และทดสอบผ่านหลังแก้ ตัวอย่างหน้าหนังสือแสดงผลที่คาดไว้ ยังไม่ได้รันแยก
 
 ## เมื่อไหร่ควรแยก component
 
-ควรแยกเมื่อ:
-
-- UI ส่วนนั้นมีหน้าที่ชัด
-- HTML ยาวจนอ่าน flow ยาก
-- ต้อง reuse
-- ต้อง test แยก
-- มี input/output ชัดเจน
-
-ยังไม่ควรแยกเมื่อ:
-
-- แยกแล้วต้องส่ง props จำนวนมากจนอ่านยาก
-- ยังไม่รู้ responsibility ที่แท้จริง
-- abstraction เพิ่มภาระมากกว่าลดความสับสน
+แยกเมื่อส่วนหนึ่งทำหน้าที่ชัด มีการใช้ซ้ำ หรือควรตรวจแยกได้ อย่างปุ่มอ่านหนังสือสองชุดนี้ ถ้าแยกแล้วต้องส่งข้อมูลเกือบทั้งหน้าตามลงไปทุกครั้ง ให้ทบทวนว่าแบ่งตรงส่วนที่มีหน้าที่ของตัวเองแล้วหรือยัง
 
 ## Folder Ownership
 
-ใช้หลายหน้า:
+เริ่มจากเก็บไฟล์ที่ทำงานด้วยกันไว้ใกล้กัน ตัวอย่างนี้เป็นเพียงทางเลือกในการจัดโฟลเดอร์
 
 ```text
-src/app/components/
+src/app/reader/
+  reader.ts           เก็บเลขหน้า
+  reader.html         วางเนื้อหาและปุ่มสองชุด
+  page-keys/
+    page-keys.ts      รับเลขและแจ้งการกด
+    page-keys.html    แสดงปุ่ม
 ```
 
-ใช้เฉพาะ page เดียว:
+ถ้าแยกหน้าตามตัวอย่างข้างบนให้เปลี่ยนจากการเขียนข้อความกำกับในโค้ดเป็นการอ้างไฟล์ด้วย `templateUrl` เมื่อหน้าอื่นต้องใช้ชุดปุ่มเดียวกันจริง จึงพิจารณาย้ายไปโฟลเดอร์ที่ใช้ร่วมกัน
 
-```text
-src/app/pages/<page>/components/<component-name>/
-```
+## ตรวจผลจากทั้งสองด้าน {#ลองทําเอง}
 
-data ที่เป็น source ของ page:
+ที่หน้าแรก กดย้อนกลับต้องคงอยู่หน้า 1 ลองเลื่อนจากปุ่มล่างแล้วดูเลขด้านบนและเนื้อหาตรงกลาง เมื่อถึงหน้า 20 ในตัวอย่าง กดถัดไปต้องยังอยู่หน้า 20
 
-```text
-src/app/pages/<page>/<page-data>.ts
-```
+## คำถามจากหน้างาน {#เช็กตัวเอง}
 
-หลักคิดเรื่อง ownership:
+**ถ้าเลือกการ์ดหนังสือได้ใบเดียว ใครควรจำใบที่เลือก** ให้แม่เก็บรหัสที่เลือกไว้จุดเดียว ลูกแต่ละใบส่งรหัสที่ถูกกดขึ้นไป แล้วแม่ส่งผลว่าใบไหนถูกเลือกกลับลงมา
 
-```text
-วางไฟล์ใกล้ owner ที่สุดก่อน
-ค่อยย้ายขึ้น shared เมื่อ reuse จริง
-```
-
-## ลองทำเอง
-
-วาดลูกศรส่งชื่อสินค้าจาก parent ไปยัง card และส่งรหัสที่เลือกกลับขึ้นมา
-
-## เช็กตัวเอง
-
-ถ้าสองการ์ดต้องเลือกได้เพียงหนึ่งใบ ใครควรเก็บรหัสที่เลือก ลองวางไว้ที่ parent เดียวแล้วส่งสถานะลงมา
+**ใช้ Service เก็บเลขหน้าเลยดีไหม** ถ้าแค่สองปุ่มในหน้าเดียวกัน ส่วนแม่ก็เพียงพอ ควรดู [ขอบเขตตัวช่วย](services-dependency-injection.md#service-scope) เมื่อหลายหน้าต้องประสานงานกัน
 
 ## จำสั้น ๆ
 
 [Input รับข้อมูลและ Output แจ้งเหตุการณ์](../concepts/input-output.md) เจ้าของสถานะเป็นผู้ตัดสินใจเปลี่ยนค่า
+
+<details>
+<summary>แหล่งอ้างอิงและขอบเขตการตรวจ</summary>
+
+ตรวจ รูปแบบการส่งข้อมูลระหว่างแม่กับลูกตามคู่มือ แยกจากผลกดปุ่มของรุ่นเดิมที่ระบุไว้ด้านบน เมื่อ 30 ธันวาคม 2026 โดยอิง Angular 22.1.6
+
+[Input](https://angular.dev/guide/components/inputs) · [Output](https://angular.dev/guide/components/outputs)
+
+</details>
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| การส่งข้อมูลใน Angular 22 | 2026-12-30 | 6 | 2027-06-30 |
+| ผลทดสอบกับ Angular 21 | 2026-12-30 | 6 | 2027-06-30 |
+
+<!-- /workdocs-review -->
+
+</details>

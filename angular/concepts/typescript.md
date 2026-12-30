@@ -1,4 +1,20 @@
-# TypeScript
+---
+title: ทำไม TypeScript เตือนก่อนเปิดเว็บได้
+description: ดูข้อผิดพลาดเมื่อใช้ตัวเลขแทนชื่อ และอ่านความหมายของ readonly บน Signal
+pageClass: workdocs-lesson
+outline: 2
+---
+
+<div class="lesson-path">
+
+[Angular](../index.md) <span> / </span> [แนวคิด](index.md) <span> / </span> TypeScript
+
+</div>
+
+# ทำไม TypeScript เตือนก่อนเปิดเว็บได้ {#typescript}
+
+> **สรุปใน 1 นาที**<br>
+> ทีมทำหน้าต้อนรับของห้องสมุด ตั้งใจแสดง “สวัสดี สมชาย” แต่ส่งเลขสมาชิกเข้าไปในช่องชื่อ ถ้าประกาศว่าชื่อต้องเป็นข้อความ **TypeScript** ช่วยชี้จุดที่ส่งตัวเลขได้ตอนพัฒนา
 
 ## ภาพจำง่าย ๆ
 
@@ -7,10 +23,10 @@ JavaScript คือภาษาที่ browser และ Node.js รันไ
 TypeScript คือ JavaScript ที่มี "คนตรวจแบบร่าง" คอยดูชนิดข้อมูลก่อนส่งไป run
 
 ```text
-เราเขียน .ts
+ทีมเขียน .ts
 -> TypeScript ตรวจ type
 -> build แปลงเป็น .js/.mjs
--> browser หรือ Node.js รัน JavaScript
+-> browser รัน JavaScript ของเว็บ
 ```
 
 ## ความหมายแบบคนธรรมดา
@@ -21,7 +37,7 @@ TypeScript ช่วยบอกก่อนว่าเราอาจส่ง
 
 ## ความหมายแบบ technical term
 
-TypeScript คือ superset ของ JavaScript ที่เพิ่ม static type checking และ compile/transpile ไปเป็น JavaScript
+TypeScript ต่อยอดจาก JavaScript โดยเพิ่ม **static type checking** หรือการตรวจชนิดข้อมูลจากโค้ดก่อนรัน เครื่องมือสร้างเว็บจะแปลงงานเป็น JavaScript และนำคำอธิบายชนิดส่วนใหญ่ออก
 
 ใน Angular project เครื่องมือที่ใช้ TypeScript ตอนพัฒนาอยู่ใน `devDependencies` เพราะ browser ไม่ได้รัน TypeScript โดยตรง
 
@@ -29,25 +45,31 @@ TypeScript คือ superset ของ JavaScript ที่เพิ่ม stat
 
 ```ts
 function greet(name: string): string {
-  return `Hello, ${name}`;
+  return `สวัสดี ${name}`;
 }
 
-greet('ApoRaviz');
+greet('สมชาย'); // ได้ข้อความ “สวัสดี สมชาย”
 greet(123); // TypeScript เตือน เพราะ 123 ไม่ใช่ string
 ```
 
 ## จุดที่มักงง
 
-`readonly` ไม่ได้แปลว่าค่าข้างใน object หรือ signal จะเปลี่ยนไม่ได้เสมอไป
+สมมติ `title` เป็นช่องเก็บ [Signal](signal.md) ที่เขียนค่าได้ `readonly` จำกัดการเปลี่ยนตัวที่อ้างถึงหลังสร้างคลาส แต่เรายังใช้เมธอดของตัวเดิมได้
 
 ```ts
-readonly title = signal('ApoRaviz_DevEng');
+import { signal } from '@angular/core';
 
-this.title.set('New title'); // ได้: เปลี่ยนค่าข้างใน signal
-this.title = signal('Other'); // ไม่ได้: เปลี่ยนกล่อง title เป็นกล่องใหม่
+class LibraryHeader {
+  readonly title = signal('ห้องสมุด');
+
+  openLoans() {
+    this.title.set('รายการยืม'); // เปลี่ยนค่าด้านในได้
+    // this.title = signal('ใหม่'); // ถ้าเปิดใช้บรรทัดนี้ TypeScript จะเตือน
+  }
+}
 ```
 
-ภาพจำ:
+จำจากตำแหน่งที่แก้
 
 ```text
 readonly = ห้ามเปลี่ยนกล่อง
@@ -61,11 +83,11 @@ signal.set() = เปลี่ยนของที่อยู่ในกล�
 - [Angular Config Files](../teach/angular-config-files.md)
 - [TypeScript ใน Angular](../teach/typescript-in-angular.md)
 
-## เช็กตัวเอง
+## คำถามจากหน้างาน {#เช็กตัวเอง}
 
-- Browser รัน `.ts` โดยตรง หรือรัน JavaScript ที่ build ออกมา
-- ถ้า `typescript` อยู่ใน `devDependencies` แปลว่าใช้ตอน runtime บนเว็บหรือใช้ตอนพัฒนา
-- `readonly title = signal(...)` ห้ามเปลี่ยนอะไร และยังเปลี่ยนอะไรได้
+**ถ้าตรวจโค้ดผ่าน แปลว่าชื่อที่ API ส่งมาถูกแน่นอนหรือยัง** ยังต้องตรวจสิ่งที่ระบบส่งมาจริง ข้อมูลภายนอกอาจต่างจากชนิดที่ประกาศไว้ อ่าน [สิ่งที่ HttpClient ตรวจและไม่ได้ตรวจ](http-client.md)
+
+**ทำไมตัวตรวจชนิดข้อมูลอยู่ใน `devDependencies`** ทีมใช้เครื่องมือนี้ระหว่างพัฒนาและสร้างเว็บ ส่วนเบราว์เซอร์ได้รับ JavaScript ที่สร้างแล้ว จึงไม่ต้องมีตัวตรวจชนิดชุดนี้ในเครื่องผู้ใช้
 
 ## จำสั้น ๆ
 
@@ -74,3 +96,19 @@ TypeScript = JavaScript + type check ก่อน runtime
 Angular ใช้ TypeScript เพื่อจับ bug เร็วขึ้น
 browser รัน JavaScript ไม่ได้รัน TypeScript ตรง ๆ
 ```
+
+เทียบกับคู่มือ TypeScript [การตรวจชนิดและการแปลงโค้ด](https://www.typescriptlang.org/docs/handbook/2/basic-types.html) · [readonly](https://www.typescriptlang.org/docs/handbook/2/objects.html) เมื่อ 30 ธันวาคม 2026 ตัวอย่างสมมติ
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| วิธีใช้และตัวอย่าง | 2026-12-30 | 6 | 2027-06-30 |
+
+<!-- /workdocs-review -->
+
+</details>

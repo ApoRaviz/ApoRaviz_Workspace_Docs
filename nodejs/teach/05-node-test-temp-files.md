@@ -1,28 +1,32 @@
-# Node Test and Temp Files
+---
+title: ทดสอบงานไฟล์อย่างไรให้ต้นฉบับยังอยู่
+description: ใช้ node:test และโฟลเดอร์ชั่วคราวตรวจทั้งผลสำเร็จ ไฟล์หาย และการปฏิเสธเขียนทับชื่อซ้ำ
+pageClass: workdocs-lesson
+outline: 2
+---
 
-บทนี้สรุป pattern การ test Node.js CLI/file processing จาก `ApoRaviz_Tools/split-order-txt`
+<div class="lesson-path">
 
-## ภาพจำง่าย ๆ
+[Node.js](../index.md) <span> / </span> ทดสอบไฟล์ด้วย Node.js
 
-เวลาทดสอบงานไฟล์ อย่าใช้โต๊ะทำงานจริง:
+</div>
 
-```text
-project input/output จริง = โต๊ะทำงานจริง
-temp folder ใน test       = โต๊ะทดลองชั่วคราว
-```
+# ทดสอบงานไฟล์อย่างไรให้ต้นฉบับยังอยู่ {#node-test-and-temp-files}
 
-test ควรสร้างไฟล์ของตัวเองใน temp folder แล้วลบทิ้งได้โดยไม่แตะไฟล์งานจริง
+> **สรุปใน 1 นาที**<br>
+> นิดต้องการรู้ว่าถ้าโปรแกรมเขียนผลไม่ได้ ต้นฉบับกับผลเก่าจะเสียหายหรือไม่ ทีมสร้างไฟล์จำลองขึ้นใหม่ในพื้นที่ชั่วคราวแล้วตรวจเนื้อหาก่อนและหลัง จึงลองซ้ำได้โดยไม่ต้องหยิบเอกสารของร้านมาใช้
 
-## Technical Term
+## แยกสิ่งที่ต้องการพิสูจน์ {#ภาพจําง่าย-ๆ}
 
-```text
-node:test = test runner ที่มากับ Node.js
-assert = เครื่องมือยืนยันผลลัพธ์
-tmpdir = folder temp ของระบบ
-mkdtemp = สร้าง temp folder ใหม่
-fixture = ข้อมูลตัวอย่างสำหรับ test
-assert.rejects = ยืนยันว่า function ต้อง throw error
-```
+| สถานการณ์ | สิ่งที่ต้องตรวจ |
+|---|---|
+| เขียนได้ | เปิดอ่านผลแล้วตรงตามเนื้อหาที่คาด |
+| ต้นทางหาย | โปรแกรมแจ้งว่าหาไฟล์ไม่พบ |
+| ชื่อปลายทางซ้ำ | เขียนไม่สำเร็จ ผลเก่าและต้นฉบับอยู่ครบ |
+
+## ทำความรู้จักเครื่องมือ {#technical-term}
+
+`node:test` ใช้รันการทดสอบ `assert` เปรียบเทียบผลจริงกับที่คาด `fixture` คือข้อมูลที่เตรียมเพื่อทดสอบ ส่วน `mkdtemp` สร้างพื้นที่ใหม่ที่แยกจากงานอื่น
 
 ## ตัวอย่าง test ด้วย node:test
 
@@ -118,41 +122,79 @@ test('reading a missing file reports ENOENT', async () => {
 
 เราไม่สร้าง `missing.txt` ในโฟลเดอร์ใหม่ จึงคาดให้ `readFile` ปฏิเสธ Promise ด้วยรหัส `ENOENT` ซึ่งหมายถึงหาไฟล์หรือ path ไม่พบ `assert.rejects` รอผลนั้นและตรวจรหัส ถ้าอ่านสำเร็จหรือได้ error คนละรหัส test จะไม่ผ่าน
 
-## Test backup rule
 
-อ่านเงื่อนไขการย้ายต้นฉบับใน [File Backup Safety](04-file-backup-safety.md) ก่อนออกแบบ test กลุ่มนี้
+## ถ้าเขียนทับไม่ได้ ไฟล์ไหนต้องอยู่ครบ {#test-backup-rule}
 
-สิ่งที่ควร test สำหรับ file processing:
+### ตรวจการปฏิเสธชื่อซ้ำ {#keep-input}
 
-- output ถูกสร้างเมื่อสำเร็จ
-- input ถูกย้ายไป backup เมื่อสำเร็จ
-- input ยังอยู่ที่เดิมเมื่อ fail
-- error message บอก line number หรือสาเหตุพอแก้ได้
-- parser handle comma, quote, empty field, BOM ได้
+บันทึกตัวอย่างนี้เป็น `keep-input.test.mjs` แล้วเรียก `node --test keep-input.test.mjs` โค้ดสร้างโฟลเดอร์ของตัวเองและล้างเฉพาะพื้นที่นั้น ห้ามเปลี่ยนตัวแปร `dir` ให้ชี้โฟลเดอร์งานจริง
 
-## จุดที่มักงง
+```js
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
-- `node:test` เป็น test runner ใน Node.js ไม่ต้องลง framework เพิ่มเสมอไป
-- `assert` ไม่ใช่ production validation แต่เป็นตัวตรวจใน test
-- temp folder ทำให้ test ไม่ขึ้นกับไฟล์จริงในเครื่อง
-- test error case สำคัญพอ ๆ กับ test happy path
-
-## ลองทำเอง
-
-ออกแบบ test สองกรณีที่ใช้ชื่อไฟล์เดียวกันแต่เนื้อหาต่างกัน ให้แต่ละ test สร้าง temp ของตัวเอง สลับลำดับรันแล้วควรได้ผลเดิม และล้างเฉพาะ temp ที่แต่ละ test สร้างแม้ assertion ล้มเหลว
-
-## Self-check
-
-ลองตอบเอง:
-
-1. ทำไม test งานไฟล์ควรใช้ temp folder
-2. `mkdtemp` ใช้ทำอะไร
-3. `assert.rejects` ใช้เมื่อไหร่
-4. ถ้า process fail ควร test ว่า input ยังอยู่ไหม
-5. `node:test` ต่างจาก business logic อย่างไร
-
-## สรุปจำสั้น ๆ
-
-```text
-test งานไฟล์ = สร้าง temp input -> run -> assert output/backup/error -> ไม่แตะไฟล์จริง
+test('keep input and previous output', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'lesson-orders-'));
+  try {
+    const input = join(dir, 'order.txt');
+    const output = join(dir, 'A.txt');
+    await writeFile(input, 'apple');
+    await writeFile(output, 'previous');
+    const data = await readFile(input);
+    await assert.rejects(
+      () => writeFile(output, data, { flag: 'wx' }),
+      { code: 'EEXIST' }
+    );
+    assert.equal(await readFile(input, 'utf8'), 'apple');
+    assert.equal(await readFile(output, 'utf8'), 'previous');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
 ```
+
+โปรแกรมปฏิเสธการเขียนด้วยรหัส `EEXIST` ตามคาด การทดสอบจึงผ่าน ถ้าได้รับข้อผิดพลาดคนละชนิด เช่น ไม่มีสิทธิ์เขียน ต้องตรวจสาเหตุนั้นแยก การทดลองนี้ตรวจตัวเลือก `wx` บนเครื่องทดสอบ ส่วนการตรวจระบบจริงต้องเรียกฟังก์ชันของระบบและตรวจว่าไม่ได้ย้ายต้นฉบับเมื่อเขียนไม่ครบ
+
+## ถ้าการทดสอบผ่านเฉพาะเมื่อรันทีละไฟล์ {#จุดที่มักงง}
+
+ตรวจว่าการทดสอบหลายตัวเขียนชื่อเดียวกันในโฟลเดอร์เดียวกันหรือไม่ ใช้โฟลเดอร์ใหม่ต่อหนึ่งกรณีและรอการอ่านเขียนด้วย `await` ให้ครบ อย่าพึ่งลำดับว่ากรณีก่อนหน้าจะสร้างไฟล์ไว้ให้
+
+## ตรวจว่าการทดสอบจับความผิดได้จริง {#ลองทําเอง}
+
+ในสำเนาตัวอย่าง เปลี่ยนเฉพาะค่าที่คาดจาก `previous` เป็น `changed` ผลควรไม่ผ่านที่การเทียบเนื้อหา เมื่อคืนค่าเดิมควรกลับมาผ่าน โดยไม่ต้องสร้างไฟล์ในโฟลเดอร์งาน
+
+## คำถามจากหน้างาน {#self-check}
+
+**ทำไมต้องดูเนื้อหาทั้งที่ไฟล์ยังอยู่** ไฟล์อาจยังชื่อเดิมแต่ถูกเขียนทับ การอ่านกลับช่วยจับความเสียหายแบบนี้
+
+**ทดสอบผ่านแล้วรับประกันว่าไฟดับก็ปลอดภัยไหม** ยังไม่ได้ทดสอบไฟดับ สื่อจัดเก็บเสีย หรือการส่งต่อให้ผู้รับ ดู [การตรวจงานค้าง](04-file-backup-safety.md#failed-run) ประกอบ
+
+## จำสั้น ๆ {#สรุปจําสั้น-ๆ}
+
+ทดสอบทั้งสิ่งที่ควรเปลี่ยนและสิ่งที่ต้องรักษาไว้
+
+<details>
+<summary>แหล่งอ้างอิงและขอบเขตการตรวจ</summary>
+
+ตรวจตัวอย่างทดสอบสี่กรณีใน Node.js 24.16.0 ด้วยข้อมูลชั่วคราว เมื่อ 30 ธันวาคม 2026
+
+[Node test runner](https://nodejs.org/api/test.html) · [Assert](https://nodejs.org/api/assert.html) · [File system](https://nodejs.org/api/fs.html)
+
+</details>
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| อ้างอิง Node.js 24.16.0 | 2026-12-30 | 6 | 2027-06-30 |
+
+<!-- /workdocs-review -->
+
+</details>

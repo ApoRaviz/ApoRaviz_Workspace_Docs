@@ -1,40 +1,67 @@
-# NestJS Middleware และ Request Pipeline
+---
+title: กดดูรายการยืมแล้ว คำขอผ่านใครบ้างใน NestJS
+description: สมชายกดปุ่มครั้งเดียว ก่อนแสดงชื่อหนังสือ ระบบต้องรับคำขอ ตรวจว่าใครเข้าใช้และมีสิทธิ์อะไร แล้วเลือกเฉพาะใบยืมที่ยังเปิดอยู่ ถ้ารู้ว่าคำขอหยุดตรงไหน ทีมจะอธิบายได้ว่าทำไมบางครั้งรอไม่จบ บางครั้งต้องเข้าสู่ระบบใหม่
+pageClass: workdocs-lesson
+outline: 2
+---
 
-## ภาพจำ
+<div class="lesson-path">
 
-ให้คิดว่า HTTP request เป็นคนที่กำลังเดินผ่านทางเข้าหลายจุดก่อนถึงห้องทำงานหลัก:
+[NestJS](../index.md) <span> / </span> [แนวคิด](index.md) <span> / </span> Middleware และ Request Pipeline
 
-```text
-request
--> Middleware
--> Router
--> Controller
--> response
+</div>
+
+# กดดูรายการยืมแล้ว คำขอผ่านใครบ้างใน NestJS {#nestjs-middleware-และ-request-pipeline}
+
+> **สรุปใน 1 นาที**<br>
+> สมชายกดปุ่มครั้งเดียว ก่อนแสดงชื่อหนังสือ ระบบต้องรับคำขอ ตรวจว่าใครเข้าใช้และมีสิทธิ์อะไร แล้วเลือกเฉพาะใบยืมที่ยังเปิดอยู่ ถ้ารู้ว่าคำขอหยุดตรงไหน ทีมจะอธิบายได้ว่าทำไมบางครั้งรอไม่จบ บางครั้งต้องเข้าสู่ระบบใหม่
+
+## จากปุ่ม “รายการยืมของฉัน” ถึงคำตอบ {#loan-pipeline}
+
+สมชายใช้งานจากบ้าน บัญชีของเขาคือสมาชิกเลข 7 ส่วนเมย์เป็นเลข 8 ทั้งสองคนยังมีหนังสือที่ต้องคืน เมื่อสมชายเปิด [หน้า Angular](../../angular/teach/http-client-and-http-testing.md#loan-request) แล้วกดปุ่ม เว็บส่ง `GET /me/loans` เพื่อขอรายการของบัญชีปัจจุบัน
+
+| ลำดับ | ใครรับงาน | เกิดอะไรขึ้นกับคำขอของสมชาย |
+|---|---|---|
+| 1 | Middleware ส่วนที่ทำงานก่อนถึงจุดรับคำขอ | จับเวลาเริ่ม แล้วเรียก `next()` ให้ขั้นถัดไปรับช่วง |
+| 2 | Guard ตัวตรวจการเข้าใช้ | ตรวจหลักฐานการเข้าสู่ระบบและสิทธิ์อ่านรายการตัวเอง ได้สมาชิกเลข 7 จากบัญชีที่ยืนยันแล้ว |
+| 3 | [Controller](controller.md#loan-route) จุดรับคำขอ | รับงานตามวิธีเรียกและเส้นทาง ส่งเลขสมาชิกที่ตรวจแล้วให้ส่วนทำงาน |
+| 4 | [Service](service.md#loan-service) ส่วนทำงานตามกฎ | ขอใบยืมที่ยังไม่คืนเฉพาะสมาชิก 7 จาก Repository หรือส่วนที่คุยกับฐานข้อมูล |
+| 5 | [PostgreSQL](../../postgresql/teach/orm-and-database-access.md#read-loans) | ใบ 301 ตรงเงื่อนไข ใบ 302 คืนแล้ว ส่วนใบ 303 เป็นของเมย์ |
+| 6 | NestJS ส่งผลกลับ | แปลงผลเป็น JSON แล้วตอบ 200 หน้าเว็บจึงนำชื่อหนังสือไปแสดง |
+
+```json
+{"items":[{"title":"สวนในขวดแก้ว"}]}
 ```
 
-Middleware คือจุดตรวจหรือจุดทำงานระหว่างทาง สามารถอ่านข้อมูลของ request, ทำงานบางอย่าง แล้วตัดสินใจว่าจะ:
+สมมติระบบนี้ตรวจบัญชีด้วย [คุกกี้และเซสชัน](../../backend/concepts/session-cookie.md) การใช้คำว่า `me` ใน URL เพียงอย่างเดียวยังระบุตัวตนไม่ได้ ทุกครั้งที่ขอข้อมูล ผู้ให้บริการต้องยืนยันบัญชีและจำกัดข้อมูลให้ตรงกับสิทธิ์
 
-- เรียก `next()` เพื่อส่ง request ไปยังขั้นถัดไป
-- ไม่เรียก `next()` และตอบ response เอง เพื่อหยุด flow ตรงนั้น หรือเรียกว่า short-circuit
+## ถ้าไม่มีชื่อหนังสือบนจอ {#loan-result}
 
-งานที่พบบ่อย ได้แก่ request logging, correlation ID, การวัดเวลา และการตรวจเงื่อนไขเบื้องต้น ส่วน validation, authorization หรือ error formatting อาจมี Pipe, Guard และ Exception Filter ที่เหมาะกับหน้าที่นั้นมากกว่า
+| สิ่งที่พบในเว็บทดสอบ | เหตุที่เป็นไปได้ | ตรวจต่อ |
+|---|---|---|
+| รอคำตอบนานผิดปกติ | ขั้นหนึ่งยังไม่ส่งต่อหรือยังทำงานไม่เสร็จ | ตรวจว่ามีคำขอออกจากเว็บหรือยัง ดูเวลาของขั้นสุดท้ายที่ถึง |
+| 401 | ตรวจบัญชีไม่ผ่าน เช่น รอบการเข้าใช้หมดอายุ | ดู [การเข้าใช้ระบบ](../../backend/concepts/authentication.md#login-flow) ก่อนตรวจตาราง |
+| 403 | ยืนยันบัญชีแล้วแต่ไม่อนุญาตให้ทำงานนั้น | ตรวจนโยบายของบัญชีในชุดทดสอบ |
+| 200 และ `{"items":[]}` | สำเร็จแต่ไม่มีใบที่ตรงเงื่อนไข | ใช้บัญชีจำลองที่รู้ข้อมูลเทียบ [เงื่อนไขใน SQL](../../postgresql/teach/orm-and-database-access.md#loan-sql) |
+| 500 | เกิดปัญหาที่ระบบจัดการต่อไม่ได้ | ดู [การตอบข้อผิดพลาด](exception-filter.md) และบันทึกที่อนุญาตให้ดู |
+
+รหัสในตารางเป็นข้อตกลงของตัวอย่าง ถ้าพบรายการของคนอื่นให้หยุดใช้ข้อมูลนั้นและแจ้งผู้ดูแลโดยไม่ส่งต่อรายละเอียดของเจ้าของบัญชี
+
+## คำขอผ่านส่วนใดบ้าง {#ภาพจํา}
+
+คำว่า **Request Pipeline** หมายถึงลำดับงานที่คำขอผ่าน บางระบบมีจุดเพิ่มที่ตารางแรกไม่ได้แสดง ตัวอย่างเส้นทางสำเร็จเมื่อใช้ส่วนประกอบเหล่านี้ครบ
+
+```text
+รับคำขอ → Middleware → Guard
+  → Interceptor ก่อนทำงาน → Pipe → Controller → Service
+  → Interceptor ขากลับ → ส่งคำตอบ
+```
+
+**Interceptor** ครอบงาน เช่น จับเวลาหรือจัดผลลัพธ์ ส่วน **Pipe** แปลงหรือตรวจค่าก่อนส่งให้ฟังก์ชันรับงาน เมื่อเกิดข้อผิดพลาดที่ยังไม่ถูกจัดการ Nest จะเลือกตัวกรองที่ตรงเงื่อนไข ดู [Exception Filter](exception-filter.md) ถ้าตัวตรวจบัญชีหยุดคำขอไว้ก่อนถึง Controller ก็ไม่ต้องเรียกงานค้นหนังสือ
 
 ## Request Pipeline คืออะไร
 
-Request pipeline คือลำดับส่วนประกอบที่ request ไหลผ่าน ตั้งแต่ server รับ request จน response จบ แต่ละส่วนมีหน้าที่และตำแหน่งต่างกัน
-
-ภาพแบบย่อของ NestJS บน Express:
-
-```text
-HTTP request
--> Middleware เริ่มทำงาน
--> next()
--> Router เลือก route
--> Guard / Interceptor / Pipe ตาม configuration
--> Controller
--> response ถูกส่งกลับ
--> เหตุการณ์ finish เกิดเมื่อ response ส่งเสร็จ
-```
+จากนี้ใช้ตัวอย่างย่อยบน NestJS 11 กับ Express เพื่อดูจังหวะของ Middleware ให้ชัด สมมติลงทะเบียนให้ครอบเส้นทางที่กำลังตรวจ
 
 หาก Router หา route ไม่พบ Nest จะสร้าง `NotFoundException` แล้วส่งเข้าสู่ exception handling แทน Controller:
 
@@ -94,11 +121,11 @@ use(request: Request, response: Response, next: NextFunction): void {
 
 เมื่อ `next()` ถูกเรียก Router หรือ Middleware ตัวถัดไปจึงทำงานต่อ
 
-กรณีหยุด flow:
+กรณีหยุดระหว่างปิดปรับปรุง ค่านี้กำหนดโดยผู้ดูแลระบบฝั่งเซิร์ฟเวอร์ คำขอจากหน้าเว็บกำหนดเองไม่ได้
 
 ```ts
 use(request: Request, response: Response, next: NextFunction): void {
-  if (request.headers['x-maintenance-mode'] === 'true') {
+  if (process.env.MAINTENANCE_MODE === 'true') {
     response.status(503).json({ message: 'Service unavailable' });
     return;
   }
@@ -156,7 +183,7 @@ response.on('finish', () => {
 });
 ```
 
-ในตัวอย่างนี้ Express เป็นผู้เรียก arrow function เมื่อ response จบ ส่วน `startedAt` ถูกสร้างก่อน `next()` แต่ callback ยังเข้าถึงค่านี้ได้ภายหลัง ความสามารถที่ function จำ environment รอบตัวได้เรียกว่า closure
+ในตัวอย่างนี้ Node.js แจ้งเหตุการณ์ `finish` เมื่อส่งข้อมูลส่วนท้ายให้ระบบปฏิบัติการแล้ว ยังยืนยันไม่ได้ว่าเครื่องผู้ใช้ได้รับหรือหน้าจอแสดงผลแล้ว การเชื่อมต่อที่ถูกตัดก่อนจบอาจไม่มี `finish` ส่วน `startedAt` ถูกสร้างก่อน `next()` แต่ callback ยังเข้าถึงค่านี้ได้ภายหลัง ความสามารถที่ function จำ environment รอบตัวได้เรียกว่า closure
 
 เพราะ `startedAt` อยู่ภายใน `use()` จึงเกิดค่าใหม่แยกกันทุก request:
 
@@ -183,7 +210,7 @@ export class RequestLoggingMiddleware implements NestMiddleware {
       const durationMs = Date.now() - startedAt;
 
       this.logger.log(
-        `${request.method} ${request.path} ${response.statusCode} ${durationMs}ms`,
+        `${request.method} ${response.statusCode} ${durationMs}ms`,
       );
     });
 
@@ -195,7 +222,7 @@ export class RequestLoggingMiddleware implements NestMiddleware {
 ข้อมูลในตัวอย่าง:
 
 - `request.method` เช่น `GET` หรือ `POST`
-- `request.path` คือ path โดยไม่รวม query string ใน Express
+- ละเส้นทางจริงออก แม้ `request.path` ของ Express จะไม่มีส่วนหลัง `?` แต่เส้นทางเองอาจมีรหัสสมาชิก หากต้องแยกตามงานให้ใช้ป้ายชื่อที่ทีมกำหนดไว้ล่วงหน้า
 - `response.statusCode` คือ status สุดท้าย จึงอ่านใน `finish` callback
 - `durationMs` คือเวลาตั้งแต่ Middleware เริ่มจน response จบ
 
@@ -224,7 +251,7 @@ import { RequestLoggingMiddleware } from './common/middleware/request-logging.mi
 @Module({})
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {
-    consumer.apply(RequestLoggingMiddleware).forRoutes('*');
+    consumer.apply(RequestLoggingMiddleware).forRoutes('{*splat}');
   }
 }
 ```
@@ -235,7 +262,7 @@ export class AppModule implements NestModule {
 - `configure(...)` คือ lifecycle hook ที่ Nest ตรวจและเรียกตอนประกอบ Module
 - `consumer` คือ object ที่ Nest ส่งมาให้ใช้กำหนด Middleware
 - `apply(RequestLoggingMiddleware)` เลือก Middleware ที่จะผูก
-- `forRoutes('*')` เลือกขอบเขต route ทั้งหมดภายใต้ Module นี้
+- `forRoutes('{*splat}')` ใช้รูปแบบชื่อแทนเส้นทางของ Express 5 รวมจุดรากภายใต้การตั้งค่านี้ หากต้องการจำกัดงานให้เลือกเฉพาะ Controller หรือเส้นทางที่ต้องใช้
 
 ลำดับสำคัญ:
 
@@ -264,7 +291,7 @@ export class AppModule implements NestModule {
 ทั้งสองทำงานร่วมกันได้:
 
 ```text
-GET /missing
+GET /missing เมื่อ Middleware ครอบคลุมเส้นทางนี้
 -> Middleware เก็บเวลาและลงทะเบียน finish callback
 -> next()
 -> Router หา route ไม่พบ
@@ -318,7 +345,7 @@ lint ไฟล์ Middleware และ Module ที่ลงทะเบีย�
 - status code สุดท้ายควรอ่านเมื่อ response จบ ไม่รีบสรุปก่อน Controller หรือ error flow ทำงาน
 - local variable ใน `use()` เกิดใหม่ต่อ request แม้ Middleware instance ถูกใช้ซ้ำ
 - class ที่มี `use()` แต่ไม่ได้ลงทะเบียนกับ Module จะไม่ทำงาน
-- `forRoutes('*')` กำหนดขอบเขต route ไม่ใช่คำสั่งเรียก Middleware ณ ตอน bootstrap
+- `forRoutes('{*splat}')` กำหนดขอบเขต route ไม่ใช่คำสั่งเรียก Middleware ณ ตอน bootstrap
 - E2E PASS พิสูจน์เฉพาะ assertion ที่เขียนไว้ ไม่ได้พิสูจน์ console log โดยอัตโนมัติ
 
 ## อ่านต่อ
@@ -328,17 +355,17 @@ lint ไฟล์ Middleware และ Module ที่ลงทะเบีย�
 - [Backend E2E Test ด้วย Jest และ Supertest](backend-e2e-test.md)
 - [Dependency Injection](dependency-injection.md)
 
-## ลองทำเอง
+## วิธีตรวจจากตัวอย่าง {#ลองทําเอง}
 
-ลองขีดทับ `next()` ใน middleware บนกระดาษ ถ้าไม่ได้จบ response เองด้วย คำขอจะค้างและยังไปไม่ถึง controller ลองชี้ว่าต้องส่งต่อที่บรรทัดใด
+ในชุดทดสอบ ใช้ข้อมูลสมมติของสมาชิก 7 และ 8 พร้อมหลักฐานของแต่ละคนแยกกัน ตรวจว่าผลลัพธ์ไม่ปะปน จากนั้นจำลองกรณีหลักฐานหมดอายุ ควรได้ 401 และตัวช่วยอ่านรายการยืมไม่ถูกเรียก ตรวจทั้งผลตอบและจำนวนครั้งที่เรียกตัวช่วย ไม่ต้องเปิดข้อมูลลูกค้าจริง
 
-## เช็กตัวเอง
+## คำถามจากหน้างาน {#เช็กตัวเอง}
 
-- ทำไมต้องลงทะเบียน `finish` callback ก่อนเรียก `next()`?
-- ถ้า Middleware ไม่เรียก `next()` และไม่ส่ง response จะเกิดอะไรขึ้น?
-- `startedAt` ของสอง request ถูกแชร์กันหรือไม่ เพราะอะไร?
-- Middleware กับ Exception Filter อยู่คนละส่วนของ flow อย่างไร?
-- ทำไม E2E ที่ผ่านและได้ status ถูกต้องยังไม่พอพิสูจน์ว่า `logger.log()` ถูกเรียก?
+**ทำไมเปิดหน้าแล้วหมุนค้าง แต่ไม่มีข้อผิดพลาด** ถ้า Middleware ไม่ตอบเองและลืม `next()` งานอาจหยุดที่จุดนั้น ดูทุกทางออกของเงื่อนไขและเทียบเวลาที่บันทึกไว้ก่อนสรุป
+
+**สองคนกดพร้อมกัน เวลาจะเริ่มทับกันไหม** `startedAt` อยู่ในฟังก์ชันที่ถูกเรียกใหม่ต่อคำขอ ตัวรับเหตุการณ์แต่ละชุดจึงจำเวลาของตัวเองได้
+
+**เจอ 200 แล้วทำไมไม่เห็นบันทึก** รหัสสำเร็จไม่ได้ยืนยันว่ามีการบันทึก ให้ตรวจการลงทะเบียน ขอบเขตของเส้นทางและระดับข้อความที่เปิดไว้ในชุดทดสอบ
 
 ## จำสั้น ๆ
 
@@ -350,3 +377,26 @@ finish callback = ทำงานเมื่อ response ส่งเสร็�
 Exception Filter = จัดการ exception ที่ตรงเงื่อนไข
 E2E PASS = พิสูจน์เฉพาะสิ่งที่มี assertion
 ```
+
+<details>
+<summary>แหล่งอ้างอิงและขอบเขตการตรวจ</summary>
+
+ตรวจ ลำดับการทำงานและการลงทะเบียนเทียบกับคู่มือ NestJS และโค้ด NestJS 11.2.3 บน Express 5.2.1 ตัวอย่างรายการยืมเป็นเหตุการณ์สมมติ เมื่อ 30 ธันวาคม 2026
+
+[ลำดับคำขอ](https://docs.nestjs.com/faq/request-lifecycle) · [Middleware](https://docs.nestjs.com/middleware) · [NestJS 11](https://docs.nestjs.com/migration-guide) · [Node.js 24 และ finish](https://nodejs.org/docs/latest-v24.x/api/http.html#event-finish_1) · [แนวทางบันทึกข้อมูล OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html)
+
+</details>
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| อ้างอิง NestJS 11.2.3 | 2026-12-30 | 6 | 2027-06-30 |
+
+<!-- /workdocs-review -->
+
+</details>

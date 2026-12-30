@@ -1,4 +1,4 @@
-# New Project Guide
+# คู่มือสร้างโปรเจกต์ (New Project Guide) {#new-project-guide}
 
 ไฟล์นี้คือกติกากลางสำหรับตั้งต้นทุก repo ใน ecosystem ที่ชื่อ `ApoRaviz_*`
 
@@ -8,11 +8,13 @@
 - เพิ่ม frontend, backend หรือ database ให้ repo เดิม
 - ตรวจว่าเอกสารและโครงสร้างเริ่มต้นยังตรงกับ workspace หรือไม่
 
-ลำดับการอ่านทั้งหมดอยู่ที่ [Project Start Here](PROJECT_START_HERE.md) เพียงจุดเดียว ไฟล์นี้รับหน้าที่อธิบาย “วิธีเริ่มโปรเจกต์” โดยไม่สร้าง Read Order ซ้ำ
+ลำดับการอ่านทั้งหมดอยู่ที่ [อ่านก่อนเริ่มงาน](PROJECT_START_HERE.md) เพียงจุดเดียว ไฟล์นี้รับหน้าที่อธิบาย “วิธีเริ่มโปรเจกต์” โดยไม่สร้าง Read Order ซ้ำ
 
 ## Core Rule
 
-โปรเจกต์ใหม่เริ่มจากกติกากลางนี้ และยึด [บทบาทและขอบเขต repo](./WORKSPACE_RULES.md#project-roles) ไม่ copy บทเรียนจาก Portfolio หรือโปรเจกต์ลูกมาเป็นแหล่งความรู้กลางอีกชุด
+ทุกโครงการ `ApoRaviz_*` ทั้งเดิมและใหม่ใช้ [กฎกลาง Phase 1](./WORKSPACE_RULES.md#phase-1) ร่วมกับ [ขอบเขตของแต่ละโครงการ](./WORKSPACE_RULES.md#project-roles) ให้เขียนใน `AGENTS.md` ว่าใครใช้ระบบนี้ ทำอะไรให้สำเร็จ และตรวจผลจากตรงไหน รักษากฎสถาปัตยกรรม ความปลอดภัยและการตรวจรับเฉพาะโครงการ
+
+เจ้าของบอกสิ่งที่ต้องการได้โดยตรง อธิบายภาพรวมเป็นภาษาไทยก่อน แล้วเจาะลึกตามคำขอ ใช้ [แนวทางอธิบายและเขียนบทเรียน](./TEACHING_RULES.md) เมื่อเกี่ยวข้อง การอ่านเป็นทางเลือก หากเจ้าของให้คุยอย่างเดียว วางแผนก่อน หรือห้ามแก้ไฟล์ ให้สรุปข้อเสนอในบทสนทนาและงดเขียนไฟล์
 
 ## Default Frontend Stack
 
@@ -25,7 +27,7 @@
 - Angular signals
 - SSR/prerender เมื่อเหมาะกับ public/demo app
 
-Angular app ของ ApoRaviz ใช้ Tailwind CSS เป็น styling system หลักเสมอ ถ้าเจอ Tailwind pattern ใหม่ ให้เพิ่มกลับมาที่ `angular/tailwind/` หรือ `angular/teach/`
+Angular app ของ ApoRaviz ใช้ Tailwind CSS เป็นหลัก เมื่อพบวิธีจัดหน้าที่นำไปใช้ซ้ำได้ ให้ตรวจบทเดิมตาม [ขั้นตอนก่อนจบงาน](./AI_UPDATE_RULE.md#knowledge-check)
 
 ## Default Backend Stack
 
@@ -94,53 +96,47 @@ docs/
   skills/<project-name>/SKILL.md = optional เมื่อมี domain rule สำคัญ
 ```
 
-ไม่สร้าง `docs/teach/` เป็น default ในโปรเจกต์ลูก — บทเรียน reusable ไปอยู่ใน Workspace Docs ตาม topic แทน
-
-ถ้ามีบทเรียน reusable ที่ใช้สอนได้ ให้ซึมเข้าหน้า topic ที่เกี่ยวข้องเป็นตัวอย่าง:
-
-```text
-angular/      = Angular/Tailwind concept กลาง
-nodejs/       = Node.js/CLI/file processing concept กลาง
-backend/      = backend architecture กลาง
-nestjs/       = NestJS pattern
-postgresql/   = PostgreSQL/Supabase concept
-git/          = Git command กลาง
-```
+เก็บวิธีรัน ข้อตกลงและหลักฐานเฉพาะระบบในโครงการ เชื่อมไปยังบทกลางโดยตรง ไม่สร้าง `docs/teach/` ห้องเรียน หรือ Page เพิ่มเพื่อทำสำเนาความรู้ ใช้ห้องและเอกสารที่มีอยู่ตามกติกาโครงการ
 
 ## What Goes Where
 
-ใช้ [AI Update Rule — Decision Table](./AI_UPDATE_RULE.md#decision-table) เพื่อตัดสินใจว่าความรู้ใหม่ควรอยู่ topic ใด หรือเป็นเอกสารเฉพาะโปรเจกต์ ตาราง routing เก็บที่นั่นเพียงแห่งเดียว
+AI ที่ทำงานในโครงการรับผิดชอบ [ตรวจความรู้ก่อนจบงาน](./AI_UPDATE_RULE.md#knowledge-check) เอง รวมถึงงานวิเคราะห์ ใช้ [ตารางเลือกปลายทาง](./AI_UPDATE_RULE.md#decision-table) เลือกหัวข้อใน WorkDocs
+
+- ถ้าไม่มีความรู้ที่ใช้ซ้ำได้ ให้คง WorkDocs ไว้ตามเดิม หากมี ให้ค้นและอ่านบทที่เกี่ยวข้องก่อน เมื่อบทเดิมตอบครบให้ส่งลิงก์ตรงหัวข้อ
+- ถ้าพบส่วนที่ขาดหรือผิด ให้ปรับเฉพาะส่วนนั้นในเครื่องโดยอัตโนมัติภายในขอบเขตที่ได้รับอนุญาต สร้างหน้าใหม่เมื่อยังไม่มีหัวข้อรองรับ ใช้เฉพาะความรู้ที่ตรวจได้และปลอดภัยต่อการเผยแพร่ เก็บข้อมูลภายในไว้ที่ต้นทาง
+- แจ้งผลสั้น ๆ ว่าพบที่ใด แก้อะไร หรือเหตุใดจึงไม่แก้ แยกงานในเครื่อง สิ่งที่เผยแพร่แล้ว และสิ่งที่ยังตรวจหรือบันทึกไม่ได้ รอคำสั่งก่อนส่งขึ้น GitHub หรือเผยแพร่
 
 ## Project Startup Checklist
 
 - [ ] ตั้งชื่อ repo เป็น `ApoRaviz_<ProjectName>`
 - [ ] เขียน problem statement
 - [ ] ระบุ user หลัก
-- [ ] ระบุ workflow หลัก
+- [ ] ระบุ workflow หลัก เกณฑ์สำเร็จที่สังเกตได้ จุดเชื่อมกับของเดิม และตัวอย่างที่ระบบอาจรายงานสำเร็จแต่ผู้ใช้ไม่ได้ผล
 - [ ] เลือก stack ตาม default frontend/backend rule
-- [ ] ใช้ [ชุดเริ่มต้น](templates/project-bootstrap/index.md) ตรวจ `AGENTS.md` และตามลิงก์จาก `README.md` ไป `docs/HANDOFF.md` ให้ได้
+- [ ] ใช้ [ชุดเริ่มต้น](templates/project-bootstrap/index.md) ตรวจว่าลิงก์กฎกลางใน `AGENTS.md` เปิดได้ และตามลิงก์จาก `README.md` ไป `docs/HANDOFF.md` ให้ได้
 - [ ] สร้าง implementation plan แบบ step/substep เมื่อ scope มีหลายขั้น
 - [ ] สร้าง project-specific skill ถ้ามี domain rule สำคัญ
 - [ ] ถ้าเป็น Angular app ให้ติดตั้ง Tailwind CSS
 - [ ] รัน build/test ครั้งแรก
-- [ ] ถ้ามีความรู้ใหม่ ให้เพิ่มกลับมาที่ Workspace Docs
+- [ ] ทำ [การตรวจงานเชิงรุก](./WORKSPACE_RULES.md#proactive-review) จากจุดเริ่มของผู้ใช้หรือโปรแกรมที่เรียกใช้ เทียบผลกับเกณฑ์และแยกสิ่งที่ยังยืนยันไม่ได้
+- [ ] ตรวจความรู้ก่อนจบงานและระบุสิ่งที่ยังรอตรวจรับตามข้อกำหนดของโครงการ
 
 ## Validation
 
-ก่อนบอกว่างานเสร็จ:
+ตรวจตามส่วนที่เปลี่ยนและคำสั่งจริงในโครงการ ตัวอย่างสำหรับ Angular
 
 ```bash
 npm run build
 npm test -- --watch=false
 ```
 
-ถ้าเป็น VitePress:
+ตัวอย่างสำหรับเว็บไซต์ VitePress ทั่วไป
 
 ```bash
 npm run docs:build
 ```
 
-ถ้าเป็น Node CLI:
+ตัวอย่างสำหรับ Node CLI
 
 ```bash
 npm run build
@@ -149,13 +145,11 @@ npm test
 
 ## Static Docs Site Rule
 
-`ApoRaviz_Workspace_Docs` ใช้ VitePress เป็น static docs site
-
-กติกา:
+WorkDocs ใช้ VitePress สร้างเว็บจากไฟล์ต้นฉบับ ตรวจเว็บเฉพาะเมื่อแก้ WorkDocs โดยรัน `npm test` → `npm run docs:build` → `npm run docs:check-links` → `npm run docs:check-quality` จากราก `ApoRaviz_Workspace_Docs` และตรวจหน้าที่เปลี่ยนตาม [คู่มือรับช่วง](./docs/HANDOFF.md#ตรวจเมื่อแก้ไข) การตรวจเว็บผ่านยังต้องแยกจากผลทดสอบระบบจริงและการเผยแพร่
 
 - config อยู่ที่ `.vitepress/config.mts`
 - dev server ใช้ `npm run docs:dev`
 - static build ใช้ `npm run docs:build`
-- บทเรียนใหม่ต้องมี flow, code, expected result และ self-check เมื่อเหมาะ
-- ถ้ายังไม่เคยใช้ VitePress ให้อ่าน `vitepress/index.md` ก่อน
+- บทเรียนเริ่มจากสถานการณ์และลำดับการทำงาน มีตัวอย่างพร้อมผลที่คาดและคำถามจากหน้างานพร้อมคำตอบตามความเหมาะสม
+- อ่าน [คู่มือ VitePress](./vitepress/index.md) เมื่อต้องเพิ่มหรือเชื่อมบทเรียน
 

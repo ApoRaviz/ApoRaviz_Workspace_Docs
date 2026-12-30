@@ -41,6 +41,9 @@ jobs:
       - name: Check generated links and learning paths
         run: npm run docs:check-links
 
+      - name: Check search results, lesson dates and simulations
+        run: npm run docs:check-quality
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 

@@ -1,4 +1,31 @@
-# ตั้งค่าและทดสอบ CORS ใน NestJS
+---
+title: NestJS ตอบ 200 แต่หน้าเว็บอ่านผลไม่ได้ ตรวจ CORS อย่างไร
+description: นิดเปิดหน้าแสดงสถานะที่พอร์ต 4200 และอ่านผลได้ เมื่อเปิดสำเนาที่พอร์ต 4300 กลับเห็นข้อผิดพลาดทั้งที่ API ตอบสำเร็จ เบราว์เซอร์ตรวจ CORS หรือเงื่อนไขที่บอกว่าเว็บจากต้นทางใดอ่านคำตอบข้ามต้นทางได้
+pageClass: workdocs-lesson
+outline: 2
+---
+
+<div class="lesson-path">
+
+[NestJS](../index.md) <span> / </span> [แนวคิด](index.md) <span> / </span> CORS
+
+</div>
+
+# NestJS ตอบ 200 แต่หน้าเว็บอ่านผลไม่ได้ ตรวจ CORS อย่างไร {#ตั้งค่าและทดสอบ-cors-ใน-nestjs}
+
+> **สรุปใน 1 นาที**<br>
+> นิดเปิดหน้าแสดงสถานะที่พอร์ต 4200 และอ่านผลได้ เมื่อเปิดสำเนาที่พอร์ต 4300 กลับเห็นข้อผิดพลาดทั้งที่ API ตอบสำเร็จ เบราว์เซอร์ตรวจ **CORS** หรือเงื่อนไขที่บอกว่าเว็บจากต้นทางใดอ่านคำตอบข้ามต้นทางได้
+
+## เทียบต้นทางของสองหน้าต่าง {#compare-origins}
+
+ใช้เว็บสมมติบนเครื่องทดสอบ เครื่องเดียวกันและชื่อโฮสต์เดียวกัน แต่เปลี่ยนพอร์ตก็ถือว่าคนละ **Origin** หรือต้นทาง ตัวอย่างนี้เรียก `GET /status` ที่ `http://localhost:3000` ซึ่งเปิดเผยเฉพาะสถานะทั่วไป ไม่ส่งคุกกี้หรือข้อมูลบัญชี
+
+| เปิดหน้าจาก | API ประกาศให้ใครอ่าน | ผลที่คาด |
+|---|---|---|
+| `http://localhost:4200` | `http://localhost:4200` | สคริปต์ในหน้าอ่านผลได้ |
+| `http://localhost:4300` | `http://localhost:4200` | ค่าต่างกัน จึงอ่านผลไม่ได้ |
+
+ในกรณีนี้เว็บอาจส่งคำขอได้แล้วแต่ไม่ได้รับอนุญาตให้อ่านผล ถ้าเบราว์เซอร์ต้องส่งคำถามตรวจล่วงหน้าหรือ **Preflight** แล้วไม่ได้รับอนุญาต คำขอหลักอาจยังไม่ออกไปด้วย ดูลำดับที่แท็บ Network
 
 หน้านี้ต่อจาก [CORS](../../backend/concepts/cors.md) โดยเน้นจุดตั้งค่าใน NestJS และหลักฐานที่ test ควรตรวจ
 
@@ -97,7 +124,7 @@ return request(app.getHttpServer())
   .set('Origin', 'http://localhost:4200')
   .expect(200)
   .expect('Access-Control-Allow-Origin', 'http://localhost:4200')
-  .expect({ status: 'ok' });
+  .expect({ status: 'ready' });
 ```
 
 หน้าที่:
@@ -106,7 +133,7 @@ return request(app.getHttpServer())
 .set('Origin', value)               = จำลอง Origin request header
 .expect(200)                         = ตรวจ HTTP status
 .expect(headerName, expectedValue)  = ตรวจ CORS response header
-.expect({ status: 'ok' })           = ตรวจ JSON body
+.expect({ status: 'ready' })           = ตรวจ JSON body
 ```
 
 หนึ่ง test นี้พิสูจน์ route, CORS header สำหรับ origin ที่อนุญาต และ response body แต่ยังไม่ได้เปิด browser จริง
@@ -121,6 +148,7 @@ return request(app.getHttpServer())
   .set('Access-Control-Request-Headers', 'Authorization')
   .expect(204)
   .expect('Access-Control-Allow-Origin', 'http://localhost:4200')
+  .expect('Access-Control-Allow-Methods', /\bGET\b/)
   .expect('Access-Control-Allow-Headers', 'Authorization');
 ```
 
@@ -135,14 +163,10 @@ return request(app.getHttpServer())
   .get('/status')
   .set('Origin', 'http://localhost:4300')
   .expect(200)
-  .expect((response) => {
-    expect(response.headers['access-control-allow-origin']).not.toBe(
-      'http://localhost:4300',
-    );
-  });
+  .expect('Access-Control-Allow-Origin', 'http://localhost:4200');
 ```
 
-การคง `.expect(200)` ไว้ตั้งใจแสดงว่า CORS ไม่ได้ทำให้ API ปฏิเสธ request ฝั่ง server ส่วน callback ตรวจว่า response ไม่ได้ประกาศอนุญาต `4300`
+การคง `.expect(200)` ไว้ตั้งใจแสดงว่า CORS ไม่ได้ทำให้ API ปฏิเสธ request ฝั่ง server ส่วนการตรวจค่าเต็มยืนยันว่าประกาศเฉพาะ `4200` ตามตัวอย่าง การตรวจเพียงว่าไม่เท่ากับ `4300` อาจพลาดกรณีที่ส่ง `*` หรือไม่มีส่วนหัวนี้เลย
 
 Supertest ไม่ได้จำลองการปิดกั้นของ browser test นี้จึงพิสูจน์เฉพาะข้อมูลที่ browser จะนำไปเปรียบเทียบ
 
@@ -193,13 +217,15 @@ Unit Test ของ Service ที่ไม่ bootstrap application configurati
 - Supertest เห็น response ได้แม้ browser จาก origin นั้นจะอ่านไม่ได้
 - CORS ไม่ใช่ Authentication หรือ Authorization
 
-## ลองทำเอง
+## วิธีตรวจจากตัวอย่าง {#ลองทําเอง}
 
-ใช้ request เดิมแล้วเปลี่ยนเฉพาะ Origin เป็นอีกโดเมน เปรียบเทียบกับ `Access-Control-Allow-Origin` ที่คาดจากค่าคงที่ในตัวอย่าง
+ตรวจเฉพาะปลายทางที่จัดไว้ทดสอบ เทียบ `Origin` กับ `Access-Control-Allow-Origin` ของคำตอบทั้งสองครั้ง เปิดคอนโซลของเบราว์เซอร์ดูเหตุที่ปฏิเสธ ใช้ [ตัวอย่างคำสั่งตรวจส่วนหัว](../commands.md) เมื่อต้องเปรียบเทียบกับค่าบนเซิร์ฟเวอร์
 
-## เช็กตัวเอง
+## คำถามจากหน้างาน {#เช็กตัวเอง}
 
-ถ้าได้ 200 แต่ header ระบุ origin ที่อนุญาตไว้เดิม browser ของอีกโดเมนจะอ่าน response ได้ไหม คำตอบคือไม่ได้ แม้ Supertest จะเห็น body
+**ทำไมเรียกด้วยคำสั่งสำเร็จแต่หน้าอ่านไม่ได้** โปรแกรมอย่าง curl ตรวจสิ่งที่เซิร์ฟเวอร์ส่งมา กฎอ่านผลข้ามต้นทางนี้บังคับโดยเบราว์เซอร์
+
+**ถ้าตั้ง CORS แล้วต้องตรวจสิทธิ์อีกไหม** ต้องตรวจทุกคำขอที่เข้าถึงข้อมูลจำกัด ตัวอย่างสถานะนี้ไม่ได้ทดสอบการส่งคุกกี้ข้ามต้นทางหรือการอ่านข้อมูลส่วนตัว
 
 ## สรุปจำสั้น ๆ
 
@@ -216,3 +242,26 @@ Supertest          = ตรวจ server response แต่ไม่ใช่ br
 
 - [NestJS — CORS](https://docs.nestjs.com/security/cors)
 - [MDN — Cross-Origin Resource Sharing](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS)
+
+<details>
+<summary>แหล่งอ้างอิงและขอบเขตการตรวจ</summary>
+
+ตรวจ วิธีตั้งค่าและพฤติกรรมต้นทางคงที่กับ NestJS 11.2.3, Express 5.2.1 และ cors 2.8.6 ผลในเบราว์เซอร์เป็นผลคาดหมาย เมื่อ 30 ธันวาคม 2026
+
+[Express cors](https://expressjs.com/en/resources/middleware/cors.html) · [CORS ใน NestJS](https://docs.nestjs.com/security/cors)
+
+</details>
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| อ้างอิง NestJS 11.2.3 | 2026-12-30 | 6 | 2027-06-30 |
+
+<!-- /workdocs-review -->
+
+</details>

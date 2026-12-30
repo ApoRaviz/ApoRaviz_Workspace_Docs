@@ -1,4 +1,34 @@
-# Nest CLI และโครงสร้างโปรเจกต์ที่สร้างมา
+---
+title: เปิดโครงการ NestJS ครั้งแรก ต้องอ่านไฟล์ไหนก่อน
+description: นิดรับช่วงระบบห้องสมุดแล้วเห็นไฟล์จำนวนมาก ให้เริ่มจากคำสั่งเปิดระบบใน `package.json` ตามไปยัง `main.ts` ที่เริ่มแอป แล้วอ่าน `AppModule` ว่าเชื่อมกับกลุ่มงานยืมที่ใด
+pageClass: workdocs-lesson
+outline: 2
+---
+
+<div class="lesson-path">
+
+[NestJS](index.md) <span> / </span> Nest CLI และโครงสร้างโครงการ
+
+</div>
+
+# เปิดโครงการ NestJS ครั้งแรก ต้องอ่านไฟล์ไหนก่อน {#nest-cli-และโครงสร้างโปรเจกต์ที่สร้างมา}
+
+> **สรุปใน 1 นาที**<br>
+> นิดรับช่วงระบบห้องสมุดแล้วเห็นไฟล์จำนวนมาก ให้เริ่มจากคำสั่งเปิดระบบใน `package.json` ตามไปยัง `main.ts` ที่เริ่มแอป แล้วอ่าน `AppModule` ว่าเชื่อมกับกลุ่มงานยืมที่ใด
+
+## จากโฟลเดอร์ถึงหน้ารายการยืม {#file-tour}
+
+สมมติทีมใช้ Nest CLI หรือโปรแกรมช่วยสร้างโครง และมีคนเพิ่มส่วนยืมหนังสือภายหลัง นิดอยากรู้ว่าพอกดปุ่มแล้วทีมแก้กฎในไฟล์ไหน
+
+| อยากรู้เรื่องอะไร | เปิดดู |
+|---|---|
+| ใช้คำสั่งอะไรเริ่มแอป | `package.json` ดูรายการ `scripts` และเครื่องมือที่ระบุไว้ |
+| เปิดรับคำขอและตั้งค่าส่วนกลางตรงไหน | `src/main.ts` ตามฟังก์ชันเริ่มโปรแกรม |
+| มีงานยืมแล้วหรือยัง | `src/app.module.ts` ดูว่าเชื่อมถึง [LoansModule](concepts/module.md#loan-module) หรือไม่ |
+| ปุ่มรายการยืมเรียก URL อะไร | [Controller](concepts/controller.md#loan-route) และส่วนต้นของ URL ที่กำหนดเมื่อเริ่มแอป |
+| โปรแกรมเลือกข้อมูลตามเงื่อนไขอะไร | [Service](concepts/service.md#loan-service) และ [คำสั่งอ่านข้อมูล](../postgresql/teach/orm-and-database-access.md#loan-sql) |
+
+โครงการที่เพิ่งสร้างอาจยังไม่มีงานยืมเลย เพราะเครื่องมือสร้างเพียงโครง ส่วนกฎยืมหนังสือเป็นงานที่ทีมเพิ่มเอง
 
 ## เรียนเรื่องนี้เพื่ออะไร
 
@@ -24,26 +54,11 @@ Nest CLI = ผู้ช่วยช่างที่ตั้งโครงเ
 
 ## สร้างอย่างปลอดภัย
 
-เริ่มด้วย dry run เพื่อดูรายการไฟล์โดยยังไม่เขียนลง disk:
-
-```bash
-npx -y @nestjs/cli@latest new api --package-manager npm --strict --skip-git --dry-run
-```
-
-เมื่อรายการถูกต้องจึงนำ `--dry-run` ออก:
-
-```bash
-npx -y @nestjs/cli@latest new api --package-manager npm --strict --skip-git
-```
-
-ความหมายของ option:
-
-- `--package-manager npm` เลือก npm โดยไม่ถามซ้ำ
-- `--strict` เปิดกฎ TypeScript ที่เข้มงวดขึ้น
-- `--skip-git` ไม่สร้าง Git repository ซ้อนในโฟลเดอร์ใหม่
-- `--dry-run` รายงานสิ่งที่จะสร้าง แต่ไม่เขียนไฟล์
+ถ้าแค่รับช่วงงาน ให้อ่านโครงเดิมได้ทันที ถ้าจะเริ่มโครงการใหม่ให้ตรวจว่าเลือกโฟลเดอร์ถูกต้องและรู้รุ่นเครื่องมือก่อนเปิด [คำสั่งดูรายการไฟล์ล่วงหน้า](commands.md#inspect-cli) แยกให้ออกว่า `--dry-run` คุมการสร้างไฟล์ของ Nest CLI ส่วนตัวจัดการแพ็กเกจอาจมีการอ่านหรือเขียนแคชของตัวเอง
 
 ## File Map
+
+ตัวอย่างนี้อิงโครงการที่ใช้ npm และ Jest ชื่อไฟล์ขึ้นกับรุ่นของ CLI และตัวเลือกที่ให้ไว้ หากพบ Vitest ให้ตรวจสคริปต์กับไฟล์ตั้งค่าของโครงการนั้นก่อน ไม่ต้องเพิ่มไฟล์ Jest ให้เหมือนตัวอย่าง
 
 ```text
 api/
@@ -117,7 +132,7 @@ test/tsconfig.json = บอก TypeScript/IDE ว่าจะตรวจ type �
 ตรวจ config นี้โดยไม่สร้าง JavaScript:
 
 ```bash
-npx tsc --noEmit --project test/tsconfig.json
+npx --no tsc --noEmit --project test/tsconfig.json
 ```
 
 อย่าเพิ่ม config นี้โดยอัตโนมัติทุก project ถ้า editor และ test ทำงานถูกอยู่แล้ว ให้เพิ่มเมื่อมีเหตุผลและตรวจด้วย compiler จริง
@@ -131,7 +146,7 @@ repository เดียวอาจมี frontend ที่ root และ Nest
 ตรวจจากโฟลเดอร์ของ project ที่กำลังทำ:
 
 ```bash
-npx tsc --version
+npx --no tsc --version
 npm ls typescript --depth=0
 ```
 
@@ -233,6 +248,8 @@ git status --short --untracked-files=all
 
 ## Validation เริ่มต้น
 
+เฉพาะโครงการที่ใช้ Jest และแยกชุดทดสอบจากข้อมูลจริงแล้ว ตรวจสคริปต์ก่อนรัน `lint` อาจแก้ไฟล์ได้ และ `build` สร้างผลลัพธ์ใหม่ ส่วน E2E อาจเชื่อมบริการจริงถ้าตั้งค่าไม่ครบ
+
 ```bash
 npm run lint
 npm run build
@@ -244,33 +261,28 @@ npm run test:e2e
 - end-to-end test สร้าง application แล้วส่ง HTTP request ผ่าน flow จริงมากขึ้น
 - lint warning ยังควรอ่านและแก้ แม้ command จะจบด้วย exit code สำเร็จ
 
-ตัวอย่าง warning ที่พบบ่อยคือ floating Promise จาก `bootstrap();` เมื่อ lint rule บังคับให้ Promise ต้องถูกจัดการหรือระบุว่าไม่ใช้ค่า จึงเขียน `void bootstrap();` ได้เมื่อเป็นเจตนาของโปรแกรม
+ตัวอย่าง warning ที่พบบ่อยคือ floating Promise จาก `bootstrap();` เมื่อ lint rule บังคับให้ Promise ต้องถูกจัดการหรือระบุว่าไม่ใช้ค่า จึงเขียน `void bootstrap();` ได้เมื่อเป็นเจตนาของโปรแกรม แต่ `void` ไม่ได้จัดการข้อผิดพลาดที่อาจเกิดขึ้น ให้มีแนวทางรองรับเมื่อเริ่มระบบไม่สำเร็จด้วย
 
 ## จุดที่มักงง
 
 - Nest CLI ไม่ใช่ backend และไม่ได้สร้าง business logic ให้เสร็จ
 - `main.ts` เปิด application ส่วน `AppModule` เป็นตัวรวบรวมส่วนประกอบหลัก
 - `nest-cli.json` ไม่ใช่ runtime entry point
-- `package-lock.json` ต้อง commit แต่ `node_modules` ไม่ต้อง commit
+- ในแอปที่ใช้ npm และมี `package-lock.json` ให้เก็บไฟล์ล็อกร่วมกับโค้ด ส่วน `node_modules` ไม่ต้อง commit
 - Git repo เดียวที่มีหลาย application ไม่ได้แปลว่าต้องใช้ Nx ทันที อ่านต่อที่ [Monorepo และ Managed Monorepo](../backend/concepts/monorepo.md)
 - ต้องรัน `npm install` ใน project ที่ import package นั้น ถ้า frontend กับ backend มี `package.json` แยกกัน
 
 คำสั่งที่ใช้ในบทนี้รวมไว้ที่ [NestJS Commands](commands.md)
 
-## ลองทำเอง
+## วิธีตรวจจากตัวอย่าง {#ลองทําเอง}
 
-1. รัน `nest new` แบบ `--dry-run` และอ่านรายการไฟล์ก่อนสร้างจริง
-2. เปิด server ด้วย `npm run start:dev`
-3. เปลี่ยนข้อความใน service ชั่วคราวแล้วดู incremental compilation
-4. คืน behavior เดิมและรัน test ให้ผ่าน
-5. build แล้วตรวจว่า `dist` ถูก ignore จาก Git
+อ่าน `package.json` และ `nest-cli.json` จากโครงการที่มีอยู่ เทียบเส้นทางเริ่มโปรแกรมกับ `src/main.ts` แล้วตามชื่อ Module ที่ส่งให้ `NestFactory.create()` ถ้าต้องการตรวจตัวอย่างด้วยคำสั่ง ให้ดู [รายการตรวจเบื้องต้น](commands.md#inspect-cli) ก่อน
 
-## เช็กตัวเอง
+## คำถามจากหน้างาน {#เช็กตัวเอง}
 
-- Nest CLI ต่างจาก NestJS อย่างไร?
-- `main.ts` ต่างจาก `nest-cli.json` อย่างไร?
-- เหตุใด `package-lock.json` ต้อง commit แต่ `node_modules` และ `dist` ไม่ต้อง commit?
-- ถ้า backend มี `package.json` ของตัวเอง ควรติดตั้ง database package ที่โฟลเดอร์ใด?
+**ทำไมเปิดแอปได้แม้ไม่มี Nest CLI ติดตั้งทั้งเครื่อง** สคริปต์ของ npm ใช้เครื่องมือที่ติดตั้งในโครงการได้ และชุดที่สร้างเสร็จอาจเปิดด้วย Node.js โดยตรง
+
+**ถ้าแก้ใน dist แล้วทำไมครั้งถัดไปหาย** โฟลเดอร์นี้เป็นผลจากการสร้างโปรแกรม ให้แก้ต้นฉบับใน `src` แล้วสร้างผลลัพธ์ใหม่
 
 ## จำสั้น ๆ
 
@@ -287,3 +299,26 @@ node_modules/dist = สร้างใหม่ได้ ไม่ commit
 - [NestJS First Steps](https://docs.nestjs.com/first-steps)
 - [Nest CLI Overview](https://docs.nestjs.com/cli/overview)
 - [Nest CLI Usage](https://docs.nestjs.com/cli/usages)
+
+<details>
+<summary>แหล่งอ้างอิงและขอบเขตการตรวจ</summary>
+
+ตรวจ ตัวเลือกสร้างโครงการและดูผลล่วงหน้ากับเอกสาร Nest CLI และการเรียกโปรแกรมผ่าน npm ไม่ได้ติดตั้ง CLI หรือสร้างโปรเจกต์ในรอบนี้ ตรวจรุ่นที่มีในแต่ละโครงการก่อนใช้ตัวเลือก เมื่อ 30 ธันวาคม 2026
+
+[Nest CLI](https://docs.nestjs.com/cli/usages) · [npm exec และ npx](https://docs.npmjs.com/cli/v11/commands/npm-exec/) · [npm ls](https://docs.npmjs.com/cli/v11/commands/npm-ls/)
+
+</details>
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| วิธีใช้และตัวอย่าง | 2026-12-30 | 6 | 2027-06-30 |
+
+<!-- /workdocs-review -->
+
+</details>

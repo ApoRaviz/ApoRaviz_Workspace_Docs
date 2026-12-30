@@ -1,56 +1,44 @@
-# Commit Message Convention คืออะไร
+---
+title: เขียนข้อความ Commit อย่างไรให้หางานเก่าเจอ
+description: จากข้อความ update สู่คำอธิบายที่บอกส่วนของระบบ พฤติกรรมที่เปลี่ยน และเหตุผล
+pageClass: workdocs-lesson
+outline: 2
+---
 
-## ภาพจำง่าย ๆ
+<div class="lesson-path">
 
-```text
-commit = หน้าหนึ่งในสมุดประวัติ
-commit message = หัวข้อของหน้านั้น
-```
+[Git](../index.md) <span> / </span> [แนวคิด](index.md) <span> / </span> Commit Message
 
-ถ้าหัวข้อชัด อนาคตเราจะอ่าน history ได้เร็วขึ้น ไม่ต้องเปิด diff ทุก commit
+</div>
 
-## แปลเป็นภาษาคนธรรมดา
+# เขียนข้อความ Commit อย่างไรให้หางานเก่าเจอ {#commit-message-convention-คืออะไร}
 
-commit message convention คือรูปแบบการตั้งชื่อ commit ให้สม่ำเสมอ
+> **สรุปใน 1 นาที**<br>
+> นิดต้องหาว่าเมื่อไรปุ่ม “ตกลง” เปลี่ยนเป็น “ยืนยันการจอง” ข้อความที่บอกว่าส่วนไหนเปลี่ยนอย่างไรช่วยลดจำนวนจุดบันทึกที่ต้องเปิดดู ทีมอาจตกลงรูปแบบร่วมกันเพื่อให้ค้นได้สม่ำเสมอ
 
-ใน workspace นี้ใช้รูปแบบเบา ๆ:
-
-```text
-type(scope): summary
-```
-
-ตัวอย่าง:
+## มองจากคนที่ต้องหาเรื่องนี้อีกครั้ง {#ภาพจําง่าย-ๆ}
 
 ```text
-docs(git): add commit message practice note
-fix(login): redirect after successful login
-feat(login-form): add login form component
-chore(gitignore): ignore dist output
+update
+fix
+fix(booking): clarify the confirmation button
 ```
 
-## แต่ละส่วนคืออะไร
+บรรทัดสุดท้ายระบุทั้งส่วนจองและปุ่มที่แก้ หากเหตุผลสำคัญให้เพิ่มรายละเอียดหลังเว้นบรรทัด เช่น ผู้จองไม่แน่ใจว่ากดแล้วเป็นการยืนยันหรือแค่เปิดขั้นถัดไป
 
-```text
-type    = ประเภทงานที่ทำ
-scope   = พื้นที่/ส่วนที่แก้
-summary = คำอธิบายสั้น ๆ ว่าทำอะไร
-```
+## รูปแบบเดียวกันในทีม {#แปลเป็นภาษาคนธรรมดา}
 
-ตัวอย่าง:
+`type(scope): summary` เป็นตัวอย่างแนวทางตั้งชื่อที่ทีมเลือกได้ Git เองไม่ได้บังคับรูปแบบนี้ หากโครงการใช้ Conventional Commits สามารถละส่วนในวงเล็บได้ตามข้อกำหนดของมาตรฐาน เว้นแต่ทีมมีกฎที่เข้มกว่า
 
-```text
-docs(git): add commit message practice note
-```
+## อ่านทีละส่วน {#แต่ละส่วนคืออะไร}
 
-อ่านได้ว่า:
+| ส่วน | ในข้อความตัวอย่าง |
+|---|---|
+| `type` ประเภทของงาน | `fix` แก้ปัญหาที่ผู้ใช้พบ |
+| `scope` ขอบเขต | `booking` หน้าจอง |
+| `summary` สิ่งที่เปลี่ยน | `clarify the confirmation button` ทำให้ปุ่มยืนยันชัดขึ้น |
 
-```text
-docs = งานเอกสาร
-git = หัวข้อ/พื้นที่ที่แก้
-add commit message practice note = เพิ่ม note สำหรับฝึก commit message
-```
-
-## Type ที่ใช้บ่อย
+## เลือกประเภทจากเจตนา {#type-ที่ใช้บ่อย}
 
 ```text
 docs     = เอกสาร
@@ -61,53 +49,55 @@ test     = test
 refactor = ปรับโครง code โดย behavior เดิม
 ```
 
-## ตัวอย่างที่ควรเลี่ยง
+## ตัวอย่างที่ควรเลี่ยง {#ตัวอย่างที่ควรเลี่ยง}
+
+`final` หรือ `แก้แล้ว` บอกเพียงว่าผู้เขียนทำงานจบ ส่วน `fix` เพียงคำเดียวไม่ได้ระบุอาการที่แก้ อย่าใส่รหัสลับ ข้อมูลบัญชี หรือข้อมูลลูกค้าในข้อความที่อาจเผยแพร่
+
+## ตัวอย่างที่อ่านง่ายกว่า {#ตัวอย่างที่อ่านง่ายกว่า}
 
 ```text
-update
-fix
-test
-final
-แก้
+docs(booking): explain when a booking is confirmed
+test(booking): cover the button label while saving
+feat(booking): show the confirmed room number
 ```
 
-ปัญหาคือคนอ่านไม่รู้ว่าแก้อะไร หรือทำไปเพื่ออะไร
+ข้อตกลงตัวอย่างใช้คำกริยาสั้น ๆ ไม่มีช่องว่างก่อนเครื่องหมาย `:` และมีหนึ่งช่องหลังเครื่องหมาย
 
-หมายเหตุ: คำว่า `fix` / `test` ที่อยู่**เดี่ยว ๆ ทั้งข้อความ** คือแบบที่ควรเลี่ยง แต่ `fix` / `test` **ใช้ได้เมื่อเป็น type prefix** เช่น `fix(login): redirect after successful login` หรือ `test(app): cover title rendering`
+## ถ้ามีหลายเรื่องใน Commit เดียว {#จุดที่มักงง}
 
-## ตัวอย่างที่อ่านง่ายกว่า
+หากอธิบายได้ยากเพราะแก้ทั้งปุ่มและค่าตั้งเครื่องมือที่ไม่เกี่ยวกัน ลอง [เลือกเฉพาะการแก้ที่เป็นเรื่องเดียวกัน](staging-area.md) ก่อนบันทึก
 
-```text
-docs(readme): add setup instructions
-chore(gitignore): ignore dist output
-feat(auth): add login form
-fix(login): redirect after successful login
-test(app): cover title rendering
-refactor(portfolio): split hero component
-```
+## อ่านต่อ {#ศัพท์ที่เกี่ยวข้อง}
 
-## จุดที่มักงง
+[Commit](commit.md) · [คำสั่งตรวจสิ่งที่เลือก](../commands.md#stage-and-commit)
 
-- `type` คือชนิดงาน ไม่ใช่ชื่อไฟล์ เช่นใช้ `docs`, `fix`, `feat`
-- `scope` คือพื้นที่ที่แก้ เช่น `readme`, `git`, `login`, `gitignore`
-- ไม่มี space ก่อน `:`
-- summary ควรเป็นคำกริยาสั้น ๆ เช่น `add`, `fix`, `ignore`, `update`
-- ไม่ต้องใส่จุดท้ายประโยค
+## คำถามจากหน้างาน {#เช็กตัวเอง}
 
-## ศัพท์ที่เกี่ยวข้อง
+**ค้นจากชื่ออย่างเดียวพอไหม** ใช้ `git log --oneline -- button.txt` ในคลังตัวอย่างเพื่อดูประวัติที่เกี่ยวกับไฟล์ แล้วตรวจสิ่งที่เปลี่ยนจริง เพราะคนเขียนข้อความอาจตั้งชื่อไม่ตรงกับงาน
 
-- [Commit](commit.md)
-- [Git Commands](../commands.md)
+## จำสั้น ๆ {#จําสั้น-ๆ}
 
-## เช็กตัวเอง
+คนที่ไม่ได้อยู่ตอนแก้ควรอ่านแล้วรู้ว่าจะเปิดดูงานนี้เพราะอะไร
 
-- `type`, `scope`, `summary` ต่างกันยังไง
-- ทำไม `docs(git): add commit message practice note` ดีกว่า `update`
-- ถ้าแก้ bug login ควรใช้ type อะไร
+<details>
+<summary>แหล่งอ้างอิงและขอบเขตที่ตรวจ</summary>
 
-## จำสั้น ๆ
+ตรวจรูปแบบข้อความและการดูประวัติกับคู่มือต้นทางเมื่อ 30 ธันวาคม 2026 ตัวอย่างเป็นสถานการณ์สมมติ อ้างอิง Git 2.48.1 บน Windows ไม่ได้รันทุกคำสั่ง
 
-```text
-type(scope): summary
-= ประเภทงาน(พื้นที่ที่แก้): ทำอะไร
-```
+[Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/) · [git-log](https://git-scm.com/docs/git-log) · [git-commit](https://git-scm.com/docs/git-commit)
+
+</details>
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| อ้างอิง Git 2.48.1 | 2026-12-30 | 6 | 2027-06-30 |
+
+<!-- /workdocs-review -->
+
+</details>

@@ -1,234 +1,122 @@
-# .env File คืออะไร
+---
+title: แก้ .env แล้ว ทำไมโปรแกรมยังใช้ค่าเก่า
+description: ตรวจลำดับค่าเดิมของโปรแกรมกับไฟล์ .env ใน Node.js และตรวจว่า Git เก็บไฟล์ใดไว้
+pageClass: workdocs-lesson
+outline: 2
+---
 
-## ภาพจำง่าย ๆ
+<div class="lesson-path">
 
-ถ้า [environment variable](environment-variable.md) คือกระดาษโน้ตที่ส่งให้โปรแกรมตอนเริ่มทำงาน
+[Node.js](../index.md) <span> / </span> ไฟล์ .env
 
-`.env` คือสมุดโน้ต local ที่เราเตรียมไว้บนเครื่อง dev
+</div>
 
-```text
-.env         = สมุดกุญแจจริงของเครื่องเรา
-.env.example = ใบรายการว่าต้องเตรียมกุญแจชื่ออะไร
-.gitignore   = ป้ายบอก Git ว่าห้ามเก็บสมุดกุญแจจริง
+# แก้ .env แล้ว ทำไมโปรแกรมยังใช้ค่าเก่า {#env-file-คืออะไร}
+
+> **สรุปใน 1 นาที**<br>
+> นิดเปลี่ยนสาขาในไฟล์จาก A เป็น B แต่รายงานยังขึ้น A สาเหตุอาจเป็นโปรแกรมยังไม่เริ่มใหม่ ไม่ได้อ่านไฟล์นั้น หรือมีค่า A ถูกส่งมาตั้งแต่ต้น ต้องตรวจให้ครบก่อนแก้ข้อมูลจริง
+
+## ไฟล์บอก B แต่โปรแกรมบอก A {#env-priority}
+
+สร้าง `demo.env` ในโฟลเดอร์ทดลองที่มีข้อความบรรทัดเดียว `ORDER_GROUP=B` แล้วใช้ Node.js 24 จากโฟลเดอร์นั้น ตัวอย่างใช้เฉพาะไฟล์ที่สร้างเองและไม่มีข้อมูลลับ
+
+```bash
+node --env-file=demo.env -p "process.env.ORDER_GROUP"
 ```
 
-## แปลเป็นภาษาคนธรรมดา
+| ก่อนเรียกคำสั่ง | ผลจากคำสั่งข้างบน |
+|---|---|
+| ไม่ได้ตั้ง ORDER_GROUP ในหน้าต่างนั้น | B จากไฟล์ |
+| ตั้ง ORDER_GROUP เป็น A ไว้แล้ว | A จากสภาพแวดล้อมเดิม |
+| ระบุตำแหน่งไฟล์ผิดและเปิดไม่ได้ | แจ้งข้อผิดพลาดก่อนทำงาน |
 
-`.env` คือไฟล์ที่เก็บค่า environment variable สำหรับเครื่อง local ตอนพัฒนา เช่น:
+## ไฟล์กับค่าที่ใช้จริง {#ภาพจําง่าย-ๆ}
 
-```text
-DATABASE_URL=postgres://local-dev-placeholder
-JWT_SECRET=local-dev-placeholder
-```
+`.env` บันทึกคู่ชื่อกับค่า ส่วน [Environment Variable](environment-variable.md) คือค่าที่โปรแกรมได้รับจริง การมีไฟล์อยู่ข้างโค้ดอย่างเดียวยังไม่บอกว่าโหลดไฟล์แล้ว
 
-ไฟล์นี้สะดวกมาก แต่ต้องระวังมาก เพราะในงานจริงอาจมี [secret](secret.md) เช่น password, token, API key
+## ใครอ่านไฟล์ {#แปลเป็นภาษาคนธรรมดา}
 
-ดังนั้น `.env` ต้องทำงานคู่กับ `.gitignore`
+คำสั่งด้านบนให้ Node อ่านผ่าน `--env-file` โดยตรง หากใช้ตัวโหลดจากไลบรารีหรือเฟรมเวิร์ก ให้ตรวจลำดับที่เครื่องมือนั้นกำหนดใหม่
 
-## แปลเป็น technical term
+## ถ้าระบุหลายไฟล์ {#แปลเป็น-technical-term}
 
-`.env` คือไฟล์ key/value ที่ tool หรือ framework บางตัวโหลดเข้า environment ของ process
+เมื่อใช้ `--env-file` หลายครั้งกับ Node รุ่นที่ตรวจ ค่าจากไฟล์หลังทับไฟล์ก่อนสำหรับชื่อเดียวกัน แต่ค่าที่รับจากสภาพแวดล้อมตั้งแต่แรกมีลำดับสูงกว่าไฟล์เหล่านั้น
 
-ตัวไฟล์ `.env` เองไม่ได้วิเศษและไม่ได้ป้องกัน secret โดยอัตโนมัติ ความปลอดภัยมาจาก workflow รอบตัว:
+## ไฟล์ตัวอย่างที่แบ่งปันได้ {#pattern-ที่ควรใช้}
 
-```text
-.env อยู่ local
-.gitignore กันไม่ให้ Git track
-.env.example commit ได้ เพราะไม่มีค่าจริง
-server/CI/CD ใส่ secret จริงผ่าน settings ของระบบ
-```
+ใน `.env.example` แสดงเฉพาะรูปแบบ เช่น `ORDER_GROUP=A` และเว้นค่าจริงของตัวแปรที่ใช้สิทธิ์ไว้ ตรวจว่าโค้ดหยุดอย่างชัดเจนถ้าขาดค่าที่จำเป็น
 
-## Pattern ที่ควรใช้
+## ทำไมเก็บ .env.example ไว้ใน Git {#ทําไม-commit-env-example-แต่ไม่-commit-env}
 
-ใน `.gitignore`:
+ทีมใช้ไฟล์ตัวอย่างเป็นรายการชื่อค่าที่ต้องเตรียม ส่วน `.env` ของเครื่องให้แยกไว้ตามนโยบายทีม ตัวอย่างกฎใน `.gitignore`
 
 ```text
-# Environment files
 .env
 .env.*
 !.env.example
 ```
 
-ความหมาย:
-
-```text
-.env          = ignore local secret file
-.env.*        = ignore variants เช่น .env.local, .env.development
-!.env.example = ยกเว้น template ให้ Git track ได้
-```
-
-ใน `.env.example`:
-
-```text
-DATABASE_URL=
-JWT_SECRET=
-```
-
-ใน `.env` local:
-
-```text
-DATABASE_URL=postgres://local-dev-placeholder
-JWT_SECRET=local-dev-placeholder
-```
-
-## ทำไม commit .env.example แต่ไม่ commit .env
-
-`.env.example` ไม่มีค่าจริง มีแค่ชื่อ key ที่โปรเจกต์ต้องใช้ จึง commit ได้
-
-```text
-DATABASE_URL=
-JWT_SECRET=
-```
-
-`.env` มีค่าจริงของเครื่องนั้น หรือในอนาคตอาจมี secret จริง จึงห้าม commit
-
-```text
-DATABASE_URL=postgres://user:password@host:5432/app
-JWT_SECRET=real-secret
-```
-
-จำสั้น ๆ:
-
-```text
-แชร์ชื่อ key ผ่าน .env.example
-ไม่แชร์ค่าจริงผ่าน Git
-```
-
-## ตรวจว่า .env ถูก ignore จริง
-
-ดู status:
+## ตรวจชื่อไฟล์ก่อนส่งงาน {#ตรวจว่า-env-ถูก-ignore-จริง}
 
 ```bash
+git ls-files -- .env .env.example
+git check-ignore -v --no-index -- .env .env.example
 git status --short
 ```
 
-ผลลัพธ์ที่ดี:
+ถ้าบรรทัดแรกแสดง `.env` แปลว่า Git ติดตามไฟล์นี้อยู่แล้ว ให้หยุดก่อนเผยแพร่ คำสั่งที่สองแสดงกฎที่ตรงโดยไม่สนใจสถานะติดตาม เครื่องหมาย `!` หน้ากฎคือข้อยกเว้น การเห็นชื่อไฟล์ในผลแบบละเอียดจึงต้องอ่านกฎด้วย ดู [หลักการของ gitignore](../../git/concepts/gitignore.md)
 
-```text
- M .gitignore
-?? .env.example
-```
+## ถ้ามีหลายเครื่อง {#dev-หลายเครื่องส่ง-env-กันอย่างไร}
 
-ไม่ควรเห็น `.env`
+แบ่งปันชื่อค่าผ่านไฟล์ตัวอย่าง และให้แต่ละคนรับค่าที่จำเป็นด้วยช่องทางที่ทีมอนุมัติ หลีกเลี่ยงการส่งไฟล์ค่าจริงทั้งชุดทางแชท
 
-ถาม Git ตรง ๆ ว่า `.env` ถูก ignore ด้วย rule ไหน:
+## เก็บค่าที่ไหน {#password-manager-secret-manager-hosting-dashboard-ต่างกันยังไง}
 
-```bash
-git check-ignore -v .env
-```
+| เครื่องมือ | เหมาะกับงาน |
+|---|---|
+| Password manager | ผู้ได้รับสิทธิ์เปิดใช้ข้อมูลบัญชี |
+| Secret manager | ระบบขอค่าที่จำเป็นตามสิทธิ์และเปลี่ยนค่าได้ตามรอบ |
+| Hosting dashboard | ตั้งค่าสำหรับชุดที่ใช้งานบนบริการนั้น ตรวจให้ชัดว่าค่าถูกใส่ตอนสร้างเว็บหรือตอนรันบริการ |
 
-ผลลัพธ์เช่น:
+## ลำดับตรวจเมื่อเปลี่ยนค่า {#flow-ทีละขั้น}
 
-```text
-.gitignore:60:.env      .env
-```
+ดูโฟลเดอร์เริ่มงาน → ตรวจชื่อไฟล์และตัวโหลด → ตรวจว่ามีค่าเดิมหรือไม่ → เริ่มโปรแกรมทดลองใหม่ → ยืนยันด้วยค่าจำลอง
 
-แปลว่า `.env` ถูก ignore จาก rule `.env` ใน `.gitignore`
+## หากเคยส่งค่าจริงเข้า Git {#จุดที่มักงง}
 
-ตรวจว่า `.env.example` ถูกยกเว้นจาก ignore:
+อย่าเพียงเพิ่มชื่อในไฟล์ละเว้นแล้วจบงาน ดู [สิ่งที่ต้องทำเมื่อค่าลับหลุด](secret.md#exposed-key)
 
-```bash
-git check-ignore -v .env.example
-```
+## เปิดอ่านต่อ {#ศัพท์ที่เกี่ยวข้อง}
 
-ถ้าเห็น:
+[การกำหนดค่าที่ฝั่ง Angular](../../angular/concepts/environment-files.md) · [ตรวจรุ่น Node](../teach/06-node-npm-version-check.md)
 
-```text
-.gitignore:62:!.env.example     .env.example
-```
+## คำถามจากหน้างาน {#เช็กตัวเอง}
 
-แปลว่า `.env.example` ไปเจอ exception rule `!.env.example` และ Git สามารถ track ได้
+**ย้ายไฟล์ไปอยู่ข้างสคริปต์แล้วทำไมยังหาไม่พบ** ถ้าใช้ชื่อไฟล์สัมพัทธ์กับ `--env-file` ให้ตรวจโฟลเดอร์ที่เรียกคำสั่งด้วย `node -p "process.cwd()"`
 
-ถ้าไม่มี output ก็อาจแปลว่าไฟล์นั้นไม่ได้ถูก ignore เช่นกัน ให้ดู `git status --short` ประกอบเสมอ
+## จำสั้น ๆ {#จําสั้น-ๆ}
 
-## Dev หลายเครื่องส่ง .env กันอย่างไร
+ดูตัวโหลด ค่าที่มีอยู่ก่อน และการเริ่มโปรแกรมครั้งล่าสุด
 
-ไม่ควรส่ง `.env` ผ่าน Git
+<details>
+<summary>แหล่งอ้างอิงและขอบเขตการตรวจ</summary>
 
-flow ที่ดีกว่า:
+ตรวจลำดับโหลดค่าใน Node.js 24.16.0 ด้วยข้อมูลสมมติ และตรวจการอ่านกฎ Git จากเอกสาร เมื่อ 30 ธันวาคม 2026
 
-```text
-1. commit .env.example
-2. dev แต่ละเครื่อง copy .env.example เป็น .env
-3. ใส่ค่าจริงผ่านช่องทางปลอดภัย
-```
+[Node CLI](https://nodejs.org/api/cli.html#--env-filefile) · [git check-ignore](https://git-scm.com/docs/git-check-ignore)
 
-คำสั่งเริ่มจาก template:
+</details>
 
-```bash
-cp .env.example .env
-```
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
 
-ช่องทางเก็บหรือส่งค่าจริงที่เหมาะกว่า Git:
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
 
-```text
-password manager เช่น 1Password, Bitwarden
-hosting dashboard เช่น Vercel, Railway, Render, Netlify
-CI/CD secrets เช่น GitHub Actions Secrets
-secret manager เช่น Doppler, Infisical, AWS Secrets Manager
-```
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| อ้างอิง Node.js 24.16.0 | 2026-12-30 | 6 | 2027-06-30 |
 
-ภาพจำ:
+<!-- /workdocs-review -->
 
-```text
-.env.example = รายการชื่อกุญแจ
-.env         = พวงกุญแจจริงของเครื่องนั้น
-secret manager/password manager = ตู้เซฟ
-```
-
-## Password manager, secret manager, hosting dashboard ต่างกันยังไง
-
-```text
-password manager = ตู้เซฟที่คนเปิดดูได้ เช่น 1Password, Bitwarden
-secret manager   = ตู้เซฟสำหรับระบบ dev/deploy workflow เช่น Doppler, Infisical, AWS Secrets Manager
-hosting dashboard = หน้า settings ของ platform ที่ใส่ env ให้ app ตอน deploy เช่น Railway, Render, Vercel
-```
-
-สำหรับ solo dev:
-
-```text
-local dev         -> .env.example + .env + password manager
-production deploy -> hosting dashboard env
-ทีมใหญ่ขึ้น       -> secret manager
-```
-
-## Flow ทีละขั้น
-
-1. เพิ่ม ignore rule ใน `.gitignore`
-2. สร้าง `.env.example` ที่มีชื่อ key แต่ไม่มีค่าจริง
-3. สร้าง `.env` local ที่มีค่าฝึกหรือค่าจริงของเครื่องนั้น
-4. ใช้ `git check-ignore -v .env` ตรวจว่า `.env` ถูก ignore
-5. stage เฉพาะ `.gitignore` และ `.env.example`
-6. commit และ push
-7. ให้เครื่องอื่น copy `.env.example` เป็น `.env` แล้วเติมค่าจริงเองจากช่องทางปลอดภัย
-
-## จุดที่มักงง
-
-- `.env` ไม่ปลอดภัยเอง ถ้าเผลอ commit ก็ยังหลุดได้
-- `.env.example` ควรมีชื่อ key แต่ไม่ควรมี secret จริง
-- `!.env.example` คือ exception rule ที่ยกเว้นไฟล์ตัวอย่างจาก `.env.*`
-- private repo ไม่ใช่ที่เก็บ secret ที่ดีที่สุด เพราะยังมี history และสิทธิ์การเข้าถึง
-- frontend environment files ไม่ควรเก็บ secret เพราะค่าฝั่ง browser อาจถูกเห็นได้
-
-## ศัพท์ที่เกี่ยวข้อง
-
-- [Environment Variable](environment-variable.md)
-- [Secret](secret.md)
-- [Git .gitignore](../../git/concepts/gitignore.md)
-- [Angular Environment Files](../../angular/concepts/environment-files.md)
-
-## เช็กตัวเอง
-
-- ทำไม `.env.example` commit ได้ แต่ `.env` ไม่ควร commit
-- `!.env.example` ใน `.gitignore` แปลว่าอะไร
-- `git check-ignore -v .env` ใช้ตรวจอะไร
-- ถ้ามี dev 2 เครื่อง ควรแชร์ค่าจริงใน `.env` ผ่าน Git ไหม
-
-## จำสั้น ๆ
-
-```text
-.env = ค่าจริงของเครื่อง local ห้าม commit
-.env.example = template ชื่อ key commit ได้
-.gitignore = ด่านกัน .env ไม่ให้เข้า Git
-```
-
+</details>

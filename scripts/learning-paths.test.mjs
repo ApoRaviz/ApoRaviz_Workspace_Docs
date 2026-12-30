@@ -46,6 +46,13 @@ test('a concept can be a chapter, file numbers and reference links do not set or
   assert.equal(tutorials.get('/aspnet-core/').some(item => item.link.endsWith('/commands')), false);
 });
 
+test('a reference page must be reachable even outside the ordered lessons', () => {
+  const page = '<aside class="VPSidebar"><a href="/site/demo/">overview</a></aside>';
+  const check = html => checkRenderedPage(html, '/demo/ref', '/site/', '/demo/', null, []);
+  assert.match(check(page).join(), /no entry/);
+  assert.deepEqual(check(page.replace('</aside>', '<a href="/site/demo/ref">article</a></aside>')), []);
+});
+
 test('rendered order and pagers must follow the syllabus after a reorder', () => {
   const link = (name, kind = '') => '<a class="' + kind + '" href="/site/demo/' + name + '">title</a>';
   const page = (order, next) => '<aside class="VPSidebar">' + link('') +

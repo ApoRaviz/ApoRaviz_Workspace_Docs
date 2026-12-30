@@ -1,4 +1,58 @@
-# NestJS Unit Test ด้วย Jest
+---
+title: ทดสอบ Service ผ่านแล้ว รู้หรือยังว่าสมชายเห็นหนังสือถูกเล่ม
+description: Unit Test ตรวจการทำงานทีละส่วนด้วยข้อมูลที่ควบคุมได้ เช่น ตรวจว่า Service ส่งเลขสมาชิกที่ได้รับไปค้นและคืนเฉพาะชื่อหนังสือ ยังต้องตรวจอีกว่าเว็บเลือกเจ้าของบัญชีถูกไหม และฐานข้อมูลเลือกแถวถูกจริงหรือเปล่า
+pageClass: workdocs-lesson
+outline: 2
+---
+
+<div class="lesson-path">
+
+[NestJS](../index.md) <span> / </span> [แนวคิด](index.md) <span> / </span> Unit Test ด้วย Jest
+
+</div>
+
+# ทดสอบ Service ผ่านแล้ว รู้หรือยังว่าสมชายเห็นหนังสือถูกเล่ม {#nestjs-unit-test-ด้วย-jest}
+
+> **สรุปใน 1 นาที**<br>
+> **Unit Test** ตรวจการทำงานทีละส่วนด้วยข้อมูลที่ควบคุมได้ เช่น ตรวจว่า Service ส่งเลขสมาชิกที่ได้รับไปค้นและคืนเฉพาะชื่อหนังสือ ยังต้องตรวจอีกว่าเว็บเลือกเจ้าของบัญชีถูกไหม และฐานข้อมูลเลือกแถวถูกจริงหรือเปล่า
+
+## ตรวจรายการยืมโดยยังไม่เปิดฐานข้อมูล {#loan-unit}
+
+สมชายเป็นสมาชิก 7 ยังยืม “สวนในขวดแก้ว” อยู่หนึ่งเล่ม เมย์เป็นสมาชิก 8 ในบทนี้ใช้ [LoansService](service.md#loan-service) ตัวจริง พร้อม **Mock** หรือตัวแทนที่ทีมกำหนดคำตอบได้และดูว่าถูกเรียกอย่างไร
+
+| สิ่งที่ตรวจ | ผลที่ต้องได้ |
+|---|---|
+| Service ได้รับเลข 7 | ขอค้นเลข 7 ครั้งเดียว |
+| ตารางจำลองมีรหัสภายในของเล่มด้วย | ผลที่ส่งกลับมีเฉพาะชื่อใน `items` |
+| ตัวช่วยอ่านข้อมูลขัดข้อง | รักษาข้อผิดพลาดไว้ให้ชั้นที่รับผิดชอบจัดการ ห้ามแปลงเป็นรายการว่าง |
+
+<details>
+<summary>ดูตัวอย่าง Jest ที่ตรวจทั้งคำขอและผลที่คืน</summary>
+
+ตัวอย่างวางไฟล์ทดสอบข้าง `loans.service.ts` ใช้ Jest ที่รองรับ TypeScript และมีชื่อ `it`, `jest`, `expect` ในขอบเขตทดสอบ
+
+```ts
+import { LoansService } from './loans.service';
+
+it('returns only titles for the chosen member', async () => {
+  const findOpen = jest.fn(async (_id: number) => [
+    { title: 'สวนในขวดแก้ว', copyId: 51 },
+  ]);
+  const service = new LoansService({ findOpen });
+
+  const result = await service.getMine(7);
+
+  expect(findOpen).toHaveBeenCalledTimes(1);
+  expect(findOpen).toHaveBeenCalledWith(7);
+  expect(result).toEqual({ items: [{ title: 'สวนในขวดแก้ว' }] });
+});
+```
+
+ถ้าโค้ดส่งเลข 8 ตัวแทนนี้ก็ยังคืนชื่อเล่มเดิม การตรวจแค่ชื่อหนังสือจึงอาจผ่านผิด ๆ บรรทัด `toHaveBeenCalledWith(7)` ช่วยจับกรณีนั้น ควรมีการทดสอบ [SQL กับข้อมูลหลายบัญชี](../../postgresql/teach/orm-and-database-access.md#read-loans) แยกต่างหาก
+
+</details>
+
+ตัวอย่างนี้สร้าง Service ด้วย `new` เพราะตรวจเฉพาะคลาส เมื่ออยากตรวจการลงทะเบียนกับ Nest ด้วย ให้ดูตัวอย่างสถานะระบบที่ใช้ Testing Module ด้านล่าง
 
 ## ภาพจำ
 
@@ -41,7 +95,7 @@ Unit Test คือ code ที่เรียกหน่วยเล็กซ�
 
 - **System Under Test (SUT)** คือ class หรือหน่วยหลักที่ test กำลังตรวจ
 - **test case** คือกรณีทดสอบหนึ่งข้อ เช่น “ควรคืนสถานะ ready”
-- **test suite** คือกลุ่มของ test cases; Jest รายงาน suite ระดับ test file
+- **test suite** คือกลุ่มของ test cases โดย Jest รายงาน suite ระดับ test file
 - **assertion** คือการยืนยันว่าผลจริงตรงกับผลที่คาด
 - **matcher** คือวิธีเปรียบเทียบ เช่น `toBeDefined()`, `toBe()` และ `toEqual()`
 - **regression** คือ behavior ที่เคยถูกแต่เสียหลังการเปลี่ยน code
@@ -389,14 +443,13 @@ await app.init();
 - [NestJS Testing — Official Documentation](https://docs.nestjs.com/fundamentals/testing)
 - [Jest Expect — Official Documentation](https://jestjs.io/docs/expect)
 
-## เช็กตัวเอง
+## คำถามจากหน้างาน {#เช็กตัวเอง}
 
-- Unit Test ของ Service ต่างจากการเรียก HTTP endpoint อย่างไร?
-- Arrange, Act และ Assert อยู่ตรงไหนใน test?
-- `toBeDefined()` กับ `toEqual()` พิสูจน์คนละเรื่องอย่างไร?
-- `module.get<Service>(Service)` ใช้ชื่อ Service สองตำแหน่งทำไม?
-- ผล `Tests: 3 passed` ยังไม่รับประกันอะไร?
-- ถ้า Service พึ่ง Repository สิ่งใดควรเป็นของจริงและสิ่งใดควรเป็น mock?
+**มีข้อความว่า 3 tests passed แล้วใช้งานได้เลยไหม** เปิดดูว่าแต่ละกรณีตรวจอะไร ถ้าเรียก Service ตรง ๆ ยังไม่พิสูจน์การรับคำขอ HTTP หรือการเชื่อมฐาน
+
+**ทำไมชื่อ Service อยู่ทั้งในวงเล็บมุมและวงเล็บธรรมดา** ใน `module.get<StatusService>(StatusService)` ส่วนแรกช่วย TypeScript ระบุชนิดผลลัพธ์ ส่วนหลังเป็นค่าจริงที่ใช้ค้นหาตัวช่วยตอนทำงาน
+
+**ถ้าเขียนตัวแทนของ Service ด้วยจะเหลืออะไรให้ตรวจ** ถ้าตั้งใจตรวจ Service ต้องใช้ส่วนนี้จริง เมื่อเปลี่ยนไปทดสอบ Controller จึงพิจารณาแทน Service ได้
 
 ## จำสั้น ๆ
 
@@ -409,3 +462,26 @@ expected  = ผลที่คาด
 mock      = dependency ตัวแทนที่ควบคุมได้
 regression = ของที่เคยถูกแต่เสียหลังเปลี่ยน code
 ```
+
+<details>
+<summary>แหล่งอ้างอิงและขอบเขตการตรวจ</summary>
+
+ตรวจ แนวทางแยกการทดสอบของ NestJS และคำสั่งเปรียบเทียบผลของ Jest ตัวอย่าง Jest เป็นผลคาดหมายและยังไม่ได้รันด้วย Jest เมื่อ 30 ธันวาคม 2026
+
+[NestJS testing](https://docs.nestjs.com/fundamentals/testing) · [Jest Expect](https://jestjs.io/docs/expect) · [การรอผล](https://jestjs.io/docs/asynchronous)
+
+</details>
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| วิธีใช้และตัวอย่าง | 2026-12-30 | 6 | 2027-06-30 |
+
+<!-- /workdocs-review -->
+
+</details>

@@ -1,21 +1,31 @@
-# ApoRaviz Workspace Plan
+# แผนงานของ ApoRaviz (ApoRaviz Workspace Plan) {#aporaviz-workspace-plan}
 
 ## Current Direction
 
-Workspace Docs เป็น learning hub และเว็บ VitePress กลางของ `ApoRaviz_*` แล้ว งานดูแลต่อเนื่องคือทำให้หัวข้อค้นพบง่าย ตัวอย่างอ่านได้ในตัว และลดกติกาที่เขียนซ้ำหลายไฟล์
+ดู [กฎกลาง 24 ข้อ](./WORKSPACE_RULES.md#phase-1) และ [ขั้นตรวจความรู้ทุกโครงการ](./AI_UPDATE_RULE.md#knowledge-check) แยกการดำเนินงานเป็นสองช่วง
 
-กติกาหลัก: [Workspace Rules](./WORKSPACE_RULES.md), [Teaching Rules](./TEACHING_RULES.md), [AI Update Rule](./AI_UPDATE_RULE.md)
+- [x] **Phase 1** เชื่อมกฎจากโครงการปัจจุบันที่เข้าถึงได้และแม่แบบใหม่ ตรวจสกิล ตัวอย่างการตัดสินใจ และผลตรวจคลัง ดู [วิธีตรวจและข้อจำกัด](./docs/HANDOFF.md)
+- [x] **Phase 2 รอบที่ 1 · 2.1–2.2** สำรวจคลัง ปรับทางเข้าบน [หน้าแรก](./index.md) และจัดทำ [บทต้นแบบ Git Branch](./git/concepts/branch.md) ดู [ผลสำรวจ](./docs/HANDOFF.md#phase-two-first)
+- [x] **Phase 2 รอบที่ 2 · 2.3–2.6** ปรับบทระบบห้องสมุดในหมวดเดิม เชื่อม [ตัวอย่างกดทดลอง](./reading-guide.md#labs) และปรับการค้นหาภาษาไทย [ดูขอบเขตและวิธีตรวจ](./docs/HANDOFF.md#phase-two-second)
+- [x] **Phase 2 รอบที่ 3 · 2.7–2.9** ปรับบทที่เหลือ วางระบบตรวจรายเดือนและตรวจรับในเครื่อง รอคำสั่งเผยแพร่
+  - [x] **2.7 ช่วง 3A** ตรวจ 28 หน้า ปรับ 22 หน้าในหมวด Docker, Backend และ ASP.NET Core [ดูบทเรียนและผลตรวจ](./docs/HANDOFF.md#phase-three-a)
+  - [x] **2.7 ช่วง 3B** ปรับหน้าเดิม Angular 36 หน้า และ PostgreSQL 12 หน้า [ตามรายการยืมจากหน้าจอถึงฐานข้อมูล](./docs/HANDOFF.md#phase-three-b)
+  - [x] **2.7 ช่วง 3C** ตรวจ 61 หน้า ปรับ 60 หน้าใน Git, Node.js, NestJS, Inno Setup, VitePress และ Claude Code [เปิดบทเรียนและดูผลตรวจ](./docs/HANDOFF.md#phase-three-c)
+  - [x] **2.7 ช่วง 3D** เพิ่ม 8 เรื่องในบทเดิม รวม [ตัวอย่างจำลอง 12 เรื่อง](./reading-guide.md#labs) · [วิธีตรวจ](./docs/HANDOFF.md#phase-three-d)
+  - [x] **2.8 ช่วง 3E** [รอบตรวจความรู้](./reviews.md) แยกหลักฐานตามส่วน แสดงผลจากไฟล์ และคัดงานรายเดือน · [ผลตรวจ](./docs/HANDOFF.md#phase-three-e)
+  - [x] **2.9 ช่วง 3F** [ตรวจการค้นหา ความต่อเนื่องและการใช้งานจริง](./docs/HANDOFF.md#phase-three-f) · [ผลตรวจรับรวม 16 หน้าสุดท้าย](./docs/HANDOFF.md#final-acceptance)
+- [x] **Phase 2 รอบที่ 4 · 4A–4F** ค้นจากชื่อบนเว็บ จัดเมนูและกลุ่มบท ตรวจวันที่และเพิ่มการตรวจคุณภาพก่อนส่งเว็บ [ผลตรวจและวิธีตรวจซ้ำ](./docs/HANDOFF.md#phase-four)
 
 ไฟล์นี้เก็บ project registry และแผนรวม ส่วนแผนละเอียดของแต่ละโปรเจกต์อยู่ใน repo ของโปรเจกต์นั้น
 
 ## Planning Rules
 
 - `ApoRaviz_Workspace_Docs/WORKSPACE_PLAN.md` เก็บภาพรวมระดับ workspace เท่านั้น
-- โปรเจกต์ใหม่เพิ่มเป็นแถวใหม่ใน `Project Registry`
+- เพิ่มเฉพาะชื่อโครงการที่เปิดเผยได้ใน `Project Registry` ขอบเขตกฎให้ดูจากชื่อขึ้นต้น `ApoRaviz_` เสมอ
 - แผนละเอียดของโปรเจกต์ไม่ควรย้ายมาไว้กลาง ให้ link ไปที่ `docs/implementation-plan.md`
 - ทุก plan ใช้ checkbox `[ ]` / `[x]`
 - ติ๊ก `[x]` เมื่อทำเสร็จจริงและตรวจแล้ว เช่น build/test ผ่าน หรือ docs link ครบ
-- ถ้าเจอ rule ที่ใช้ได้ทุกโปรเจกต์ ให้ย้ายไป `ApoRaviz_Workspace_Docs/NEW_PROJECT_GUIDE.md`
+- เมื่อเปลี่ยนกฎร่วมให้แก้ [ต้นฉบับที่รับผิดชอบ](./WORKSPACE_RULES.md#rule-owners) และตรวจทางเข้าทุกโครงการที่เข้าถึงได้
 
 ## Project Registry
 
@@ -30,7 +40,7 @@ Workspace Docs เป็น learning hub และเว็บ VitePress กล�
 
 ## Current Focus
 
-รายการด้านล่างเป็นประวัติสิ่งที่ทำแล้ว ไม่ใช่กติกาปัจจุบัน หากแนวทางเปลี่ยนให้ยึดไฟล์หลักด้านบน เช่น case study แยกตามโปรเจกต์ถูกยกเลิกแล้ว และเอกสารโปรเจกต์อื่นนอกจาก README เพิ่มเมื่อจำเป็น
+รายการด้านล่างเป็นประวัติสิ่งที่ทำแล้ว ไม่ใช่กติกาปัจจุบัน หากแนวทางเปลี่ยนให้ยึดไฟล์หลักด้านบน เช่น case study แยกตามโปรเจกต์ถูกยกเลิกแล้ว ส่วนเอกสารที่ต้องมีดูจาก [แม่แบบปัจจุบัน](templates/project-bootstrap/index.md)
 
 - [x] 0.1 จัด `ApoRaviz_Workspace_Docs` ให้เหลือเอกสารกลางที่จำเป็น
 - [x] 0.2 ย่อ `NEW_PROJECT_GUIDE.md` ให้เป็น concept กลางสำหรับโปรเจกต์ใหม่
@@ -72,11 +82,10 @@ Workspace Docs เป็น learning hub และเว็บ VitePress กล�
 
 ### Step 2 - Foundation
 
-- [ ] 2.1 สร้าง Angular latest stable project ตาม `baseline.md` (Tailwind CSS เป็น styling หลัก)
-- [ ] 2.2 stamp bootstrap templates จาก `templates/project-bootstrap/` (AGENTS.md/CLAUDE.md/README.md) + เพิ่ม `.nvmrc`
-- [ ] 2.3 `README.md` บังคับ; docs อื่น (progress/product-spec/implementation-plan/commands/design-direction/architecture) = optional เพิ่มเมื่อจำเป็น
-- [ ] 2.4 เพิ่ม project-specific skill ใน `.codex/skills/<project>/SKILL.md` เฉพาะเมื่อมี domain rule สำคัญ
-- [ ] 2.5 ถ้ามีบทเรียน reusable จากโปรเจกต์จริง ให้ซึมเข้าหน้า topic ที่เกี่ยวข้องใน `ApoRaviz_Workspace_Docs` เป็นตัวอย่าง
+- [ ] 2.1 เลือกเทคโนโลยีตาม [คู่มือเริ่มโครงการ](NEW_PROJECT_GUIDE.md) และ [รุ่นตั้งต้น](baseline.md)
+- [ ] 2.2 ใช้ [แม่แบบ](templates/project-bootstrap/index.md) วาง README, AGENTS และ docs/HANDOFF พร้อมไฟล์ประกอบที่เกี่ยวข้อง
+- [ ] 2.3 ทดสอบลิงก์จาก AGENTS ไปยังกฎและขั้นตรวจความรู้ ตรวจทางรับช่วงจาก README
+- [ ] 2.4 เพิ่มสกิลเฉพาะเมื่อมีข้อกำหนดเฉพาะระบบที่จำเป็น
 
 ### Step 3 - MVP
 
@@ -88,10 +97,8 @@ Workspace Docs เป็น learning hub และเว็บ VitePress กล�
 
 ### Step 4 - Learning Capture
 
-- [ ] 4.1 อัปเดต `progress.md`
-- [ ] 4.2 ติ๊ก `docs/implementation-plan.md`
-- [ ] 4.3 เพิ่ม teach note เมื่อมีบทเรียนใหม่
-- [ ] 4.4 เพิ่ม command ใน `docs/commands.md` เมื่อมีคำสั่งใหม่
+- [ ] 4.1 ทำ [ขั้นตรวจความรู้](AI_UPDATE_RULE.md#knowledge-check) และสรุปผลพร้อมลิงก์หรือข้อจำกัดในห้องงาน
+- [ ] 4.2 อัปเดตเอกสารเฉพาะโครงการที่ได้รับผลกระทบและคู่มือรับช่วงเมื่อจุดเริ่มงานเปลี่ยน
 
 ### Step 5 - Portfolio Integration
 

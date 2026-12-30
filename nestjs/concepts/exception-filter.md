@@ -1,4 +1,33 @@
-# NestJS Exception Filter
+---
+title: เกิดข้อผิดพลาดแล้ว NestJS ควรบอกผู้ใช้แค่ไหน
+description: สมชายกดดูรายการยืมแล้วระบบตอบว่าขัดข้อง เขาต้องรู้ว่าควรทำอย่างไรต่อ ส่วนทีมดูแลต้องมีข้อมูลพอแก้ปัญหา Exception Filter ช่วยเลือกวิธีตอบเมื่อมีข้อผิดพลาดที่ตรงเงื่อนไข
+pageClass: workdocs-lesson
+outline: 2
+---
+
+<div class="lesson-path">
+
+[NestJS](../index.md) <span> / </span> [แนวคิด](index.md) <span> / </span> Exception Filter
+
+</div>
+
+# เกิดข้อผิดพลาดแล้ว NestJS ควรบอกผู้ใช้แค่ไหน {#nestjs-exception-filter}
+
+> **สรุปใน 1 นาที**<br>
+> สมชายกดดูรายการยืมแล้วระบบตอบว่าขัดข้อง เขาต้องรู้ว่าควรทำอย่างไรต่อ ส่วนทีมดูแลต้องมีข้อมูลพอแก้ปัญหา **Exception Filter** ช่วยเลือกวิธีตอบเมื่อมีข้อผิดพลาดที่ตรงเงื่อนไข
+
+## แยกคำตอบให้ตรงกับสถานการณ์ {#loan-errors}
+
+กรณีตัวอย่างของ [รายการยืม](middleware-and-request-pipeline.md#loan-result) หน้าเว็บแปลงรหัสจาก API เป็นข้อความที่ผู้ใช้เข้าใจได้
+
+| สาเหตุสมมติ | รหัส | สิ่งที่หน้าเว็บอาจแสดง |
+|---|---|---|
+| ไม่มีใบยืมที่ยังเปิดอยู่ | 200 | ไม่มีรายการยืม |
+| ต้องยืนยันตัวตนอีกครั้ง | 401 | กรุณาเข้าสู่ระบบใหม่ |
+| ยังไม่มีสิทธิ์ดูรายการนี้ | 403 | คุณไม่มีสิทธิ์เปิดรายการนี้ |
+| ระบบเกิดปัญหาที่ไม่ทราบสาเหตุ | 500 | โหลดไม่สำเร็จ กรุณาลองอีกครั้ง |
+
+การอ่านไม่สำเร็จไม่ควรถูกแปลงเป็นผลสำเร็จที่มีศูนย์เล่ม เพราะสมชายอาจเข้าใจว่าคืนหนังสือครบแล้ว ดู [วิธีแยกสถานะบนหน้าเว็บ](../../angular/teach/data-binding-ui-state-and-component-testing.md#loan-screen)
 
 ## ภาพจำ
 
@@ -85,6 +114,8 @@ client response = ข้อมูลเท่าที่ client ต้องใ
 
 ## ตัวอย่าง Filter สำหรับ `HttpException`
 
+ตัวอย่างฝึกอ่านบน Express เลือกส่งรหัสและข้อความที่กำหนดไว้ล่วงหน้า ส่วน `path` ส่งเฉพาะป้ายกำกับของเส้นทางทดสอบที่อนุญาต ที่อยู่อื่นใช้ `null` เพื่อลดโอกาสเผยเลขบัญชีและข้อมูลหลัง `?` ถ้าปรับ API เดิมให้เทียบสัญญาที่ใช้อยู่ด้วย
+
 ```ts
 import {
   ArgumentsHost,
@@ -102,17 +133,23 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const request = context.getRequest<Request>();
     const statusCode = exception.getStatus();
 
+    if (response.headersSent) {
+      response.end();
+      return;
+    }
     response.status(statusCode).json({
       statusCode,
       timestamp: new Date().toISOString(),
-      path: request.url,
-      message: exception.message,
+      path: request.path === '/missing' ? '/missing' : null,
+      message: statusCode === 404 ? 'Not found' : 'Request failed',
     });
   }
 }
 ```
 
-หน้าที่ทีละส่วน:
+เมื่อเริ่มส่งส่วนหัวไปแล้ว การพยายามส่ง JSON ชุดใหม่อาจทำให้เกิดข้อผิดพลาดซ้ำ ตัวอย่างจึงจบคำตอบส่วนนั้น งานแบบส่งข้อมูลต่อเนื่องต้องจัดการตามวิธีส่งของระบบนั้นด้วย
+
+หน้าที่ทีละส่วน
 
 ```text
 @Catch(HttpException)
@@ -217,18 +254,15 @@ moduleFixture.createNestApplication();
 - [TypeScript Generic](../../angular/concepts/typescript-generics.md)
 - [NestJS Exception Filters — Official Documentation](https://docs.nestjs.com/exception-filters)
 
-## ลองทำเอง
+## วิธีตรวจจากตัวอย่าง {#ลองทําเอง}
 
-จัดกลุ่ม `NotFoundException` และ `Error` ธรรมดา เมื่อใช้ `@Catch(HttpException)` ในตัวอย่าง ควรมีแค่ตัวแรกที่เข้าตัวกรองนี้ เพราะสืบทอดจาก `HttpException`
+ใช้คำขอจำลองที่ไม่มีข้อมูลบัญชี ตรวจสถานะ 404 กับข้อความสาธารณะที่กำหนดในตัวอย่าง แล้วเทียบ `Error` ทั่วไปที่ควรได้รับการจัดการแยก ตรวจว่าไม่มีรายละเอียดจากฐานหรือข้อความภายในในคำตอบ
 
-## เช็กตัวเอง
+## คำถามจากหน้างาน {#เช็กตัวเอง}
 
-- Exception ต่างจาก error response อย่างไร?
-- เพราะเหตุใด Controller จึงไม่จำเป็นต้องมี `try/catch` ทุก method?
-- `useGlobalFilters(...)` กับ `@Catch(HttpException)` ควบคุมคนละเรื่องอย่างไร?
-- เพราะเหตุใด `new Error(...)` จึงไม่เข้า Filter ตัวอย่าง?
-- การส่ง `exception.stack` ไปยัง frontend เสี่ยงอย่างไร?
-- เพราะเหตุใด E2E ที่สร้าง app จาก `AppModule` อาจไม่เห็น configuration ใน `main.ts`?
+**ตั้งค่า Global แล้วทำไมยังจับบางกรณีไม่ได้** Global บอกว่าผูกตัวกรองไว้ที่ไหน ส่วน `@Catch(HttpException)` จำกัดชนิดที่รับผิดชอบ ข้อผิดพลาดทั่วไปอาจไปถึงตัวจัดการเดิมของ Nest
+
+**ผลในชุดทดสอบกับตอนเปิดแอปต่างกันเพราะอะไร** ตรวจว่าเรียกตัวตั้งค่าร่วมทั้งตอนทดสอบและตอนเริ่มแอปจริงหรือยัง ดู [การตรวจ HTTP](backend-e2e-test.md#loan-checks)
 
 ## จำสั้น ๆ
 
@@ -240,3 +274,26 @@ useGlobalFilters() = ผูก Filter ทั่ว application
 global scope       != catch ทุกชนิด
 stack trace        = เก็บฝั่ง server ไม่ส่งให้ client
 ```
+
+<details>
+<summary>แหล่งอ้างอิงและขอบเขตการตรวจ</summary>
+
+ตรวจ หน้าที่ของตัวกรองกับคู่มือ NestJS 11.2.3 บน Express และหลักการจำกัดข้อมูลในข้อความผิดพลาด ตัวอย่างเป็นรูปแบบที่กำหนดเพื่อสาธิต เมื่อ 30 ธันวาคม 2026
+
+[NestJS Exception filters](https://docs.nestjs.com/exception-filters) · [OWASP การจัดการข้อผิดพลาด](https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html)
+
+</details>
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| อ้างอิง NestJS 11.2.3 | 2026-12-30 | 6 | 2027-06-30 |
+
+<!-- /workdocs-review -->
+
+</details>

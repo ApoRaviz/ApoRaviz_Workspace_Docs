@@ -1,296 +1,119 @@
-# Node and npm Version Check
+---
+title: ทำไมเครื่องหนึ่งเปิดโปรเจกต์ได้ แต่อีกเครื่องเปิดไม่ได้
+description: อ่าน Node.js และ npm ทีละรุ่น ตรวจ PATH กับ .nvmrc และดูว่าโปรเจกต์เลือกเครื่องมือตัวไหน
+pageClass: workdocs-lesson
+outline: 2
+---
 
-บทนี้สรุป Step 0.1.1 จาก `ApoRaviz_DevEng`: Node.js & npm คืออะไร และทำไมต้องเลือกเวอร์ชันให้ถูกก่อนเริ่ม Angular/NestJS
+<div class="lesson-path">
 
-## ภาพจำง่าย ๆ
+[Node.js](../index.md) <span> / </span> Node และ npm
 
-ก่อนสร้างบ้าน ต้องเช็กว่าเครื่องมือชุดเดียวกันไหม:
+</div>
 
-```text
-Node.js = runtime ที่เอา JavaScript ไปรันนอก browser
-npm     = package manager และ script runner ที่มากับชุด Node
-```
+# ทำไมเครื่องหนึ่งเปิดโปรเจกต์ได้ แต่อีกเครื่องเปิดไม่ได้ {#node-and-npm-version-check}
 
-ภาพจำอีกแบบ:
+> **สรุปใน 1 นาที**<br>
+> นิดกับเมย์เปิดโค้ดชุดเดียวกัน เมย์สร้างเว็บผ่าน แต่นิดได้ข้อความว่า Node รุ่นเก่าเกินไป ให้ดูสามอย่างก่อนติดตั้งใหม่ ได้แก่ รุ่นที่โครงการยอมรับ รุ่นที่คำสั่งกำลังเรียก และโฟลเดอร์ที่ใช้เริ่มงาน
 
-```text
-Node.js installation หนึ่งชุด
--> bin/node = ตัวรัน JavaScript
--> bin/npm  = ตัวติดตั้ง package และรัน script
-```
+## เปรียบเทียบจากสิ่งที่เห็น {#ภาพจําง่าย-ๆ}
 
-ถ้า `node` กับ `npm` มาจากคนละชุดกัน ปัญหาที่เจออาจดูเหมือน code ผิด ทั้งที่จริง ๆ เป็นเครื่องมือชี้คนละทาง
+| ที่เปิดดู | ตอบอะไร | ตัวอย่าง WorkDocs |
+|---|---|---|
+| `.nvmrc` | โครงการเลือกสายรุ่นใด | 24 |
+| `package.json` ส่วน `engines.node` | กำหนดช่วงที่ต้องการไว้เท่าไร | `>=24.15.0 <25` |
+| `node -v` | โปรแกรมที่กำลังถูกเรียก | ตัวอย่าง `v24.16.0` |
+| `npm -v` | เครื่องมือจัดการแพ็กเกจ | ตัวอย่าง `11.13.0` |
 
-## Technical Term
+แม้ `24.10.0` กับ `24.16.0` ขึ้นต้นด้วย 24 เหมือนกัน แต่รุ่นแรกต่ำกว่า 24.15.0 จึงอยู่นอกช่วงของตัวอย่าง การประกาศ `engines` อาจแค่เตือนตอนติดตั้ง ขึ้นกับการตั้งค่า
 
-```text
-runtime = ตัวที่เอา code ไปรัน
-package manager = ตัวจัดการ dependency/package ของโปรเจกต์
-script runner = ตัวรันคำสั่งที่ประกาศใน package.json
-nvm = เครื่องมือจัดการ Node.js หลายเวอร์ชันในเครื่องเดียว
-PATH = ลำดับที่ shell ใช้ค้นหา command
-V8 = JavaScript engine ที่ Chrome และ Node.js ใช้รัน JavaScript
-```
+## ตัวเลขแต่ละส่วน {#technical-term}
 
-## ทำไมต้องเช็ก Node version
+ใน `24.16.0` เลข 24 เป็นรุ่นหลัก เลข 16 เป็นรุ่นย่อย และ 0 เป็นรุ่นแก้ไข ส่วน `^24.15.0` ในข้อกำหนดแพ็กเกจหมายถึงตั้งแต่ 24.15.0 ถึงก่อน 25 สำหรับรุ่นปกติแบบตัวอย่างนี้
 
-Angular, NestJS, TypeScript และ build tools ไม่ได้รองรับ Node ทุกเวอร์ชันเสมอไป
+## เมื่อเริ่มงานกับโครงการเก่า {#ทําไมต้องเช็ก-node-version}
 
-ถ้า Node เก่าเกินไป อาจเจออาการแบบนี้:
+เปิดไฟล์กำหนดรุ่นของโครงการนั้นก่อน แล้วตรวจช่วงที่เครื่องมืออย่าง Angular รองรับ หากคลังเดียวมีสองโฟลเดอร์ที่มี `package.json` แยกกัน ให้ตรวจทั้งสองจุด [ค่าตั้งต้นสำหรับงานใหม่](../../baseline.md) ช่วยเลือกชุดเริ่มต้น การเปลี่ยนรุ่นของระบบเก่าต้องพิจารณาผลต่อแพ็กเกจและการทดสอบด้วย
 
-```text
-npm install fail
-Angular CLI รันไม่ได้
-build ผ่านเครื่องหนึ่ง แต่ fail อีกเครื่อง
-CI/CD fail ทั้งที่ local ผ่าน
-```
+## ต้องเปลี่ยน npm ด้วยไหม {#npm-ต้องเลือกเองไหม}
 
-สำหรับ workspace นี้ baseline คือ:
+ตัวติดตั้ง Node ทั่วไปมักมี npm มาให้ ตรวจรุ่นก่อนเปลี่ยน หากทีมกำหนดเครื่องมือจัดการแพ็กเกจไว้โดยเฉพาะให้ดูไฟล์ล็อกกับเอกสารของทีมนั้น การเปลี่ยนรุ่นอาจส่งผลต่อวิธีติดตั้งหรือไฟล์ล็อก
 
-```text
-Node.js 24 LTS
-```
-
-ตัวอย่าง requirement:
-
-```text
-^24.15.0
-```
-
-แปลว่า:
-
-```text
-ใช้ Node major 24 ที่ version ตั้งแต่ 24.15.0 ขึ้นไปได้
-```
-
-ดังนั้น:
-
-```text
-24.16.0 ใช้ได้ เพราะมากกว่า 24.15.0 และยังอยู่ในสาย major 24
-```
-
-## npm ต้องเลือกเองไหม
-
-ปกติไม่ต้องเลือก npm version เองก่อน
-
-เวลาเราติดตั้ง Node ผ่าน installer หรือ `nvm` มันจะพ่วง npm version ที่เหมาะกับ Node ชุดนั้นมาด้วย
-
-flow ที่ใช้จริง:
-
-```text
-1. เลือก Node version ให้ตรง requirement ของ framework
-2. ดู npm ที่ติดมาด้วย
-3. ถ้า install/build/test ผ่าน ให้ใช้ต่อ
-4. ค่อยอัปเดต npm แยกเมื่อมีเหตุผลจริง
-```
-
-ไม่ควรเริ่มจากการจับคู่ Node/npm เองจากศูนย์ทุกครั้ง เพราะการอัปเดต npm แยกอาจทำให้ `package-lock.json` เปลี่ยน format หรือ behavior เปลี่ยนโดยไม่จำเป็น
-
-## ลงมือเช็กทีละ command
-
-ก่อนเช็กให้แยกว่าแต่ละคำสั่งกำลังถาม version ของเครื่องมือคนละชั้น:
-
-| คำสั่ง | สิ่งที่ตรวจ |
-|---|---|
-| `node -v` | Node.js runtime |
-| `nvm version` (Windows) / `nvm --version` (macOS/Linux) | โปรแกรม NVM ที่ใช้จัดการ Node.js |
-| `npm -v` | npm package manager |
-| `npx tsc --version` | TypeScript ของ npm project ปัจจุบัน |
-| `npx ng version` | Angular CLI, Angular packages, Node และ TypeScript ฝั่ง Angular |
-| `npx nest --version` | Nest CLI ของ npm project ปัจจุบัน |
-
-`npx` จะหา binary จาก `node_modules` ของ project ปัจจุบันก่อน ดังนั้นให้เข้าโฟลเดอร์ที่มี `package.json` ของ project ที่ต้องการตรวจ
-
-ดู TypeScript version ที่ npm ติดตั้งไว้ตรงระดับ project:
+## คำสั่งที่อ่านข้อมูลอย่างเดียว {#ลงมือเช็กทีละ-command}
 
 ```bash
+node -v
+npm -v
+node -p "process.version"
+node -p "process.versions.v8"
 npm ls typescript --depth=0
 ```
 
-ถ้า repository เดียวมี frontend และ backend แยก `package.json` กัน ทั้งสองส่วนสามารถใช้ TypeScript คนละ version ได้:
+สองบรรทัดแรกเป็นรุ่นเครื่องมือ บรรทัดที่สามระบุรุ่นที่ Node รายงานเอง บรรทัดที่สี่เป็นรุ่นตัวประมวลผล JavaScript บรรทัดสุดท้ายตรวจ TypeScript ที่ติดตั้งชั้นบนในโครงการนั้น ถ้าไม่พบอาจไม่มีแพ็กเกจตรงระดับนี้ หรือยังไม่ได้ติดตั้ง
 
-```text
-frontend/package.json -> TypeScript ช่วงที่ frontend framework รองรับ
-backend/package.json  -> TypeScript ช่วงที่ backend framework รองรับ
+## ตรวจว่าเรียกไฟล์ไหนอยู่ {#เช็กว่า-node-กับ-npm-มาจากชุดเดียวกันไหม}
+
+### เปรียบเทียบในหน้าต่างที่เปิดงานจริง {#which-node}
+
+PowerShell บน Windows ใช้
+
+```powershell
+Get-Command node,npm,npm.cmd -All
+node -p "process.execPath"
 ```
 
-ไม่จำเป็นต้องบังคับให้เลขเท่ากัน ให้ยึด compatibility ของแต่ละ project และ version จริงใน `package-lock.json`
-
-เช็ก Node version:
+Bash บน macOS หรือ Linux ใช้
 
 ```bash
-node -v
+type -a node npm
+node -p "process.execPath"
 ```
 
-ตัวอย่างผลลัพธ์:
+ถ้าพบหลายตำแหน่ง ดูตัวที่ถูกเลือกจริงและอ่าน [PATH](../concepts/environment-variable.md) ประกอบ มีหลายตัวไม่ได้แปลว่าเสียเสมอไป ตัวจัดการรุ่นอาจใช้ทางลัดไปที่ไฟล์จริง
 
-```text
-v24.16.0
-```
+ถ้าใช้ nvm บน macOS/Linux ให้เรียก `nvm use` จากตำแหน่งที่มี `.nvmrc` เมื่อมีรุ่นที่ต้องการแล้ว ส่วน nvm-windows ให้ดู `nvm list` และเลือกเลขรุ่นเต็มที่ติดตั้งอยู่ด้วย `nvm use` การเปลี่ยนลิงก์บน Windows อาจมีผลต่อหน้าต่างอื่น ควรตรวจว่าไม่มีงานอื่นที่ต้องใช้รุ่นเดิมก่อนเปลี่ยน
 
-เช็ก npm version:
+## Chrome กับ Node.js ใช้ JavaScript เหมือนกัน ทำไมเรียกคนละคำสั่ง {#chrome-v8-node-js-ต่างกันยังไง}
 
-```bash
-npm -v
-```
+ทั้งสองใช้ V8 ช่วยรัน JavaScript แต่ Chrome มีหน้าจอและ `document` ไว้จัดการเนื้อหา ส่วน Node มี `process` และ `node:fs` สำหรับโปรแกรมและไฟล์ การดู `process.versions` จึงเห็น V8 ขณะที่ต้องตรวจรุ่น npm แยกต่างหาก
 
-ตัวอย่างผลลัพธ์:
+## ถ้ายังเปิดไม่ได้ {#จุดที่มักงง}
 
-```text
-11.13.0
-```
+ตรวจว่าพิมพ์คำสั่งในโฟลเดอร์เดียวกับ `package.json` ที่ต้องการ ดูคำสั่งจริงใน `scripts` เทียบรุ่นแพ็กเกจและบรรทัดแรกที่แจ้งปัญหา อย่าลบไฟล์ล็อกหรืออัปเกรดทุกอย่างพร้อมกันเพราะจะหาสาเหตุยาก
 
-เช็กว่า Node ข้างในพ่วง library อะไรมา:
+## วิธีเทียบก่อนและหลัง {#ลองทําเอง}
 
-```bash
-node -p "process.versions"
-```
+เปิดเทอร์มินัลในโปรแกรมแก้โค้ดและหน้าต่างแยก ตรวจรุ่นและตำแหน่งของ Node ทั้งสองแห่ง ถ้ารุ่นต่างกันให้เลือกชุดที่ถูกต้องในจุดที่ใช้รัน แล้วตรวจซ้ำก่อนสร้างเว็บ
 
-ค่าที่ควรเริ่มรู้จัก:
+## คำถามจากหน้างาน {#self-check}
 
-```text
-node = version ของ Node.js runtime
-v8 = JavaScript engine ที่ใช้รัน JavaScript
-openssl = library ด้าน crypto/TLS
-undici = HTTP client ภายใน Node เช่น fetch
-```
+**ใช้ Node รุ่นใหม่ที่สุดได้เลยไหม** ตรวจทั้งขอบล่างและขอบบนจากตารางแรก รุ่นที่สูงเกินไปอาจอยู่นอกช่วงด้วย
 
-หมายเหตุ:
+**ทำไม npm ls แล้วไม่พบ TypeScript ทั้งที่มีในเครื่อง** คำสั่งนี้ดูจากโครงการและระดับที่เลือก ไม่ได้ค้นทุกที่ที่เคยติดตั้งไว้ในเครื่อง
 
-```text
-process.versions ไม่มี npm
-```
+## จำสั้น ๆ {#สรุปจําสั้น-ๆ}
 
-เพราะ `process.versions` แสดงชิ้นส่วนข้างใน Node runtime ส่วน npm เป็น CLI tool ที่ติดมากับชุดติดตั้ง Node แต่ไม่ใช่ runtime component ตัวเดียวกัน
+อ่านข้อกำหนดในโครงการ เทียบรุ่นที่กำลังรัน แล้วจึงเลือกวิธีจัดการ
 
-## เช็กว่า node กับ npm มาจากชุดเดียวกันไหม
+<details>
+<summary>แหล่งอ้างอิงและขอบเขตการตรวจ</summary>
 
-บน macOS/Linux:
+ตรวจจาก .nvmrc และ package.json ของ WorkDocs กับ Node.js 24.16.0 และ npm 11.13.0 บน Windows ไม่ได้เปลี่ยนรุ่นในเครื่อง เมื่อ 30 ธันวาคม 2026
 
-```bash
-which node
-which npm
-```
+[Node process](https://nodejs.org/api/process.html) · [nvm](https://github.com/nvm-sh/nvm) · [nvm-windows](https://github.com/coreybutler/nvm-windows) · [Angular compatibility](https://angular.dev/reference/versions)
 
-ตัวอย่างผลลัพธ์ที่ดี:
+</details>
 
-```text
-/Users/<you>/.nvm/versions/node/v24.x/bin/node
-/Users/<you>/.nvm/versions/node/v24.x/bin/npm
-```
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
 
-(path จริงต่างกันตามเครื่อง — Mac กับ Windows ไม่เหมือนกัน อย่าจด path เต็มเป็นค่าตายตัว)
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
 
-แปลว่า:
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| อ้างอิง Node.js 24.16.0 | 2026-12-30 | 6 | 2027-06-30 |
 
-```text
-node และ npm มาจาก Node installation ชุดเดียวกัน
-```
+<!-- /workdocs-review -->
 
-ถ้า path ชี้คนละ version เช่น:
-
-```text
-node -> .../v24.16.0/bin/node
-npm  -> .../v20.x.x/bin/npm
-```
-
-อาจทำให้ install/build script ใช้เครื่องมือคนละชุด เกิด error แปลก ๆ หรือผลลัพธ์ไม่เหมือนเครื่องอื่น
-
-ถ้าใช้ `nvm` แล้วพบว่า shell หลุดไป Node version เก่า ให้สลับกลับมา baseline ก่อนรัน Angular/NestJS command:
-
-```bash
-nvm use 24
-node -v
-npm -v
-which node
-which npm
-```
-
-ตัวอย่างเหตุการณ์จริง:
-
-```text
-Angular CLI 22 ต้องการ Node ^22.22.3 หรือ ^24.15.0 หรือ >=26.0.0
-แต่ shell ใช้ Node v22.14.0 อยู่
-แก้โดย nvm use 24 แล้วตรวจ node/npm/path ซ้ำ
-```
-
-## Chrome, V8, Node.js ต่างกันยังไง
-
-```text
-Google Chrome = browser ทั้งตัว
-V8            = JavaScript engine ข้างใน Chrome
-Node.js       = runtime ที่เอา V8 มาใช้รัน JavaScript นอก browser
-```
-
-ภาพจำ:
-
-```text
-Chrome = รถทั้งคัน
-V8     = เครื่องยนต์ในรถ
-Node.js = เอาเครื่องยนต์ JavaScript มาใส่โลก backend/CLI
-```
-
-สิ่งที่เหมือนกัน:
-
-```text
-Chrome และ Node.js ใช้ V8 เพื่อรัน JavaScript
-```
-
-สิ่งที่ต่างกัน:
-
-```text
-Chrome มี DOM เช่น document, window, button, input
-Node.js มี fs, path, process, http เช่น เปิด server ได้
-```
-
-ตัวอย่างที่รันได้ทั้งคู่:
-
-```js
-console.log('hello');
-```
-
-ตัวอย่างที่ใช้ใน browser:
-
-```js
-document.querySelector('button');
-```
-
-ตัวอย่างที่ใช้ใน Node.js:
-
-```js
-import { readFileSync } from 'node:fs';
-
-readFileSync('file.txt', 'utf8');
-```
-
-## จุดที่มักงง
-
-- `npm` ไม่ใช่แค่ตัวจัดการคำสั่ง แต่จัดการ package, dependency, script และ lockfile ด้วย
-- Node version ถูก แต่ `npm` path ผิด ก็ยังทำให้โปรเจกต์เพี้ยนได้
-- `process.versions` บอก runtime internals ไม่ได้บอก npm version
-- Angular ไม่ได้ต้องใช้ Node version สูงสุดเสมอไป ต้องใช้ version ที่อยู่ใน compatibility range
-- Node 26 ใหม่กว่า Node 24 แต่ไม่ได้แปลว่าควรรีบใช้ ถ้า workspace baseline ยังล็อก Node 24 LTS อยู่
-
-## ลองทำเอง
-
-เปิด terminal ใน editor และอีกหน้าต่างที่ root เดียวกัน เทียบ `node -v`, `npm -v` และตำแหน่ง executable ด้วย `Get-Command node,npm` ใน PowerShell หรือ `command -v node npm` ใน shell แบบ Unix ถ้ารุ่นต่างกัน ให้เทียบ PATH ก่อนแก้ dependency
-
-## Self-check
-
-ลองตอบเอง:
-
-1. Node.js ต่างจาก npm อย่างไร
-2. ทำไมต้องเช็ก `node -v` ก่อนสร้าง Angular project
-3. `^24.15.0` แปลว่าอะไร
-4. ทำไม `which node` และ `which npm` สำคัญ
-5. ทำไม `process.versions` ถึงไม่มี npm
-6. Chrome, V8, Node.js เกี่ยวข้องกันอย่างไร
-
-## สรุปจำสั้น ๆ
-
-```text
-Node.js = runtime
-npm     = package manager/script runner ที่มากับ Node ชุดนั้น
-V8      = JavaScript engine
-เช็กให้ครบ = node -v -> npm -v -> which node -> which npm
-```
+</details>

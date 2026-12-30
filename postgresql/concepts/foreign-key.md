@@ -1,59 +1,53 @@
-# Foreign Key คืออะไร
+---
+title: ทำไมลบหนังสือไม่ได้ทั้งที่คืนแล้ว
+description: อ่านความสัมพันธ์จากใบยืมถึงหนังสือและผลของ ON DELETE แต่ละแบบ
+pageClass: workdocs-lesson
+outline: 2
+---
 
-## ภาพจำง่าย ๆ
+<div class="lesson-path">
 
-ลองนึกถึงบ้านกับกล่องพัสดุ
+[PostgreSQL](../index.md) <span> / </span> [แนวคิด](index.md) <span> / </span> Foreign Key
 
-```text
-users.id = บ้านเลขที่ของ user
-translations.user_id = ป้ายบนกล่องว่าเป็นของบ้านไหน
-foreign key = กติกาว่าป้ายต้องชี้ไปบ้านที่มีอยู่จริง
-```
+</div>
 
-ถ้าป้ายเขียน `user_999` แต่ไม่มีบ้าน `user_999` จริง กล่องนั้นจะกลายเป็นของใครก็ไม่รู้
+# ทำไมลบหนังสือไม่ได้ทั้งที่คืนแล้ว {#foreign-key-คืออะไร}
 
-## แปลเป็นภาษาคนธรรมดา
+> **สรุปใน 1 นาที**<br>
+> นิดเห็นว่าเล่ม 51 คืนแล้ว แต่ลบออกจากทะเบียนไม่ได้ เพราะใบยืมเก่ายังอ้างถึงเล่มนี้ **Foreign Key** หรือกุญแจอ้างอิงช่วยรักษาความสัมพันธ์นั้น ก่อนลบควรตรวจว่าต้องเก็บประวัติอะไรไว้
 
-foreign key คือกติกาให้ค่าจากคอลัมน์หนึ่งหรือหลายคอลัมน์อ้างถึงแถวที่มีอยู่ ตารางที่อ้างถึงอาจเป็นตารางเดียวกันได้
+## ใบยืมชี้ไปหาใคร {#ภาพจําง่าย-ๆ}
 
-มันช่วยกันไม่ให้ข้อมูลชี้มั่ว เช่น translation ที่บอกว่าเป็นของ user ที่ไม่มีอยู่จริง
-
-## แปลเป็น technical term
-
-Foreign key คือ constraint ที่บังคับให้ค่าของ column ฝั่ง child table ต้อง match กับ primary key หรือ unique key ใน parent table
-
-ตัวอย่าง:
+สมชายเป็นสมาชิกเลข 7 ยืมเล่ม 51 จากห้องสมุด นิดเปิดใบยืมเลข 301 แล้วพบข้อมูลสมมติดังนี้
 
 ```text
-translations.user_id -> users.id
+ใบยืม loans.id = 301
+  ├─ member_id = 7 → สมาชิก members.id = 7
+  └─ copy_id = 51  → เล่ม book_copies.id = 51
 ```
 
-ถ้า `translations.user_id` มีค่า ค่านั้นต้องพบใน `users.id` สำหรับ foreign key คอลัมน์เดียวที่อนุญาต `NULL` แถวที่มีค่า `NULL` ไม่ต้องมีแถวแม่ ถ้าต้องมีเจ้าของทุกครั้ง ให้กำหนด `NOT NULL` ด้วย
+<span id="แปลเป็นภาษาคนธรรมดา"></span>
 
-## ตัวอย่างสั้นที่สุด
+เมื่อคืนแล้วระบบเติมวันคืนใน `returned_at` แต่ยังเก็บเลขเล่มไว้ บันทึกการคืนจึงไม่ได้ตัดความสัมพันธ์
 
-```text
-users
-- id = user_1
+## ชื่อคอลัมน์บอกเจตนา กฎในฐานบังคับจริง {#แปลเป็น-technical-term}
 
-translations
-- id = tr_1
-- user_id = user_1
+คอลัมน์ในตารางที่อ้างถึงเรียกว่าฝั่งลูก เช่น `loans.copy_id` ส่วนแถวที่ถูกอ้างเรียกว่าฝั่งแม่ เช่น `book_copies.id` ซึ่งเป็น [Primary Key](primary-key.md) คอลัมน์ปลายทางอาจเป็นชุดที่บังคับไม่ซ้ำตามเกณฑ์ของ PostgreSQL ได้ด้วย ตารางหนึ่งอ้างตัวเองได้ เช่น หมวดหนังสืออ้างหมวดแม่
+
+## อ่านข้อกำหนดในตารางใบยืม {#ตัวอย่างสั้นที่สุด}
+
+```sql
+copy_id bigint NOT NULL REFERENCES book_copies(id) ON DELETE RESTRICT
 ```
 
-อันนี้ถูก เพราะ `user_1` มีอยู่จริงใน `users`
-
-ตัวอย่างที่ควรถูก DB ปฏิเสธ:
-
-```text
-translations.user_id = user_999
-```
-
-ถ้าไม่มี `users.id = user_999`
+`NOT NULL` บังคับให้ระบุเล่ม ส่วน `REFERENCES` บังคับให้มีเล่มนั้นจริง หากอนุญาตค่าว่าง `NULL` ในกุญแจอ้างอิงคอลัมน์เดียว ก็ไม่ต้องหาแถวแม่สำหรับค่าว่างนั้น
 
 ## ON DELETE คืออะไร
 
-Foreign key มีผลตอนลบ parent row ด้วย
+เมื่อจะลบแถวที่ถูกอ้าง กฎนี้บอกว่าจะเกิดอะไรขึ้น ถ้าต้องเก็บใบยืม วิธีหนึ่งคือเก็บทะเบียนเล่มเดิมแล้วตั้งสถานะเลิกให้ยืมแทนการลบ
+
+<details>
+<summary>เปรียบเทียบกฎการลบด้วยตัวอย่างผู้ใช้กับประวัติการแปล</summary>
 
 ```text
 RESTRICT = ห้ามลบแถวแม่ทันทีเมื่อมีแถวลูกอ้างอยู่
@@ -62,7 +56,7 @@ CASCADE = ลบแม่แล้วลูกหายตาม
 SET NULL = ลบแม่แล้วลูกอยู่ แต่สายสัมพันธ์หาย
 ```
 
-ตัวอย่าง:
+ตัวอย่างแยกนี้ให้ประวัติการแปลอ้างผู้ใช้ที่สร้างรายการ
 
 ```text
 users.id = user_1
@@ -77,41 +71,44 @@ CASCADE -> ลบ translations ของ user_1 ตามไปด้วย
 SET NULL -> translations ยังอยู่ แต่ user_id กลายเป็น null
 ```
 
-`NO ACTION` เป็นค่าเริ่มต้น ถ้า constraint เป็น `DEFERRABLE` และเลื่อนเวลาตรวจไว้ สามารถแก้การอ้างอิงให้ถูกก่อนถึงจุดตรวจได้ ส่วน `RESTRICT` ไม่อนุญาตให้เลื่อนการตรวจนี้ ดู [PostgreSQL Constraints](https://www.postgresql.org/docs/current/ddl-constraints.html#DDL-CONSTRAINTS-FK)
+`NO ACTION` เป็นค่าเริ่มต้น ถ้า constraint เป็น `DEFERRABLE` และเลื่อนเวลาตรวจไว้ สามารถแก้การอ้างอิงให้ถูกก่อนถึงจุดตรวจได้ ส่วน `RESTRICT` ไม่อนุญาตให้เลื่อนการตรวจนี้ ดู [PostgreSQL Constraints](https://www.postgresql.org/docs/18/ddl-constraints.html#DDL-CONSTRAINTS-FK)
 
-## Flow ทีละขั้น
+</details>
 
-1. Backend ขอ insert หรือ update child row
-2. Database เช็กว่า foreign key ชี้ parent row ที่มีจริงไหม
-3. ถ้าไม่มี parent row จริง database reject
-4. ถ้าจะลบ parent row database ใช้กติกา `ON DELETE` ที่ schema กำหนดไว้
+## ลำดับการตรวจ {#flow-ทีละขั้น}
 
-## จุดที่มักงง
+1. เมื่อเพิ่มใบยืมหรือเปลี่ยนเลขเล่ม ฐานตรวจว่าเล่มปลายทางมีอยู่ตามเวลาที่กำหนดให้ตรวจ
+2. หากไม่มีเล่มนั้น ฐานปฏิเสธการอ้างอิง การตั้งชื่อ `copy_id` อย่างเดียวไม่สร้างกฎนี้
+3. เมื่อขอลบเล่ม 51 กฎ `RESTRICT` ในตัวอย่างจะขวางการลบตราบใดที่ยังมีใบยืมใดอ้างอยู่
 
-- foreign key ไม่ใช่แค่ naming convention เช่น `_id`; ต้องเป็น constraint ใน database ด้วย
-- foreign key ช่วยกันข้อมูล orphan หรือ record ที่หาเจ้าของไม่เจอ
-- `CASCADE` ไม่ได้ผิดเสมอ แต่ต้องตั้งใจ เพราะลบ parent แล้ว child หายตาม
-- `RESTRICT / NO ACTION` เหมาะเมื่อไม่อยากให้ history/audit หายเงียบ ๆ
+<span id="จุดที่มักงง"></span>
+<span id="ลองทําเอง"></span>
 
-## ศัพท์ที่เกี่ยวข้อง
+**ตรวจอย่างปลอดภัย** เปิดโครงสร้างตารางในชุดทดสอบ ตรวจข้อกำหนด `REFERENCES` และ `ON DELETE` แล้วดูใบยืมที่อ้างเลขนั้นรวมถึงใบที่คืนแล้ว ไม่ต้องลองลบข้อมูลจริง
 
-- [Primary Key](primary-key.md)
-- [Check Constraint](check-constraint.md)
-- [PostgreSQL Learning Hub](../index.md)
+## คำถามจากหน้างาน {#เช็กตัวเอง}
 
-## ลองทำเอง
+**ทำไมประวัติหลายใบอ้างเล่ม 51 ได้** คนละรอบยืมอ้างเล่มเดิมได้ กฎนี้ตรวจแค่ว่ามีเล่มจริง ถ้าห้ามมีใบยืมที่ยังเปิดพร้อมกันสองใบ ต้อง [บังคับไม่ซ้ำเฉพาะใบที่ยังไม่คืน](unique-constraint.md#one-open-loan)
 
-กำหนดให้ `users.id` มีเพียง A กับ B ลองจับคู่ `translations.user_id` ทีละค่า ถ้าป้อน A อีกสองครั้ง ความสัมพันธ์ยังถูกต้อง แต่ค่า C ต้องถูกปฏิเสธเมื่อเช็ก constraint เพราะไม่มีแถวต้นทาง
+**เพิ่ม Foreign Key แล้วค้นใบยืมเร็วขึ้นไหม** PostgreSQL ไม่ได้สร้างดัชนีฝั่งลูกให้อัตโนมัติ ต้องดู [รูปแบบการค้นหาและแผนที่ฐานเลือก](database-index.md)
 
-## เช็กตัวเอง
+<span id="ศัพท์ที่เกี่ยวข้อง"></span>
+<span id="จําสั้น-ๆ"></span>
 
-- ถ้า `translations.user_id` ชี้ user ที่ไม่มีจริง จะเกิดปัญหาอะไร
-- `RESTRICT / NO ACTION` ต่างจาก `CASCADE` ยังไง
-- ทำไม history หรือ audit data มักไม่ควรถูกลบแบบ cascade ง่าย ๆ
+**อ่านต่อ** [จับคู่สองตารางด้วย JOIN](../teach/orm-and-database-access.md#read-loans) · [กฎวันคืน](check-constraint.md)
 
-## จำสั้น ๆ
+เทียบกับ [PostgreSQL 18 · Foreign Keys](https://www.postgresql.org/docs/18/ddl-constraints.html#DDL-CONSTRAINTS-FK) เมื่อ 30 ธันวาคม 2026
 
-```text
-Foreign Key = กันชี้มั่ว
-ON DELETE = กติกาว่าถ้าลบแม่ ลูกจะทำยังไง
-```
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| หลักการ | 2026-12-30 | 12 | 2027-12-30 |
+
+<!-- /workdocs-review -->
+
+</details>

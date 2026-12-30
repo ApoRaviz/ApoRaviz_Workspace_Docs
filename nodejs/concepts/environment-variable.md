@@ -1,206 +1,102 @@
-# Environment Variable คืออะไร
+---
+title: ทำไมเปิดหน้าต่างใหม่แล้ว Node.js อ่านค่าไม่เจอ
+description: ดูว่า Environment Variable มาจากไหน เหตุใด PATH จึงทำให้สองหน้าต่างเรียก Node คนละรุ่น
+pageClass: workdocs-lesson
+outline: 2
+---
 
-## ภาพจำง่าย ๆ
+<div class="lesson-path">
 
-ลองนึกว่าโปรแกรมคือคนทำงานคนหนึ่ง
+[Node.js](../index.md) <span> / </span> Environment Variable
 
-```text
-code = วิธีทำงานที่เขียนไว้
-environment variable = กระดาษโน้ตที่ห้องทำงานส่งให้ก่อนเริ่มงาน
-```
+</div>
 
-โปรแกรมไม่จำเป็นต้องเขียนค่าทุกอย่างไว้ใน code เอง แต่สามารถรับค่าบางอย่างจาก environment ตอนเริ่มรันได้
+# ทำไมเปิดหน้าต่างใหม่แล้ว Node.js อ่านค่าไม่เจอ {#environment-variable-คืออะไร}
 
-## แปลเป็นภาษาคนธรรมดา
+> **สรุปใน 1 นาที**<br>
+> นิดตั้งสาขา A ในหน้าต่างคำสั่งหนึ่งแล้วเปิดอีกหน้าต่างจากเมนูเริ่ม โปรแกรมที่เปิดใหม่อาจไม่ได้รับค่านั้น **Environment Variable** คือตัวแปรที่โปรแกรมรับจากสภาพแวดล้อมตอนเริ่มทำงาน
 
-environment variable คือค่าแบบ `ชื่อ -> ค่า` ที่ระบบ, shell, dev tool, server หรือ CI/CD ส่งให้โปรแกรมตอนโปรแกรมเริ่มทำงาน
-
-ตัวอย่างค่าที่เครื่องมักมีอยู่แล้ว:
-
-```text
-HOME -> /Users/[[username]]
-PATH -> รายชื่อโฟลเดอร์ที่ shell ใช้หา command
-USER -> ชื่อ user ของเครื่อง
-SHELL -> shell ที่กำลังใช้ เช่น /bin/zsh
-```
-
-ตัวอย่างค่าที่แอปจริงอาจต้องใช้:
+## แต่ละหน้าต่างเห็นค่าเดียวกันไหม {#ภาพจําง่าย-ๆ}
 
 ```text
-DATABASE_URL -> connection string ของ database
-JWT_SECRET   -> secret สำหรับ sign token
-API_KEY      -> key สำหรับเรียก service ภายนอก
+หน้าต่างเดิมที่ตั้ง ORDER_GROUP=A → เรียก Node → อ่านได้ A
+หน้าต่างใหม่จากเมนูเริ่ม         → เรียก Node → อาจยังไม่มีค่านี้
 ```
 
-## แปลเป็น technical term
+## ค่าอยู่กับใคร {#แปลเป็นภาษาคนธรรมดา}
 
-environment variable คือ key/value pair ที่อยู่ใน environment ของ process
+**Shell** คือโปรแกรมที่อ่านคำสั่ง เช่น PowerShell ส่วน **Process** คือโปรแกรมที่กำลังทำงาน เมื่อเปิด Node จาก Shell โดยทั่วไป Node ได้สำเนาค่าจากหน้าต่างนั้น การเปลี่ยนค่าภายหลังจึงไม่อัปเดตไปถึงโปรแกรมที่เปิดค้างอยู่โดยอัตโนมัติ
 
-ใน Node.js โปรแกรมอ่านค่าเหล่านี้ผ่าน `process.env`
+## อ่านค่าจาก process.env {#แปลเป็น-technical-term}
 
-```ts
-const home = process.env["HOME"];
-const databaseUrl = process.env["DATABASE_URL"];
+ใน Node ใช้ `process.env.ORDER_GROUP` ถ้ารับค่า A จะได้ข้อความ `'A'` ถ้าไม่ได้กำหนดเลยอาจได้ `undefined` ตัวเลขและคำว่า `false` จากตัวแปรมักมาเป็นข้อความ จึงต้องแปลงและตรวจค่าก่อนนำไปตัดสินใจ
+
+## ตรวจด้วยข้อมูลที่เปิดเผยได้ {#ทําไมเราเริ่มจาก-home}
+
+`HOME` บางระบบอาจเป็นตำแหน่งโฟลเดอร์ส่วนตัว และ Windows อาจใช้ `USERPROFILE` การสาธิตนี้ใช้ชื่อสาขาสมมติแทน จะได้ไม่แสดงชื่อบัญชีหรือเส้นทางจริง
+
+## ตัวอย่างที่ไม่เปลี่ยนค่าถาวร {#ตัวอย่างสั้นที่สุด}
+
+ในหน้าต่าง PowerShell สำหรับทดลองที่ไม่มีตัวแปรนี้อยู่เดิม
+
+```powershell
+$env:ORDER_GROUP = 'A'
+node -p "process.env.ORDER_GROUP"
 ```
 
-คำว่า `process` ในที่นี้คือ process ของ Node.js ที่กำลังรันอยู่ ส่วน `env` คือ object ที่เก็บ environment variables ที่ process นั้นได้รับมาตอนเริ่มทำงาน
+คาดว่าแสดง A เมื่อจบการทดลองให้ปิดเฉพาะหน้าต่างทดลอง บน Bash ตั้งเฉพาะคำสั่งเดียวได้ด้วย `ORDER_GROUP=A node -p "process.env.ORDER_GROUP"` หลีกเลี่ยงการแสดงตัวแปรทั้งชุด เพราะอาจรวมค่าลับ
 
-## ทำไมเราเริ่มจาก HOME
+## PATH สำคัญอย่างไร {#path-สําคัญอย่างไร}
 
-ตอนเรียนเราใช้ `HOME` เพราะเป็นตัวอย่างที่ปลอดภัย:
+เมื่อนิดพิมพ์ `node` โดยไม่บอกที่อยู่ ระบบอาจใช้รายชื่อโฟลเดอร์ใน `PATH` ค้นหาไฟล์ที่จะเปิด ชื่อแทน ฟังก์ชันของ Shell และลิงก์ไปโปรแกรมอื่นมีผลด้วย [เทียบตำแหน่งที่ใช้จริง](../teach/06-node-npm-version-check.md#which-node)
 
-```text
-HOME = มีอยู่จริงในเครื่อง
-HOME = ไม่ใช่ secret
-HOME = ไม่ต้องสร้างไฟล์ใหม่
-HOME = ใช้พิสูจน์กลไกว่า shell และ Node.js อ่าน env ได้จริง
-```
+## ทำไมใช้ nvm แล้วอีกหน้าต่างยังเห็นรุ่นเดิม {#nvm-use-เปลี่ยน-env-อย่างไร}
 
-เราไม่ได้ใช้ `API_KEY` จริงตั้งแต่แรก เพราะยังไม่ควรเอา secret จริงมาเล่นในบทเรียน
+nvm บน macOS/Linux มักเปลี่ยนทางค้นหาใน Shell นั้น ส่วน nvm-windows สลับลิงก์ที่ชี้ไปยังรุ่นที่เลือก หากมี Node จากการติดตั้งอีกชุดอยู่ก่อนใน PATH อาจยังเลือกอีกตัว ตรวจรุ่นในหน้าต่างที่กำลังใช้งานเสมอ
 
-## ตัวอย่างสั้นที่สุด
+## ตามค่าที่ไม่ตรงทีละขั้น {#flow-ทีละขั้น}
 
-ดูค่า env จาก shell:
+ดูว่าใครเปิดโปรแกรม → ตั้งค่าที่จุดนั้นหรือไม่ → เริ่มโปรแกรมทดสอบใหม่ → ตรวจค่าสมมติที่รับจริง หากโปรแกรมเปิดจากตัวแก้โค้ด บริการเบื้องหลัง หรือระบบสร้างเว็บ ให้ดูค่าของตัวที่เปิดงานนั้น
 
-```bash
-printenv HOME
-```
+## ใช้กับข้อมูลลับอย่างไร {#ใช้กับ-secret-อย่างไร}
 
-ผลลัพธ์เช่น:
+`process.env` เป็นวิธีรับค่า ค่าที่อ่านได้ขึ้นกับสิทธิ์และการตั้งค่าของระบบ ระวังบันทึกข้อผิดพลาดและโปรแกรมลูกที่รับค่าต่อ ดู [การจำกัดการเข้าถึง](secret.md)
 
-```text
-/Users/[[username]]
-```
+## เมื่อทีมเห็นสาขาไม่ตรงกัน {#จุดที่มักงง}
 
-ดูค่า env จาก Node.js:
+**ปรับค่าในหน้าต่างคำสั่งแล้ว ทำไมกดรันจากตัวแก้โค้ดยังได้ค่าเดิม** ถ้าเปิดตัวแก้โค้ดไว้ก่อนตั้งค่า ปุ่มรันอาจเรียกโปรแกรมจากสภาพแวดล้อมเดิม ลองเทียบเฉพาะรหัสสาขาสมมติจากทั้งสองทาง แล้วดูว่าปุ่มรันกำหนดค่าสาขาไว้เองหรือเปล่า
 
-```bash
-node -p "process.env.HOME"
-```
+## คำถามจากหน้างาน {#เช็กตัวเอง}
 
-ผลลัพธ์ควรเป็นค่าเดียวกัน:
+**ตั้ง ORDER_GROUP เป็นค่าว่างกับไม่ได้ตั้งเลยเหมือนกันไหม** ค่าว่างยังอาจมีชื่อตัวแปรอยู่ ถ้าใช้เป็นรหัสสาขา ควรตรวจว่าเป็นหนึ่งในรหัสที่ยอมรับจริง
 
-```text
-/Users/[[username]]
-```
+## ศัพท์ที่เกี่ยวข้อง {#ศัพท์ที่เกี่ยวข้อง}
 
-นี่พิสูจน์ว่า:
+[การโหลดไฟล์ .env](dotenv-file.md) · [คำสั่ง Node.js](../commands.md)
 
-```text
-shell มี HOME
-Node.js process รับ HOME จาก shell
-Node.js อ่าน HOME ได้ผ่าน process.env
-```
+## จำสั้น ๆ {#จําสั้น-ๆ}
 
-## PATH สำคัญอย่างไร
+ตรวจที่โปรแกรมซึ่งเปิดงานและหน้าต่างที่รันจริง
 
-`PATH` คือ environment variable ที่เก็บรายชื่อโฟลเดอร์ที่ shell จะใช้ค้นหา command
+<details>
+<summary>แหล่งอ้างอิงและขอบเขตการตรวจ</summary>
 
-เวลาเราพิมพ์:
+ตรวจการอ่าน process.env เทียบคู่มือกับ Node.js 24.16.0 บน Windows และเทียบพฤติกรรม nvm จากเอกสาร เมื่อ 30 ธันวาคม 2026
 
-```bash
-node
-```
+[Node process](https://nodejs.org/api/process.html#processenv) · [nvm](https://github.com/nvm-sh/nvm) · [nvm-windows](https://github.com/coreybutler/nvm-windows)
 
-shell ไม่ได้รู้เองว่า `node` อยู่ที่ไหน มันจะไล่หาไฟล์ executable ชื่อ `node` จากโฟลเดอร์ใน `PATH` จากซ้ายไปขวา
+</details>
 
-ตรวจว่า shell เจอ `node` ที่ไหน:
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
 
-```bash
-which node
-```
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
 
-ตัวอย่าง:
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| อ้างอิง Node.js 24.16.0 | 2026-12-30 | 6 | 2027-06-30 |
 
-```text
-/Users/[[username]]/.nvm/versions/node/v24.16.0/bin/node
-```
+<!-- /workdocs-review -->
 
-แปลว่า command `node` รอบนี้มาจาก Node v24.16.0 ที่ `nvm` จัดให้
-
-## nvm use เปลี่ยน env อย่างไร
-
-คำสั่ง:
-
-```bash
-nvm use 24
-```
-
-ไม่ได้แก้ code ของโปรเจกต์ แต่เปลี่ยน environment ของ shell รอบนั้น โดยเฉพาะ `PATH`
-
-ก่อนใช้ `nvm use 24` อาจเป็น:
-
-```text
-which node -> /Users/[[username]]/.nvm/versions/node/v22.14.0/bin/node
-```
-
-หลังใช้ `nvm use 24` ควรเป็น:
-
-```text
-which node -> /Users/[[username]]/.nvm/versions/node/v24.16.0/bin/node
-node -v    -> v24.16.0
-```
-
-ภาพจำ:
-
-```text
-nvm use 24 = ย้ายชั้นวาง Node 24 ขึ้นมาให้ shell เจอก่อน
-```
-
-## Flow ทีละขั้น
-
-1. shell เปิดขึ้นมาและมี environment ของตัวเอง เช่น `HOME`, `PATH`
-2. user รัน command เช่น `node -p "process.env.HOME"`
-3. shell ใช้ `PATH` หา executable ชื่อ `node`
-4. shell เริ่ม Node.js process พร้อมส่ง environment ให้
-5. Node.js อ่านค่าผ่าน `process.env`
-
-## ใช้กับ secret อย่างไร
-
-ในแอปจริง เราไม่ควรเขียนค่าลับลง code:
-
-```ts
-const databaseUrl = "postgres://real-user:real-password@host:5432/app";
-```
-
-แต่ควรอ่านจาก env:
-
-```ts
-const databaseUrl = process.env["DATABASE_URL"];
-```
-
-code จึงรู้แค่ว่า "ต้องอ่านค่า `DATABASE_URL`" แต่ไม่รู้ password จริงจากตัวไฟล์ code
-
-อ่านต่อ: [Secret](secret.md)
-
-ถ้าต้องจัด env หลายตัวบนเครื่อง local ตอนพัฒนา อ่านต่อ: [.env File](dotenv-file.md)
-
-## จุดที่มักงง
-
-- environment variable ไม่ได้ใช้เฉพาะการเขียนโปรแกรม แต่ shell, OS, dev tools, server และ CI/CD ใช้ด้วย
-- `HOME` ไม่ใช่ secret แต่ใช้เป็นตัวอย่างปลอดภัยเพื่อเรียนกลไก
-- `PATH` ไม่ใช่ path เดียว แต่เป็นรายชื่อหลายโฟลเดอร์ที่คั่นด้วย `:` บน Unix/macOS และ `;` บน Windows
-- `nvm use` เปลี่ยน environment ของ shell รอบนั้น ไม่ได้แก้ source code
-- Angular environment files ไม่ใช่ที่เก็บ secret เพราะค่าฝั่ง frontend ถูก build ไปอยู่ใน JavaScript ที่ browser โหลดได้
-
-## ศัพท์ที่เกี่ยวข้อง
-
-- [Secret](secret.md)
-- [.env File](dotenv-file.md)
-- [Angular Environment Files](../../angular/concepts/environment-files.md)
-- [Node And npm Version Check](../teach/06-node-npm-version-check.md)
-
-## เช็กตัวเอง
-
-- ทำไมเราใช้ `HOME` เป็นตัวอย่างแทน `API_KEY` จริง
-- `PATH` เกี่ยวอะไรกับคำสั่ง `node`
-- `nvm use 24` เปลี่ยนอะไรใน shell
-- ทำไม backend จึงนิยมอ่าน `DATABASE_URL` จาก env
-
-## จำสั้น ๆ
-
-```text
-environment variable = ค่า key/value ที่ process รับจาก environment ตอนเริ่มทำงาน
-PATH = env ที่ช่วย shell หา command
-process.env = วิธีที่ Node.js อ่าน env
-```
+</details>

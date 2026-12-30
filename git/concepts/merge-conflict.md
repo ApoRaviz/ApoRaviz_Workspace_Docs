@@ -1,134 +1,115 @@
-# Merge Conflict คืออะไร
+---
+title: สองคนแก้ปุ่มเดียวกัน Git ให้เลือกข้อความไหน
+description: เห็น UU หรือ Accept Both Changes อ่านเครื่องหมายตอนรวมสาขา ตรวจผลการแก้และทางยกเลิก
+pageClass: workdocs-lesson
+outline: 2
+---
 
-## ภาพจำง่าย ๆ
+<div class="lesson-path">
 
-Merge conflict คือจังหวะที่ Git รวมงานให้เองไม่ได้ เพราะสอง branch แก้ตำแหน่งเดียวกันคนละแบบ
+[Git](../index.md) <span> / </span> [แนวคิด](index.md) <span> / </span> Merge Conflict
 
-```text
-main แก้บรรทัดหนึ่งเป็นแบบ A
-branch อื่นแก้บรรทัดเดียวกันเป็นแบบ B
-Git ไม่กล้าเลือกแทนเรา
-```
+</div>
 
-## แปลเป็นภาษาคนธรรมดา
+# สองคนแก้ปุ่มเดียวกัน Git ให้เลือกข้อความไหน {#merge-conflict-คืออะไร}
 
-Git หยุด merge แล้วให้คนตัดสินใจว่าจะเก็บฝั่งไหน หรือรวมทั้งสองฝั่งเข้าด้วยกัน
+> **สรุปใน 1 นาที**<br>
+> นิดกับเมย์แก้ข้อความปุ่มจองห้องตรงบรรทัดเดียวกันคนละแบบ เมื่อ Git รวมสองแบบให้เองไม่ได้ จะหยุดรอให้ทีมกำหนดข้อความสุดท้าย เหตุการณ์นี้เรียกว่า **Merge Conflict**
 
-## แปลเป็น Git
+## มีข้อความสองแบบแต่มีปุ่มเดียว {#ภาพจําง่าย-ๆ}
 
-```text
-merge conflict = unmerged paths that need manual resolution
-```
+เดิม `button.txt` เขียนว่า “ตกลง” นิดแก้บน `feature/button-label` ส่วนเมย์แก้งานหลัก `main` ก่อนนิดรวมงาน ทั้งคู่ตกลงว่าปุ่มกดครั้งเดียวแล้ว **ยืนยันการจองห้องทันที**
 
-ถ้าเห็น:
+<span id="conflict-button"></span>
 
-```text
-UU README.md
-```
+| ฝั่ง | ข้อความที่เขียนไว้ | เหตุผล |
+|---|---|---|
+| เมย์บน `main` | จองห้องนี้ | ระบุสิ่งที่จอง |
+| นิดบนสาขาทดลอง | ยืนยันการจอง | บอกว่าจะยืนยันจริง |
+| ผลที่ทีมเลือก | **ยืนยันการจองห้องนี้** | เก็บความหมายของทั้งคู่ในปุ่มเดียว |
 
-แปลว่า `README.md` ยัง unresolved conflict อยู่
+## ตอนนี้ทำอะไรค้างอยู่ {#แปลเป็นภาษาคนธรรมดา}
 
-## ตัวอย่าง marker
+สมมติว่านิดอยู่ที่ `main` และเริ่มการรวมแบบปกติจาก `feature/button-label` ในคลังตัวอย่างที่ไม่มีงานค้างก่อนเริ่ม ข้อความในบทนี้อธิบายการรวมสาขาแบบนี้โดยเฉพาะ
 
-ในไฟล์ที่ conflict อาจเห็น:
+## อ่านสถานะ UU {#แปลเป็น-git}
 
-```text
-<<<<<<< HEAD
-Git conflict practice starts from the main branch version.
-=======
-Git conflict practice starts from the feature branch version.
->>>>>>> docs/conflict-practice
-```
+`git status` บอกว่ามีการรวมค้างอยู่ ส่วน `git status --short` อาจแสดง `UU button.txt` หมายถึงทั้งสองฝั่งแก้ไฟล์และยังไม่ได้ยืนยันวิธีรวม บางกรณีมีรหัสอื่น เช่น ฝั่งหนึ่งลบแต่ฝั่งหนึ่งแก้
 
-ความหมาย:
+## อ่านเครื่องหมายในไฟล์ {#ตัวอย่าง-marker}
+
+เลขหน้าบรรทัดด้านซ้ายมีไว้ช่วยอ่านในภาพตัวอย่างเท่านั้น
 
 ```text
-HEAD    = ฝั่ง branch ที่เรายืนอยู่ตอน merge
-======= = เส้นแบ่งสองฝั่ง
->>>>>>> = ฝั่ง branch ที่ merge เข้ามา
+1 │ <<<<<<< HEAD
+2 │ จองห้องนี้
+3 │ =======
+4 │ ยืนยันการจอง
+5 │ >>>>>>> feature/button-label
 ```
 
-ถ้าเรายืนอยู่ `main` แล้วรัน:
+เหนือเส้นแบ่งคือ [HEAD](head.md) ฝั่งปัจจุบันที่รับงาน ด้านล่างคือฝั่งที่นำเข้ามา ไฟล์ในตัวอย่างควรเหลือบรรทัดเดียวว่า “ยืนยันการจองห้องนี้” โดยไม่มีเครื่องหมายเหล่านี้
 
-```bash
-git merge docs/conflict-practice
-```
+## แก้แล้วตรวจอย่างไร {#flow-ทีละขั้น}
 
-`HEAD` คือ `main` และ incoming คือ `docs/conflict-practice`
+1. เปิดดูทั้งสองฝั่ง อ่านข้อตกลงของทีม และแก้เนื้อหาให้ตรงพฤติกรรมจริง
+2. บันทึกไฟล์แล้วตรวจ `git diff -- button.txt` อ่านผลและตรวจหน้าจอในชุดทดลองก่อนยืนยัน
+3. เมื่อแน่ใจ ใช้ `git add -- button.txt` เพื่อระบุว่าไฟล์นี้แก้เรียบร้อย ตรวจ `git status` ว่ายังมีไฟล์อื่นติดอยู่หรือไม่
+4. ตรวจ `git diff --cached` ทั้งชุดและ `git diff --cached --check` ถ้าไม่แน่ใจผล ให้หยุดก่อนปิดงาน
+5. เมื่อยืนยันผลครบแล้ว จึงปิดการรวมตาม [คำสั่งสำหรับ Merge](../commands.md#merge-conflict)
 
-## Flow ทีละขั้น
+## ถ้าเห็นตัวเลือกใน VS Code {#vs-code-conflict-editor}
 
-1. อ่าน `git status --short --branch`
-2. เปิดไฟล์ที่ขึ้น `UU`
-3. เลือกว่าจะเก็บ current, incoming, หรือรวมทั้งสองฝั่ง
-4. ลบ conflict marker ให้หมด
-5. save ไฟล์
-6. รัน `git add <file>` เพื่อบอก Git ว่าแก้ conflict แล้ว
-7. รัน `git commit` เพื่อปิด merge
+| ตัวเลือก | ผลในตัวอย่างนี้ |
+|---|---|
+| Accept Current Change | รับข้อความฝั่งเมย์ |
+| Accept Incoming Change | รับข้อความฝั่งนิด |
+| Accept Both Changes | ใส่ทั้งสองชุด อาจได้สองบรรทัด |
+| Compare Changes | เปรียบเทียบก่อนเลือก |
 
-จำเป็นต้อง `git add` แม้แก้ marker แล้ว เพราะ Git ต้องการสัญญาณว่าไฟล์นั้น resolved แล้ว
+แก้ข้อความเองได้เมื่อต้องการประโยคใหม่ อย่าใช้ชื่อฝั่งจากตัวอย่างนี้ตัดสินกรณีที่กำลังย้ายฐานประวัติด้วย Rebase เพราะลำดับงานต่างกัน
 
-## VS Code Conflict Editor
+## เหตุใดจึงมี Commit รวมเพิ่มขึ้น {#merge-commit-ต่างจาก-fast-forward}
 
-ใน VS Code จะมีปุ่มช่วยตัดสินใจ:
+ทั้งนิดและเมย์มีงานคนละจุดหลังแยกสาขา เมื่อรวมแบบเก็บทั้งสองประวัติจะได้จุดบันทึกใหม่ ต่างจาก [Fast-forward](merge.md#fast-forward-คืออะไร) ที่เลื่อนชื่อไปข้างหน้าได้โดยตรง
 
-```text
-Accept Current Change  = เก็บฝั่ง branch ที่เรายืนอยู่
-Accept Incoming Change = เก็บฝั่ง branch ที่ merge เข้ามา
-Accept Both Changes    = เก็บทั้งสองฝั่ง
-Compare Changes        = ดูเทียบสองฝั่ง
-```
+## ถ้ายังตกลงกันไม่ได้ {#จุดที่มักงง}
 
-หลังเลือกแล้วควรอ่านผลลัพธ์อีกครั้ง เพราะ `Accept Both Changes` อาจเอาสองบรรทัดมาต่อกันตรง ๆ แต่ภาษาสุดท้ายอาจยังต้องเกลาให้เป็นข้อความเดียวที่ตั้งใจ
+อย่าสลับสาขาหรือเลือกทั้งสองฝั่งเพื่อให้คำเตือนหาย หากจะยกเลิก ตรวจว่าอยู่ในขั้น Merge จริง เก็บสำเนางานที่ต้องการไว้ก่อน แล้วดู [ข้อจำกัดของการยกเลิก](../commands.md#merge-conflict)
 
-## Merge Commit ต่างจาก Fast-forward
+## อ่านต่อ {#ศัพท์ที่เกี่ยวข้อง}
 
-Fast-forward:
+[Branch](branch.md) · [Merge](merge.md) · [HEAD](head.md) · [Staging Area](staging-area.md) · [คำสั่ง Git](../commands.md)
 
-```text
-branch ปลายทางไม่มี commit ใหม่ขวาง
-Git เลื่อน pointer ไปข้างหน้าได้เลย
-```
+## คำถามจากหน้างาน {#เช็กตัวเอง}
 
-Merge commit:
+**ทำไมลบเครื่องหมายแล้ว Git ยังให้แก้** ตรวจว่าได้บันทึกและเลือกไฟล์ด้วย `git add` แล้วหรือยัง ส่วนข้อความ `All conflicts fixed but you are still merging` หมายถึง Git รับผลที่เลือกแล้วแต่ยังไม่ปิดการรวม
 
-```text
-สอง branch มี commit แยกกัน
-Git ต้องสร้าง commit ใหม่เพื่อรวมประวัติสองฝั่ง
-```
+**ถ้า Git รวมได้เองต้องตรวจอีกไหม** ต้องดูว่าข้อความตรงกับสิ่งที่ปุ่มทำจริง เช่น ถ้าปุ่มเพียงเปิดหน้ายืนยัน ก็ไม่ควรบอกว่าจะจองทันที
 
-ดู graph:
+## จำสั้น ๆ {#จําสั้น-ๆ}
 
-```bash
-git log --oneline --graph --decorate --all -5
-```
+ตัดสินจากผลที่ผู้ใช้ต้องเห็น แล้วตรวจเนื้อหาและสถานะก่อนปิดการรวม
 
-## จุดที่มักงง
+<details>
+<summary>แหล่งอ้างอิงและขอบเขตที่ตรวจ</summary>
 
-- `UU` ไม่ใช่ config แต่คือ unresolved conflict
-- แก้ข้อความในไฟล์แล้วต้อง `git add` เพื่อ mark resolved
-- `All conflicts fixed but you are still merging` แปลว่าแก้ conflict แล้ว แต่ยังต้อง commit เพื่อจบ merge
-- อย่า switch branch หรือเริ่มงานอื่นระหว่าง merge ค้างอยู่
-- ถ้าติด Vim ตอน commit message ให้ใช้ `:wq` เพื่อ save หรือ `:qa!` เพื่อออกแบบทิ้ง buffer
+ตรวจคำสั่งและข้อจำกัดกับคู่มือต้นทางเมื่อ 30 ธันวาคม 2026 ตัวอย่างเป็นสถานการณ์สมมติ อ้างอิง Git 2.48.1 บน Windows ไม่ได้รันทุกคำสั่ง
 
-## ศัพท์ที่เกี่ยวข้อง
+[git-merge](https://git-scm.com/docs/git-merge) · [git-status](https://git-scm.com/docs/git-status) · [git-diff](https://git-scm.com/docs/git-diff) · [VS Code กับการรวมงาน](https://code.visualstudio.com/docs/sourcecontrol/merge-conflicts)
 
-- [Branch](branch.md)
-- [Merge](merge.md)
-- [HEAD](head.md)
-- [Staging Area](staging-area.md)
-- คำสั่ง Git: [Git Commands](../commands.md)
+</details>
 
-## เช็กตัวเอง
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
 
-- merge conflict เกิดเมื่อไหร่
-- `UU README.md` แปลว่าอะไร
-- `HEAD` ใน conflict marker คือฝั่งไหน
-- หลังแก้ marker ทำไมต้อง `git add`
-- merge commit ต่างจาก fast-forward ยังไง
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
 
-## จำสั้น ๆ
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| อ้างอิง Git 2.48.1 | 2026-12-30 | 6 | 2027-06-30 |
 
-```text
-แก้ conflict -> save -> git add -> git commit
-```
+<!-- /workdocs-review -->
+
+</details>

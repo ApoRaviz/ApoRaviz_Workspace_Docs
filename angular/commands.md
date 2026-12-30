@@ -1,59 +1,65 @@
-# Angular Commands
+---
+title: คำสั่ง Angular เปิดเว็บ ทดสอบ และตรวจรุ่น
+description: เลือกคำสั่งให้ตรงกับอาการ ดูวิธีตรวจโครงการเดิม เปิดหน้าเว็บในเครื่อง สร้างไฟล์และอ่านผลก่อนแก้แพ็กเกจ
+pageClass: workdocs-lesson
+outline: 2
+---
 
-ไฟล์นี้คือ command กลางของ Angular ใน workspace `ApoRaviz` — เลข version (Angular/Node/TS/Tailwind) ดูที่ [`baseline.md`](../baseline.md) ที่เดียว
+<div class="lesson-path">
 
-ถ้า command มี path, port, repo URL, base-href หรือ output folder เฉพาะโปรเจกต์ ให้เก็บรายละเอียดจริงไว้ใน `Project/docs/commands.md`
+[Angular](./index.md) <span> / </span> คำสั่ง
+
+</div>
+
+# คำสั่ง Angular เปิดเว็บ ทดสอบ และตรวจรุ่น {#angular-commands}
+
+> **สรุปใน 1 นาที**<br>
+> นิดได้รับโครงการห้องสมุดและอยากดูหน้ารายการยืม ก่อนติดตั้งหรือสร้างอะไร ให้เปิดโฟลเดอร์ที่มี package.json แล้วดูว่าทีมกำหนดคำสั่งอะไรไว้ การตรวจรุ่นและการอ่านรายชื่อคำสั่งทำได้โดยยังไม่เปิดเว็บ
+
+## เริ่มจากงานที่อยากทำ {#command-path}
+
+| อยากรู้หรืออยากทำอะไร | เริ่มจากตรงไหน | ข้อจำกัด |
+|---|---|---|
+| มีคำสั่งอะไรบ้าง | `npm pkg get scripts` | อ่านชื่อและสิ่งที่สคริปต์จะเรียก ก่อนใช้กับโครงการที่ไว้ใจ |
+| เครื่องนี้ใช้รุ่นไหน | [ตรวจรุ่น](#version-checks) | แยกช่วงที่กำหนดกับรุ่นที่ติดตั้งจริง |
+| ดูหน้าเว็บในเครื่อง | [เปิดเว็บทดสอบ](#dev-server) | ตรวจปลายทางข้อมูลก่อนใช้ หยุดด้วย Ctrl+C ในหน้าต่างที่เปิดเอง |
+| ดูว่าแก้แล้วกระทบส่วนอื่นไหม | [ทดสอบ](#unit-test) และ [สร้างเว็บ](#build) | อ่านผลทั้งสองและตรวจหน้าที่เปลี่ยนในเบราว์เซอร์ |
+| เปิดหน้าแรกได้แต่ไฟล์หายบนเว็บ | [ตรวจฐาน URL](teach/cicd-github-pages.md#missing-assets) | ดูชื่อไฟล์และโฟลเดอร์ที่ตั้งใจส่งก่อนเผยแพร่ |
+
+คำสั่งด้านล่างเป็นทางเลือกตามงาน เลือกใช้เฉพาะที่ต้องการ ชื่อโครงการ ชื่อไฟล์และพอร์ตเป็นตัวอย่าง โครงการเดิมให้ยึดค่าจากโครงการนั้น ส่วนโครงการใหม่ดู [แนวทางเลือกรุ่น](../baseline.md)
 
 ## Runtime Baseline
 
-เลข version จริง (Angular/Node/TypeScript/Tailwind) อยู่ที่ [`baseline.md`](../baseline.md) เป็น single source — ไฟล์นี้ไม่ระบุเลขซ้ำ
-
-ใช้ Node LTS เป็น default แม้จะมี Node Current ที่ใหม่กว่า เพราะ Node official แนะนำให้ production ใช้ Active LTS หรือ Maintenance LTS
+ในโครงการเดิมดู `.nvmrc` และ `engines.node` ใน `package.json` แล้วตรวจรุ่นที่เปิดใช้อยู่
 
 ```bash
-nvm use 24
 node -v
 npm -v
-npx ng version
 ```
 
-ถ้า command หา Node ไม่เจอ ให้เลือก version ก่อน (machine-agnostic ใช้ได้ทั้ง PC/Mac):
-
-```bash
-# macOS: nvm use   |  Windows: nvm use <version จาก .nvmrc>
-npm run build
-```
-
-บทเรียน:
-
-- Angular project ใน workspace นี้ยึด Node ตาม [`baseline.md`](../baseline.md)
-- ถ้า Angular major ใหม่ต้องใช้ Node ต่ำสุดสูงขึ้น ให้เช็ก `angular.dev/reference/versions` ก่อนสร้าง project
-- ถ้า build ผ่านในเครื่องแต่ fail ใน CI ให้เช็ก Node version ก่อน
-- ถ้า version ไม่ตรง ให้สั่ง `nvm use` (เช็ก `.nvmrc`) ก่อนรัน อย่า hardcode path เต็มของ Node
+ถ้าต้องเปลี่ยนไปใช้รุ่นที่ติดตั้งไว้แล้ว บน macOS ที่ใช้ nvm เรียก `nvm use` ในโฟลเดอร์ที่มี `.nvmrc` ส่วน nvm-windows ให้ระบุเลขรุ่นต่อท้ายเอง จากนั้นตรวจรุ่นซ้ำ หากเครื่องหนึ่งเปิดได้แต่อีกเครื่องไม่ผ่าน ให้เทียบ [ตัวอย่าง Node กับ Angular 22](teach/angular-22-baseline.md#compare-versions)
 
 ## Version Checks
 
-เช็ก Angular CLI ที่ใช้ในโปรเจกต์:
+```bash
+npm ls @angular/core @angular/cli typescript --depth=0
+```
+
+ถ้ารายงานแพ็กเกจขาดหรือผิดช่วง ให้ตรวจไฟล์ล็อกก่อน หากติดตั้ง Angular CLI แล้ว ให้เลือกคำสั่งตามระบบปฏิบัติการเพื่อตรวจจากโครงการโดยตรง
+
+```powershell
+.\node_modules\.bin\ng.cmd version
+```
 
 ```bash
-npx ng version
 ./node_modules/.bin/ng version
 ```
 
-เช็ก dependency ที่ติดตั้ง:
-
-```bash
-npm list @angular/core @angular/cli typescript
-npm outdated
-```
-
-บทเรียน:
-
-- ใช้ `npx ng version` เพื่อให้ Angular CLI ตรงกับ dependency ในโปรเจกต์
-- `npm outdated` ใช้ดูของที่มี version ใหม่ แต่ไม่ควรอัปเดตทันทีโดยไม่อ่าน breaking change
-- Angular/Node/TypeScript ใน workspace นี้จับคู่กันตาม [`baseline.md`](../baseline.md)
+ตัวอย่างที่ใช้ `npx` ในบทนี้สมมติว่ามีแพ็กเกจที่ต้องการในโครงการอยู่แล้ว ยกเว้นส่วนสร้างใหม่ ถ้าเครื่องเสนอให้ดาวน์โหลด ให้หยุดตรวจชื่อและรุ่นก่อน ส่วน `npm outdated` ติดต่อแหล่งแพ็กเกจเพื่อดูรุ่นที่ต่างออกไป การอัปเกรดเป็นอีกขั้นหนึ่ง
 
 ## Install Dependencies
+
+คำสั่งเหล่านี้ดาวน์โหลดและเปลี่ยนแพ็กเกจ อาจแก้ไฟล์ล็อกและเรียกสคริปต์ติดตั้ง เลือกคำสั่งทีละรายการ ชื่อ `package-name` หมายถึงชื่อแพ็กเกจที่ตรวจแล้ว
 
 ```bash
 npm install
@@ -63,21 +69,7 @@ npm install -D package-name
 
 ใช้ตอนพัฒนาในเครื่อง และเมื่อต้องเพิ่ม dependency ใหม่
 
-```bash
-npm ci
-```
-
-ใช้ใน CI/CD หรือเมื่อต้องการ install จาก `package-lock.json` แบบตรงที่สุด
-
-จำสั้น ๆ:
-
-```text
-npm install = ใช้ตอนพัฒนา
-npm ci      = ใช้ใน automation/CI
-npm install -D = เพิ่ม dev dependency
-```
-
-ล้าง `node_modules` และติดตั้งใหม่จาก lockfile เมื่อ dependency แปลก:
+ใช้คำสั่งต่อไปนี้เฉพาะสำเนาที่พร้อมติดตั้งใหม่จากไฟล์ล็อก เช่น ในระบบทดสอบอัตโนมัติ
 
 ```bash
 npm ci
@@ -88,6 +80,8 @@ npm ci
 อย่าลบ `package-lock.json` เป็นท่าแรก เพราะ lockfile คือ source of truth ของ version จริงที่ทีม/CI ใช้ร่วมกัน ลบเฉพาะเมื่อตั้งใจให้ npm resolve dependency graph ใหม่ และต้อง review diff + run build/test หลังจากนั้น
 
 ## Dev Server
+
+ถ้า `scripts.start` เป็น `ng serve` ให้เลือกเพียงคำสั่งเดียว เมื่อพร้อมแล้วจะเห็นที่อยู่ให้เปิดในเบราว์เซอร์ ตรวจ [ขั้นตอนตั้งแต่เริ่มเว็บ](teach/angular-run-flow-and-angular-json.md#open-library) ได้หากเปิดไม่สำเร็จ
 
 ```bash
 npm start
@@ -110,6 +104,8 @@ npm start -- --host 127.0.0.1 --port 4200
 - port เป็นเรื่องเฉพาะเครื่อง จึงควรจด port ที่ใช้จริงใน `Project/docs/commands.md`
 
 ## Generate Code
+
+คำสั่งที่ไม่มี `--dry-run` อาจเขียนหลายไฟล์ ใช้ตัวเลือกนี้ดูรายการก่อนและเปลี่ยนชื่อให้ตรงส่วนงานที่รับผิดชอบ ชื่อย่อเรียกการทำงานเดียวกัน ไม่ต้องสร้างซ้ำ
 
 สร้าง component:
 
@@ -161,7 +157,7 @@ npm run build -- --configuration production
 npm run build -- --configuration development
 ```
 
-ใช้ตรวจว่า Angular compile, SSR และ prerender ผ่าน
+คำสั่งสร้างผลลัพธ์ลงโฟลเดอร์ที่ตั้งไว้ ซึ่งอาจแทนที่ผลลัพธ์เดิม ตรวจ `outputPath` ก่อนสร้าง เลือกเพียงชุดที่ตรงงาน และดูขั้น SSR หรือ Prerender เพิ่มหากเปิดใช้
 
 ถ้าต้องรัน Angular CLI โดยตรง:
 
@@ -181,11 +177,10 @@ npm run build -- --configuration development
 
 Angular build จะช่วยตรวจ template และ TypeScript หลายอย่างอยู่แล้ว
 
-ถ้าโปรเจกต์มี script เพิ่ม ให้ใช้:
+ตรวจ `scripts` ก่อนเพราะ `format` อาจเขียนไฟล์จริง ถ้าต้องการตรวจอย่างเดียวใช้ [Prettier แบบตรวจ](#prettier) หรือสคริปต์ตรวจที่ทีมเตรียมไว้
 
 ```bash
 npm run lint
-npm run format
 npm run typecheck
 ```
 
@@ -193,7 +188,7 @@ npm run typecheck
 
 ## GitHub Pages Build
 
-GitHub Pages แบบ project site ต้องมี base path เป็นชื่อ repo:
+ตัวอย่างนี้สมมติว่าเว็บอยู่ใต้ `/Repo_Name/` เลือกคำสั่งเดียวตามที่อยู่จริง หากอยู่รากโดเมนให้ใช้ `/`
 
 ```bash
 ng build --configuration production --base-href /Repo_Name/
@@ -212,7 +207,13 @@ npm run build:gh-pages
 - ค่า `/Repo_Name/` ต้องตรงกับ repo name บน GitHub Pages
 - output folder เฉพาะโปรเจกต์ต้องดูใน `angular.json` และ workflow ของ repo นั้น
 
-ตรวจ output folder:
+ตรวจโฟลเดอร์ผลลัพธ์บน PowerShell
+
+```powershell
+Get-ChildItem -LiteralPath dist -Recurse -File -Filter index.html
+```
+
+บน macOS หรือ Linux
 
 ```bash
 ls dist
@@ -226,6 +227,8 @@ dist/<AngularProjectName>/browser
 ```
 
 ## Unit Test
+
+ถ้า `test` เรียก `ng test` เลือกรันทุกไฟล์หรือเจาะรายไฟล์อย่างใดอย่างหนึ่ง ตัวอย่าง ChromeHeadless ต้องมีเบราว์เซอร์และส่วนเชื่อมของเครื่องมือทดสอบที่รองรับก่อน ค่าเริ่มต้นของ `@angular/build:unit-test` ในตัวอย่าง Angular 22 ใช้ Vitest กับสภาพแวดล้อมจำลอง
 
 ```bash
 npm test -- --watch=false
@@ -280,16 +283,18 @@ npx prettier src/app/file.ts src/app/file.spec.ts --write
 
 ## Angular CLI New Project
 
+ข้ามส่วนนี้เมื่อกำลังเปิดโครงการเดิม ตัวอย่างดาวน์โหลด Angular CLI แล้วสร้างโฟลเดอร์ `library-demo` พร้อมติดตั้งแพ็กเกจ ใช้เฉพาะในพื้นที่ที่อนุญาตและยังไม่มีชื่อซ้ำ
+
 ```bash
 # เลือก Node version ก่อน: macOS `nvm use`, Windows `nvm use <version>`
 # ใช้ Angular version ตาม baseline.md (ปัจจุบัน 22)
-npx -y @angular/cli@22.0.0 new New_Project_Name --routing --style css --ssr --skip-git --package-manager npm
+npx @angular/cli@22 new library-demo --routing --style css --ssr --skip-git --package-manager npm
 ```
 
 ดู options ของ `ng new`:
 
 ```bash
-npx -y @angular/cli@22.0.0 new --help
+npx @angular/cli@22 new --help
 ```
 
 เหตุผลของ flags:
@@ -303,12 +308,12 @@ npx -y @angular/cli@22.0.0 new --help
 หลังสร้างโปรเจกต์:
 
 ```bash
-cd New_Project_Name
+cd library-demo
 npm run build
 npm test -- --watch=false
-git init
-git status --short --branch
 ```
+
+หากต้องการสร้างคลัง Git ใหม่ ให้ตรวจว่าไม่ได้อยู่ในคลังอื่นก่อน แล้วจึงใช้ `git init` และ `git status --short --branch`
 
 ถ้า repo จะ deploy ไป GitHub Pages ให้เพิ่ม script เฉพาะโปรเจกต์ เช่น:
 
@@ -322,37 +327,9 @@ git status --short --branch
 
 ## Tailwind CSS v4 Setup
 
-ใช้ automated setup ก่อน:
+เริ่มจากตรวจว่ามี Tailwind แล้วหรือยัง ถ้าทีมอนุญาตให้ติดตั้ง ให้เลือกทางอัตโนมัติด้วย `ng add tailwindcss` หรือ [ระบุรุ่นและตั้งค่า PostCSS ด้วยตนเอง](teach/tailwind-css-v4.md#setup-ใน-angular) อย่างใดอย่างหนึ่ง การตั้งค่าอัตโนมัติอาจแก้ไฟล์หลายจุด ตรวจสิ่งที่เปลี่ยนก่อนรับงาน
 
-```bash
-ng add tailwindcss
-npx ng add tailwindcss
-```
-
-ถ้าต้องทำ manual:
-
-```bash
-npm install tailwindcss @tailwindcss/postcss postcss
-npm install -D tailwindcss @tailwindcss/postcss postcss
-```
-
-เพิ่ม `.postcssrc.json`:
-
-```json
-{
-  "plugins": {
-    "@tailwindcss/postcss": {}
-  }
-}
-```
-
-ใน `src/styles.css`:
-
-```css
-@import "tailwindcss";
-```
-
-บทเรียน:
+สิ่งที่ควรตรวจเพิ่ม
 
 - Tailwind เป็น styling default ของ Angular frontend ใน workspace นี้
 - ใช้ utility classes ใน template เป็นหลัก
@@ -367,7 +344,7 @@ npm install -D tailwindcss @tailwindcss/postcss postcss
 npx ng update
 ```
 
-อัปเดต Angular major อย่างตั้งใจ:
+ตัวอย่างการย้ายจาก Angular 21 ไป 22 มีการแก้แพ็กเกจและโค้ด ให้สำรองงาน ตรวจความเข้ากันได้ และใช้เฉพาะเมื่ออนุมัติการย้ายรุ่นแล้ว
 
 ```bash
 npx ng update @angular/core@22 @angular/cli@22
@@ -404,17 +381,13 @@ rg "isPlatformBrowser|PLATFORM_ID" src
 
 - Angular SSR/prerender อาจรัน code บน server ก่อน browser
 - ถ้าแตะ browser API ต้องมี guard
-- อ่านต่อที่ `angular/teach/browser-apis-ssr-safety.md`
+- อ่านต่อที่ [ป้องกันการเข้าถึงหน้าต่างผิดเวลา](teach/browser-apis-ssr-safety.md#browser-only)
 
 ## Inspect Project Config
 
-อ่าน core flow ของ `package.json -> Angular CLI -> angular.json -> main.ts` ได้ที่:
+ดู [เส้นทางเริ่มแอป](teach/angular-run-flow-and-angular-json.md) หรือ [แยกไฟล์ตามอาการ](teach/angular-config-files.md#config-by-symptom) บน PowerShell ใช้ `Get-Content -LiteralPath angular.json` เพื่ออ่านไฟล์ได้ ตัวอย่าง `sed` และ `cat` เป็นคำสั่งสำหรับเชลล์บน macOS หรือ Linux ส่วน `rg` ต้องมี ripgrep อยู่แล้ว
 
-```text
-angular/teach/angular-run-flow-and-angular-json.md
-```
-
-ดู scripts:
+ดูสคริปต์
 
 ```bash
 npm run
@@ -454,7 +427,7 @@ git diff --cached --stat
 
 บทเรียน:
 
-- `git status --short --branch` ใช้ดูว่า local sync กับ remote หรือไม่
+- `git status --short --branch` แสดงสถานะเทียบกับข้อมูลที่เครื่องรู้ล่าสุด อาจยังไม่ตรงกับเซิร์ฟเวอร์ขณะนี้
 - `git diff --check` ใช้จับ whitespace error
 - `git diff --cached --stat` ใช้ดู staged files ก่อน commit
 
@@ -471,3 +444,32 @@ sed -n '1,220p' path/to/file.md
 - ใช้ `rg` ก่อน `grep` เพราะเร็วและอ่านง่าย
 - ใช้ `rg --files` เมื่ออยากเห็น file list
 - ใช้ `sed -n` อ่านช่วงไฟล์โดยไม่เปิดทั้งไฟล์ยาวเกินจำเป็น
+
+## คำถามจากหน้างาน
+
+**ใช้ npm ci ทุกครั้งที่เปิดเว็บไหม** ถ้ารุ่นที่ติดตั้งตรงกับที่ต้องการและเว็บทำงานอยู่แล้ว ใช้สคริปต์เปิดเว็บได้เลย การติดตั้งใหม่มีไว้เมื่อยังไม่มีแพ็กเกจหรือมีเหตุให้ต้องจัดชุดใหม่
+
+**ทดสอบผ่านแล้วทำไมยังเปิดหน้าจอจริงไม่ได้** ชุดทดสอบอาจจำลองเครือข่ายและเบราว์เซอร์ไว้ ให้เปิดจอทดสอบแล้วตรวจ [จากการคลิกถึง API](teach/http-client-and-http-testing.md#loan-request) อีกครั้ง
+
+<details>
+<summary>หลักฐานและรอบทบทวน</summary>
+
+[Angular CLI](https://angular.dev/cli/serve) · [Build](https://angular.dev/cli/build) · [Test](https://angular.dev/cli/test) · [สร้างโครงการ](https://angular.dev/cli/new) · [npm ci](https://docs.npmjs.com/cli/v11/commands/npm-ci/) · [npm exec และ npx](https://docs.npmjs.com/cli/v11/commands/npm-exec/)
+
+ตรวจส่วนที่อิงเครื่องมือเมื่อ 30 ธันวาคม 2026 ตรวจการตั้งค่าของ Angular Build 22.1.8 คำสั่งเป็นตัวอย่างแยกตามงาน ไม่ได้ติดตั้งหรืออัปเกรดระบบจริง
+
+</details>
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| วิธีใช้และตัวอย่าง | 2026-12-30 | 6 | 2027-06-30 |
+
+<!-- /workdocs-review -->
+
+</details>

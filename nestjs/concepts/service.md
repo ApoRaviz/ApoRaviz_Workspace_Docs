@@ -1,4 +1,62 @@
-# NestJS Service
+---
+title: ใครเลือกรายการยืมของฉันใน NestJS
+description: สมชายกดดูรายการยืม Controller รับคำขอแล้วส่งงานให้ Service หรือส่วนที่ดูแลกฎของงานนี้ ส่วน Repository รับเงื่อนไขไปอ่านจากฐานข้อมูล การแบ่งหน้าที่ช่วยให้รู้ว่าถ้าชื่อหนังสือผิดควรตรวจที่ไหน
+pageClass: workdocs-lesson
+outline: 2
+---
+
+<div class="lesson-path">
+
+[NestJS](../index.md) <span> / </span> [แนวคิด](index.md) <span> / </span> Service
+
+</div>
+
+# ใครเลือกรายการยืมของฉันใน NestJS {#nestjs-service}
+
+> **สรุปใน 1 นาที**<br>
+> สมชายกดดูรายการยืม Controller รับคำขอแล้วส่งงานให้ **Service** หรือส่วนที่ดูแลกฎของงานนี้ ส่วน **Repository** รับเงื่อนไขไปอ่านจากฐานข้อมูล การแบ่งหน้าที่ช่วยให้รู้ว่าถ้าชื่อหนังสือผิดควรตรวจที่ไหน
+
+## จากสมาชิกเลข 7 ไปถึงชื่อหนังสือ {#loan-service}
+
+สมชายยังยืม “สวนในขวดแก้ว” อยู่หนึ่งเล่ม อีกเล่มคืนแล้ว ส่วนเมย์ใช้บัญชีสมาชิกเลข 8 [ขั้นตรวจบัญชีและสิทธิ์](middleware-and-request-pipeline.md#loan-pipeline) ยืนยันแล้วว่าคำขอนี้เป็นของสมาชิก 7
+
+| ส่วนที่รับผิดชอบ | สิ่งที่ต้องทำ |
+|---|---|
+| Controller | รับ `GET /me/loans` ส่งเลข 7 ที่ตรวจแล้วให้ `getMine` |
+| Service | กำหนดว่าขอเฉพาะใบยืมที่ยังไม่คืนของสมาชิกนี้ และเลือกส่งกลับเฉพาะชื่อ |
+| Repository | รับเลข 7 ไปเป็นค่าของ `$1` ใน [คำสั่งอ่านรายการ](../../postgresql/teach/orm-and-database-access.md#loan-sql) |
+| NestJS | เมื่อสำเร็จ ส่งผลเป็น `{"items":[{"title":"สวนในขวดแก้ว"}]}` |
+
+<details>
+<summary>เปิดโค้ด LoansService และดูวิธีแยกตัวช่วยอ่านข้อมูล</summary>
+
+ตัวอย่างแยกสัญญาของส่วนอ่านข้อมูลออกจากวิธีเชื่อม PostgreSQL จริง ใช้ในส่วนที่ผ่านการตรวจสิทธิ์แล้ว
+
+```ts
+import { Injectable } from '@nestjs/common';
+
+export abstract class LoansRepository {
+  abstract findOpen(memberId: number): Promise<{ title: string }[]>;
+}
+
+@Injectable()
+export class LoansService {
+  constructor(private readonly loans: LoansRepository) {}
+
+  async getMine(memberId: number) {
+    const rows = await this.loans.findOpen(memberId);
+    return { items: rows.map(row => ({ title: row.title })) };
+  }
+}
+```
+
+- `abstract class` บอกว่าจะขอใช้งานอะไร ในตัวอย่างใช้ชื่อคลาสเป็นตัวระบุเวลาขอให้ Nest หาตัวช่วยมาให้
+- `findOpen` เป็นชื่อที่ทีมกำหนด หมายถึงค้นตามสมาชิกและเลือกเฉพาะใบที่ยังไม่คืน ต้องตรวจว่าฝั่งที่เขียน SQL ทำตามข้อตกลงนี้จริง
+- `await` รอผล ส่วน `map` เลือกเฉพาะชื่อจากแต่ละแถว ถ้าไม่พบรายการจะได้ `{"items":[]}` กรณีอ่านไม่ได้ให้ส่งข้อผิดพลาดไปจัดการ อย่าแปลงเป็นรายการว่าง
+
+ใน [ชุดตรวจ Service](unit-test.md#loan-unit) ใช้ตัวแทนที่ให้คำตอบตามที่กำหนด ส่วนระบบจริงเชื่อมตัวช่วยใน [Module](module.md#loan-module) กับตัวอ่านฐานจริง
+
+</details>
 
 ## ภาพจำ
 
@@ -208,7 +266,7 @@ UsersService
 -> ถ้ายังไม่มี สั่งสร้าง user
 ```
 
-Service ไม่จำเป็นต้องเขียน query database ทั้งหมดเอง เมื่อถึงบท database integration จะค่อยแยก Repository/ORM provider ให้ชัดขึ้น
+การตรวจอีเมลก่อนบันทึกอย่างเดียวอาจพลาดกรณีสองคำขอมาถึงพร้อมกัน ถ้ากฎห้ามซ้ำจริง ให้ฐานบังคับ [ข้อกำหนดห้ามซ้ำ](../../postgresql/concepts/unique-constraint.md) ร่วมด้วย แล้วให้ Service จัดการผลที่ถูกปฏิเสธ
 
 ## จุดที่มักงง
 
@@ -229,17 +287,15 @@ Service ไม่จำเป็นต้องเขียน query database �
 - [NestJS Commands](../commands.md)
 - [NestJS Providers — Official Documentation](https://docs.nestjs.com/providers)
 
-## ลองทำเอง
+## วิธีตรวจจากตัวอย่าง {#ลองทําเอง}
 
-ลองเขียนผลที่คาดเมื่อเรียก `HealthService.getHealth` ผ่าน instance ของ service ควรได้ `{ status: 'ok' }` แม้ยังไม่มี HTTP request จุดที่กำหนด URL อยู่ที่ [Controller](controller.md)
+ใช้ข้อมูลสมมติของสมาชิก 7 ตรวจรหัสที่ส่งไปและชื่อที่ส่งกลับ จากนั้นคืนรายการว่างกับจำลองความผิดพลาดแยกกัน ดูว่า [หน้าจอแยกสองกรณี](../../angular/teach/data-binding-ui-state-and-component-testing.md#loan-screen) ได้หรือไม่
 
-## เช็กตัวเอง
+## คำถามจากหน้างาน {#เช็กตัวเอง}
 
-- เพราะเหตุใด Service อยู่ใน `providers` แต่ Controller อยู่ใน `controllers`?
-- `@Injectable()` กับ `providers: [Service]` ทำหน้าที่ต่างกันอย่างไร?
-- constructor injection ทำอะไร และยังไม่ได้ทำอะไร?
-- ถ้า Controller test ขอ Service แต่ Testing Module ไม่มี provider จะเกิดอะไรขึ้น?
-- การตรวจ email ซ้ำใน database ควรอยู่ Controller หรือ Service เพราะอะไร?
+**ใส่ `@Injectable()` แล้วทำไมยังเริ่มโปรแกรมไม่ได้** ต้องลงทะเบียน Service และตัวช่วยที่มันขอใน Module ที่มองเห็นด้วย ดู [หมายเลขตำแหน่งที่แจ้งในข้อผิดพลาด](dependency-injection.md#dependency-error)
+
+**ถ้าเห็นชื่อของเมย์ในหน้าสมชายต้องดูตรงไหน** หยุดใช้ข้อมูลนั้นก่อน แล้วตรวจด้วยข้อมูลจำลองว่าตัวตรวจบัญชีได้รหัสไหน Service ส่งเลขใดและคำสั่งค้นใช้เลขนั้นจริงไหม รวมถึงแยกข้อมูลชั่วคราวตามเจ้าของด้วย
 
 ## จำสั้น ๆ
 
@@ -250,3 +306,26 @@ providers   = ลงทะเบียน Service กับ DI
 constructor = ขอ instance มาใช้
 refactor    = เปลี่ยนภายใน แต่ behavior ภายนอกเหมือนเดิม
 ```
+
+<details>
+<summary>แหล่งอ้างอิงและขอบเขตการตรวจ</summary>
+
+ตรวจ การลงทะเบียนและขอตัวช่วยใน NestJS 11.2.3 โค้ดนี้ใช้ข้อมูลสมมติ ไม่ได้เชื่อม PostgreSQL จริง เมื่อ 30 ธันวาคม 2026
+
+[Providers](https://docs.nestjs.com/providers) · [Custom providers](https://docs.nestjs.com/fundamentals/custom-providers)
+
+</details>
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| อ้างอิง NestJS 11.2.3 | 2026-12-30 | 6 | 2027-06-30 |
+
+<!-- /workdocs-review -->
+
+</details>

@@ -1,19 +1,52 @@
-# HttpClient และ HTTP Unit Test
+---
+title: กดดูรายการยืมแล้ว Angular ขอข้อมูลจากไหน
+description: จากปุ่มใน Angular ผ่าน HttpClient และ API ไปถึง PostgreSQL แล้วกลับมาเทียบกับ HTTP Unit Test ที่จำลองคำตอบ
+pageClass: workdocs-lesson
+outline: 2
+---
 
-บทนี้อธิบายการเรียก API ผ่าน Angular Service และการทดสอบ request โดยไม่ยิง network จริง
+<div class="lesson-path">
 
-## เรียนเรื่องนี้เพื่อแก้อาการงงอะไร
+[Angular](../index.md) <span> / </span> [บทเรียน](index.md) <span> / </span> HttpClient และ HTTP Unit Test
 
-หลังเห็น test แบบนี้ มักเกิดคำถามว่า:
+</div>
 
-- ใครสร้าง request
-- ใครดัก request
-- `expectOne()` กับ `flush()` ทำอะไรคนละอย่างอย่างไร
-- response เข้ามาอยู่ใน callback ได้อย่างไร
-- ทำไม NestJS ไม่ต้องเปิดแต่ test ยังผ่าน
-- Generic ป้องกัน response ผิดรูปแบบได้หรือไม่
+# กดดูรายการยืมแล้ว Angular ขอข้อมูลจากไหน {#httpclient-และ-http-unit-test}
 
-เราจะเริ่มจากผู้ทำงานและหน้าที่ก่อน แล้วค่อยใช้ศัพท์ technical ที่ตรงกับ code
+> **สรุปใน 1 นาที**<br>
+> สมชายกดดูหนังสือที่ยืมไว้ หน้าเว็บขอรายการจาก **API** หรือช่องทางที่โปรแกรมใช้คุยกัน ฝั่งเซิร์ฟเวอร์ตรวจว่าเป็นใครแล้วอ่านข้อมูลของคนนั้นจากฐานข้อมูล ตอนทีมทดสอบหน้าเว็บ ทีมสามารถตอบแทน API ได้ จึงต้องดูด้วยว่าผลที่เห็นมาจากไหน
+
+## จากปุ่ม “รายการยืมของฉัน” ถึงหนังสือหนึ่งเล่ม {#loan-request}
+
+สมชายเข้าสู่ระบบห้องสมุดด้วยบัญชีของเขาที่บ้าน เขายังไม่ได้คืนหนังสือ “สวนในขวดแก้ว” เมย์ก็ยืมหนังสือไว้ด้วยบัญชีของเธอ เมื่อสมชายกดปุ่ม เขาควรเห็นเฉพาะเล่มของตัวเอง
+
+![หน้าเว็บ Angular ส่ง GET /me/loans ให้ API ตรวจบัญชีและอ่านรายการที่ยังไม่คืนจาก PostgreSQL ก่อนส่งชื่อหนังสือกลับมา](loan-round-trip.svg)
+
+1. **ที่หน้าจอ** ส่วนที่ควบคุมหน้านี้เรียกว่า [Component](component-structure-data-flow.md) ปุ่มเรียก `reload()` เพื่อขึ้น “กำลังโหลด” แล้วขอรายการจาก `LoanApi` ซึ่งเป็น [Service](services-dependency-injection.md) ที่รู้ว่าจะติดต่อที่ไหน
+2. **ขาไป** `getMine()` เตรียมคำขอผ่าน [HttpClient](../concepts/http-client.md) เมื่อหน้าเริ่มรอรับผลด้วย [subscribe](../concepts/observable.md) จึงส่ง `GET /me/loans` โดย `GET` หมายถึงขออ่าน
+3. **ที่ API** คำว่า `me` หมายถึงเจ้าของบัญชีที่ระบบตรวจแล้ว ในตัวอย่างนี้เบราว์เซอร์ส่ง [คุกกี้ของการเข้าสู่ระบบ](../../backend/concepts/session-cookie.md) ไปพร้อมคำขอในเว็บเดียวกัน เซิร์ฟเวอร์ [ตรวจบัญชีและสิทธิ์](../../backend/concepts/sequence-diagram.md#loan-sequence) แล้วเลือกสมาชิกจากผลตรวจ
+4. **ที่ PostgreSQL** โปรแกรมฝั่งเซิร์ฟเวอร์ส่งรหัสสมาชิกที่ตรวจแล้วเป็นค่าของ `$1` ฐานค้นเฉพาะการยืมของสมชายที่ยังไม่มีวันคืนจริง แล้วใช้รหัสเล่มหาชื่อหนังสือ [ดูตารางและคำสั่ง SQL ตรงจุดนี้](../../postgresql/teach/orm-and-database-access.md#read-loans)
+5. **ขากลับ** เซิร์ฟเวอร์จัดผลตาม [ข้อตกลงของ API](../../backend/concepts/api-contract.md#loan-contract) แล้วส่งรหัส 200 พร้อมข้อความในรูปแบบ JSON ด้านล่าง หน้าเว็บตรวจรูปแบบก่อน [แสดงชื่อหนังสือหรือข้อความผิดพลาด](data-binding-ui-state-and-component-testing.md#loan-screen)
+
+```json
+{"items":[{"title":"สวนในขวดแก้ว"}]}
+```
+
+`items` คือรายการหนังสือ วงเล็บเหลี่ยมครอบสมาชิกในรายการ และ `title` คือชื่อที่ใช้แสดง เบราว์เซอร์ไม่ต้องรู้รหัสผ่านฐานข้อมูลหรือชื่อของสมาชิกคนอื่น
+
+## กดปุ่มแล้วตามคำขอจาก Angular ไปถึง API {#request-lab}
+
+เลือกเหตุการณ์แล้วกด **รายการยืมของฉัน** ครั้งเดียว ปุ่มถัดไปใช้เดินดูสิ่งที่ระบบทำเอง ในเว็บจริงสมชายรอผลได้เลย การทดลองนี้ใช้ข้อมูลสมมติในหน้านี้ ไม่มีการส่งคำขอไปยัง API จริง
+
+<RequestLab />
+
+- **อ่านสำเร็จ** หน้าเว็บเปลี่ยนจาก “กำลังโหลด” เป็น “สวนในขวดแก้ว” ถ้าเปลี่ยนเหตุการณ์ให้สมชายคืนครบแล้ว ระบบตอบ 200 พร้อมรายการว่าง หน้าเว็บจึงบอกว่า “ไม่มีรายการยืม”
+- **อ่านไม่สำเร็จ** เซิร์ฟเวอร์ตอบ 500 หรือส่ง 200 แต่ให้ช่อง `books` แทน `items` ทั้งสองกรณีขึ้น “โหลดไม่สำเร็จ” เพราะยังยืนยันรายการของสมชายไม่ได้
+- **ลองอีกครั้ง** สมมติว่าทีมแก้ปัญหาแล้ว หน้าเว็บส่งคำขอใหม่ เมื่อได้รับข้อมูลถูกต้อง ชื่อหนังสือจึงปรากฏ [ดูวิธีทดสอบปุ่มและข้อความระหว่างรอ](data-binding-ui-state-and-component-testing.md#loan-screen)
+
+## ทำไม API ปิดอยู่แต่ผลทดสอบผ่าน {#เรียนเรื่องนี้เพื่อแก้อาการงงอะไร}
+
+เมื่อนิดทดสอบโปรแกรม เธอสลับผู้ตอบที่ปลายทางไว้ล่วงหน้า **HTTP Unit Test** ตรวจการขอและรับข้อมูลส่วนนี้ได้โดยไม่ต้องเปิดฐานข้อมูล การเห็นหนังสือในชุดทดสอบจึงยังยืนยันไม่ได้ว่าฐานมีรายการนั้นอยู่จริง
 
 ## ขอบเขตของจริงและของจำลอง
 
@@ -53,7 +86,7 @@ HttpClient
 |---|---|---|
 | API Service | เก็บ URL และวิธีเรียก API | Angular Service |
 | `HttpClient` | เตรียม HTTP request | HTTP client |
-| `Observable` | เก็บงานและส่ง response ให้คนที่รอ | RxJS Observable |
+| `Observable` | ช่องทางรับผลหรือข้อผิดพลาด | RxJS Observable |
 | `subscribe()` | เริ่ม request และฝาก function รอรับผล | subscription |
 | testing backend | ดัก request ไม่ให้ออก network | `HttpClientTestingBackend` |
 | `HttpTestingController` | ให้ test ค้นหาและควบคุม request | testing controller |
@@ -61,44 +94,59 @@ HttpClient
 | `flush()` | ส่ง response จำลองกลับเข้า request | mock response |
 | `expect()` | ตรวจว่าค่าจริงตรงกับค่าที่คาด | assertion |
 
-ศัพท์ technical ใช้เพื่ออ่าน code, documentation และ error message ได้ แต่ทุกคำต้องชี้กลับมาที่หน้าที่และบรรทัด code ที่เห็นจริง
 
 ## Service จริง
+
+ในตัวอย่างนี้ `LoanApi` ทำงานชุดเดียวกันทั้งตอนเปิดเว็บและตอนทดสอบ ส่วนที่เปลี่ยนคือผู้ตอบคำขอ
+
+<details>
+<summary>เปิดดู loan-api.ts พร้อมวิธีตรวจข้อมูลที่ส่งกลับ</summary>
 
 ```ts
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
-import type { Observable } from 'rxjs';
+import { map, type Observable } from 'rxjs';
 
-export interface StatusResponse {
-  status: 'ok';
+export interface LoanList {
+  items: { title: string }[];
+}
+
+function readLoans(data: unknown): LoanList {
+  if (!data || typeof data !== 'object' ||
+      !('items' in data) || !Array.isArray(data.items)) {
+    throw new Error('Invalid items');
+  }
+
+  const items = data.items.map((item: unknown) => {
+    if (!item || typeof item !== 'object' ||
+        !('title' in item) || typeof item.title !== 'string') {
+      throw new Error('Invalid title');
+    }
+    return { title: item.title };
+  });
+  return { items };
 }
 
 @Service()
-export class StatusApi {
-  private readonly statusUrl = '/api/status';
-  private readonly httpClient = inject(HttpClient);
+export class LoanApi {
+  private readonly http = inject(HttpClient);
 
-  getStatus(): Observable<StatusResponse> {
-    return this.httpClient.get<StatusResponse>(this.statusUrl);
+  getMine(): Observable<LoanList> {
+    return this.http.get<unknown>('/me/loans').pipe(map(readLoans));
   }
 }
 ```
 
-แยกทีละส่วน:
+- `@Service()` ให้ Angular 22 จัดการสร้างและแจกตัวช่วยนี้ ส่วน `inject(HttpClient)` ขอเครื่องมือส่งคำขอ
+- `get<unknown>` บอกว่ายังไม่รู้ว่าข้อมูลจริงตรงตามที่ตกลงกันหรือไม่ จากนั้น `map(readLoans)` ส่งคำตอบผ่านตัวตรวจ
+- `readLoans` ยอมรับรายการว่าง แต่ถ้าไม่มีช่อง `items` หรือชื่อหนังสือเป็นตัวเลขจะรายงานข้อผิดพลาด ตัวอย่างตรวจเฉพาะรูปแบบที่หน้านี้ใช้ ยังไม่ได้ตรวจว่าหนังสือเป็นของใคร งานตรวจสิทธิ์อยู่ที่เซิร์ฟเวอร์
 
-```text
-@Service()                         = ให้ class เข้าร่วม Angular DI
-inject(HttpClient)                 = ขอ HttpClient จาก Angular
-get<StatusResponse>(statusUrl)     = เตรียม GET request และบอก type ที่คาด
-Observable<StatusResponse>         = งานที่จะส่ง StatusResponse กลับมาเมื่อมี response
-```
-
-Angular 22 ใช้ `@Service()` เพื่อทำให้ class เป็น Service และลงทะเบียนระดับ root ให้อัตโนมัติโดยค่าเริ่มต้น
+</details>
 
 ## เปิดใช้ HttpClient ใน Application
 
 ```ts
+import type { ApplicationConfig } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 
 export const appConfig: ApplicationConfig = {
@@ -116,12 +164,21 @@ providers registration = ทำให้ Angular DI มี HttpClient ให้�
 ## Test Setup
 
 ```ts
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
+import { beforeEach, afterEach, expect, it } from 'vitest';
+import { LoanApi, type LoanList } from './loan-api';
+
+let service: LoanApi;
+let httpTestingController: HttpTestingController;
+
 beforeEach(() => {
   TestBed.configureTestingModule({
     providers: [provideHttpClient(), provideHttpClientTesting()],
   });
 
-  service = TestBed.inject(StatusApi);
+  service = TestBed.inject(LoanApi);
   httpTestingController = TestBed.inject(HttpTestingController);
 });
 ```
@@ -132,7 +189,7 @@ beforeEach(() => {
 TestBed                       = ห้อง Angular ขนาดเล็กสำหรับ test
 provideHttpClient()           = เตรียม HttpClient ปกติ
 provideHttpClientTesting()    = เปลี่ยนปลายทางเป็น testing backend
-TestBed.inject(StatusApi)     = ขอ Service จริงจาก Angular DI
+TestBed.inject(LoanApi)     = ขอ Service จริงจาก Angular DI
 inject(HttpTestingController) = ขอเครื่องมือควบคุม testing backend
 ```
 
@@ -140,19 +197,19 @@ inject(HttpTestingController) = ขอเครื่องมือควบค
 
 ## เมื่อ Service ใช้ Environment
 
-Service สามารถแยก base URL ออกจาก endpoint path:
+ตัวอย่างหลักใช้เส้นทางสัมพัทธ์ ถ้า API ของอีกระบบอยู่คนละที่ อาจแยกที่อยู่ส่วนต้นออกจากเส้นทาง โดยสมมติว่าค่าส่วนต้นไม่มีเครื่องหมาย `/` ปิดท้าย
 
 ```ts
 import { environment } from '../../environments/environment';
 
-private readonly statusUrl = `${environment.apiBaseUrl}/status`;
+private readonly loansUrl = `${environment.apiBaseUrl}/me/loans`;
 ```
 
-Test ควรสร้าง expected URL จาก config ที่ target นั้นกำลังใช้:
+ในกรณีนั้นให้ตรวจที่อยู่เต็มตามค่าของชุดทดสอบที่ใช้
 
 ```ts
-const expectedStatusUrl = `${environment.apiBaseUrl}/status`;
-const request = httpTestingController.expectOne(expectedStatusUrl);
+const expectedLoansUrl = `${environment.apiBaseUrl}/me/loans`;
+const request = httpTestingController.expectOne(expectedLoansUrl);
 ```
 
 ใน Angular 22 `@angular/build:unit-test` ใช้ `build:development` เป็นค่าเริ่มต้นเมื่อ target `test` ไม่ได้กำหนด `buildTarget` เอง ดังนั้น `fileReplacements` ของ development มีผลกับทั้ง Service และ spec ที่ import Environment
@@ -172,20 +229,18 @@ Test ตรวจพฤติกรรมที่มองเห็น เช�
 
 ## Test ครบหนึ่ง Flow
 
+ใช้ร่วมกับ Test Setup ด้านบนและ `afterEach` ในหัวข้อ [ตรวจคำขอที่เหลือ](#verify-ตรวจอะไร)
+
 ```ts
-it('requests the status endpoint', () => {
+it('reads the current member’s loans', () => {
   expect.assertions(2);
-  let actualResponse: StatusResponse | undefined;
+  let actualResponse: LoanList | undefined;
 
-  service.getStatus().subscribe((response) => {
-    actualResponse = response;
-  });
-
-  const request = httpTestingController.expectOne('/api/status');
-
+  service.getMine().subscribe(data => { actualResponse = data; });
+  const request = httpTestingController.expectOne('/me/loans');
   expect(request.request.method).toBe('GET');
-  request.flush({ status: 'ok' });
-  expect(actualResponse).toEqual({ status: 'ok' });
+  request.flush({ items: [{ title: 'สวนในขวดแก้ว' }] });
+  expect(actualResponse).toEqual({ items: [{ title: 'สวนในขวดแก้ว' }] });
 });
 ```
 
@@ -194,14 +249,14 @@ it('requests the status endpoint', () => {
 ### 1. เรียก Service และ subscribe
 
 ```ts
-service.getStatus().subscribe((response) => {
+service.getMine().subscribe((response) => {
   actualResponse = response;
 });
 ```
 
 ```text
-getStatus()
--> HttpClient สร้าง Observable สำหรับ GET /api/status
+getMine()
+-> HttpClient สร้าง Observable สำหรับ GET /me/loans
 -> subscribe() เริ่ม request
 -> testing backend ดัก request ไว้
 -> callback ถูกฝากไว้รอ response
@@ -218,7 +273,7 @@ actualResponse ยังเป็น undefined
 ### 2. หา request
 
 ```ts
-const request = httpTestingController.expectOne('/api/status');
+const request = httpTestingController.expectOne('/me/loans');
 ```
 
 `expectOne()` ไม่ได้สร้าง request และไม่ได้สร้าง response แต่ค้นหา request ที่ Service ทำไว้แล้ว
@@ -240,7 +295,7 @@ expect(request.request.method).toBe('GET');
 ### 4. ส่ง response จำลอง
 
 ```ts
-request.flush({ status: 'ok' });
+request.flush({ items: [{ title: 'สวนในขวดแก้ว' }] });
 ```
 
 ```text
@@ -248,7 +303,7 @@ test เรียก flush()
 -> testing backend ส่ง response จำลอง
 -> Observable ได้ response
 -> Observable เรียก callback ใน subscribe()
--> actualResponse = { status: 'ok' }
+-> actualResponse = { items: [{ title: 'สวนในขวดแก้ว' }] }
 -> callback จบ
 -> flush() จบ
 ```
@@ -258,7 +313,7 @@ test เรียก flush()
 ### 5. ตรวจข้อมูลที่ได้รับ
 
 ```ts
-expect(actualResponse).toEqual({ status: 'ok' });
+expect(actualResponse).toEqual({ items: [{ title: 'สวนในขวดแก้ว' }] });
 ```
 
 คำสั่งตรวจผลอยู่ในส่วนหลักของ `it(...)` โดยตรง ถ้าค่าผิด Vitest จึงแสดง test ตัวนี้เป็น `FAIL` พร้อมบรรทัดที่ผิด
@@ -268,8 +323,8 @@ expect(actualResponse).toEqual({ status: 'ok' });
 รูปแบบนี้ดูเหมือนใช้ได้เมื่อค่าถูก:
 
 ```ts
-service.getStatus().subscribe((response) => {
-  expect(response).toEqual({ status: 'ok' });
+service.getMine().subscribe((response) => {
+  expect(response).toEqual({ items: [{ title: 'สวนในขวดแก้ว' }] });
 });
 ```
 
@@ -301,19 +356,15 @@ expect.assertions(2);
 
 ## Generic ไม่ใช่ตัวตรวจข้อมูล runtime
 
-```ts
-this.httpClient.get<StatusResponse>('/api/status');
-```
+ถ้าเขียน `http.get<LoanList>(...)` ตรง ๆ โปรแกรมตรวจชนิดของ TypeScript จะเชื่อคำบอกนั้น ตอนทำงานจริงเซิร์ฟเวอร์อาจส่ง `{"books":[]}` มาแทน การเขียนชนิดกำกับเพียงอย่างเดียวไม่ได้ตรวจคำตอบ
 
-`<StatusResponse>` ช่วย TypeScript ตอนเขียนและ compile code แต่ไม่ได้เปิด JSON จริงมาตรวจ
+ในบทนี้ `readLoans` แยกสองกรณีให้เห็นผลต่างกันได้แม้รหัส HTTP เท่ากัน
 
-ดังนั้น test สามารถทำ negative control:
-
-```ts
-request.flush({ status: 'down' });
-```
-
-ค่าที่ callback ได้จริงคือ `{ status: 'down' }` และคำสั่งตรวจที่คาด `{ status: 'ok' }` ต้อง fail การตรวจข้อมูลจริงตอน runtime ต้องใช้ validation เพิ่มอีกชั้นหนึ่ง
+| สิ่งที่ใช้ตอบด้วย `flush` | สิ่งที่ควรเห็น |
+|---|---|
+| `{ items: [] }` | รับข้อมูลสำเร็จและแสดงว่าไม่มีรายการ |
+| `{ books: [] }` | แจ้งข้อผิดพลาด เพราะไม่พบช่องที่ตกลงกัน |
+| `{ items: [{ title: 7 }] }` | แจ้งข้อผิดพลาด เพราะชื่อหนังสือควรเป็นข้อความ |
 
 ## `verify()` ตรวจอะไร
 
@@ -350,22 +401,9 @@ afterEach(() => {
 
 ## Negative Control
 
-อย่าดูแค่ว่า test ผ่าน ต้องพิสูจน์ด้วยว่ามันล้มเหลวเมื่อ behavior ผิด:
+**ทดสอบว่าชุดตรวจจับข้อผิดพลาดได้จริง** ในสำเนาทดสอบ ให้เปลี่ยนเฉพาะชื่อที่ส่งด้วย `flush` เป็น “ดาวบนดิน” แต่คงชื่อที่คาดไว้เดิม ต้องเห็นชื่อที่ได้ต่างจาก “สวนในขวดแก้ว” แล้วคืนชื่อเดิมและตรวจซ้ำ ถ้าผ่านทั้งสองครั้ง ให้เช็กว่าตรวจข้อมูลจริงหรือเพียงตรวจรหัส
 
-```text
-Green: flush({ status: 'ok' })
--> test ผ่าน
-
-Red: flush({ status: 'down' })
--> named test case ต้อง FAIL
--> Expected ok / Received down
--> ไม่ควรเหลือเพียง Unhandled Error ขณะที่ test ยังแสดงผ่าน
-
-Restore: คืนเป็น ok
--> test ผ่านอีกครั้ง
-```
-
-ถ้าต้องการพิสูจน์ว่า Service ผูกกับ Environment ให้เปลี่ยน URL ชั่วคราวเป็นค่าที่ต่างจาก Environment จริง เช่นเปลี่ยน port แล้วคาดว่า `expectOne()` ต้องหา request ไม่พบ จากนั้นคืน source เดิมและ rerun ให้ผ่าน ห้ามปล่อยโค้ดทดลองค้างไว้
+การเปลี่ยนช่อง `items` เป็น `books` เพื่อจำลองข้อมูลผิดรูปแบบต้องดักทางผิดพลาดด้วย ดู [การทดสอบหน้าจอ](data-binding-ui-state-and-component-testing.md#loan-screen) ที่แสดงข้อความกรณีนี้
 
 ## ศัพท์ที่เจอในบทนี้
 
@@ -380,13 +418,13 @@ assertion        = คำสั่งตรวจผล เช่น expect()
 negative control = จงใจทำ behavior ให้ผิดเพื่อพิสูจน์ว่า test จับได้
 ```
 
-## เช็กตัวเอง
+## คำถามจากหน้างาน {#เช็กตัวเอง}
 
-1. ก่อน `flush()` ทำไม response variable ยังเป็น `undefined`
-2. ใครสร้าง request และใครดัก request
-3. `expectOne()` กับ `flush()` ต่างกันอย่างไร
-4. ทำไม Generic ไม่ตรวจ JSON ตอน runtime
-5. Unit Test นี้ต่างจากการเปิด browser ยิง API จริงอย่างไร
+**ทำไมเห็นคำขอแล้ว แต่ยังไม่มีชื่อหนังสือ** `expectOne` หาคำขอที่ออกไปแล้ว ณ จุดนั้นยังไม่มีใครตอบ ตัวแปรจึงยังว่างจนกว่า `flush` จะส่งคำตอบจำลอง
+
+**ทำไมกดครั้งเดียวแต่เห็นคำขอซ้ำ** ในตัวอย่างนี้ การสมัครรับผลเดียวกันสองครั้งอาจเริ่มส่งสองคำขอ ตรวจจุดที่เรียก `subscribe` และจุดที่หน้าเว็บรับผลอีกทางก่อนเพิ่มการส่งซ้ำ
+
+**ถ้าโปรแกรมทดสอบผ่าน แต่สมชายไม่เห็นรายการ ควรเริ่มตรงไหน** ใช้บัญชีสมมติที่ทราบรายการ ตรวจคำขอในแท็บ Network ของเครื่องมือผู้พัฒนา เปรียบเทียบที่อยู่ รหัส และรูปข้อมูลกับตัวอย่างข้างต้น หลีกเลี่ยงการคัดลอกข้อมูลบัญชีหรือคุกกี้ หากมีหนังสือในคำตอบแล้วให้ตามที่หน้าเว็บ ถ้าคำตอบว่างให้ตรวจบัญชีและเงื่อนไขที่ API ใช้ค้น
 
 ## อ่านต่อ
 
@@ -407,3 +445,27 @@ flush()              = ส่ง response จำลอง
 subscribe callback   = รับ response
 expect()             = ตรวจผลใน test โดยตรง
 ```
+
+<details>
+<summary>แหล่งอ้างอิงและขอบเขตการตรวจ</summary>
+
+ตรวจ ลำดับคำขอและการรับผลกับคำตอบจำลองใน Angular TestBed รวมถึงตรวจค่าเริ่มต้นของ buildTarget จากชุดเครื่องมือที่ติดตั้ง เมื่อ 30 ธันวาคม 2026 โดยอิง Angular 22.1.6
+
+[คำขอ HTTP](https://angular.dev/guide/http/making-requests) · [การทดสอบ HTTP](https://angular.dev/guide/http/testing) · [คำสั่งทดสอบ](https://angular.dev/cli/test) · [Service](https://angular.dev/api/core/Service)
+
+</details>
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| อ้างอิง Angular 22.1.6 | 2026-12-30 | 6 | 2027-06-30 |
+| ตัวจำลองในเบราว์เซอร์ | 2026-12-30 | 6 | 2027-06-30 |
+
+<!-- /workdocs-review -->
+
+</details>

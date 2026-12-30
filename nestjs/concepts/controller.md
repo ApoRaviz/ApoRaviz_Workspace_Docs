@@ -1,4 +1,35 @@
-# NestJS Controller
+---
+title: เรียก API แล้วเจอ 404 ต้องดู Controller ตรงไหน
+description: สมชายเปิด “รายการยืมของฉัน” แต่เว็บแจ้งว่าไม่พบเส้นทาง Controller คือส่วนที่ประกาศว่าโปรแกรมรับคำขอวิธีไหนและที่อยู่ใด เมื่อตรวจปัญหาควรดูทั้งคู่และตรวจว่าโปรแกรมโหลดส่วนนี้จริงแล้ว
+pageClass: workdocs-lesson
+outline: 2
+---
+
+<div class="lesson-path">
+
+[NestJS](../index.md) <span> / </span> [แนวคิด](index.md) <span> / </span> Controller
+
+</div>
+
+# เรียก API แล้วเจอ 404 ต้องดู Controller ตรงไหน {#nestjs-controller}
+
+> **สรุปใน 1 นาที**<br>
+> สมชายเปิด “รายการยืมของฉัน” แต่เว็บแจ้งว่าไม่พบเส้นทาง **Controller** คือส่วนที่ประกาศว่าโปรแกรมรับคำขอวิธีไหนและที่อยู่ใด เมื่อตรวจปัญหาควรดูทั้งคู่และตรวจว่าโปรแกรมโหลดส่วนนี้จริงแล้ว
+
+## อ่านเส้นทางจากคำขอบนจอ {#loan-route}
+
+ในระบบห้องสมุดสมมติ [Angular ขอรายการยืม](../../angular/teach/http-client-and-http-testing.md#loan-request) ด้วย `GET /me/loans` แถบ Network ในเครื่องมือผู้พัฒนาแสดงวิธีเรียกและที่อยู่ที่เบราว์เซอร์ส่งจริง ตัวอย่างนี้เริ่มจากกรณีไม่มีส่วนต้นร่วม
+
+| สิ่งที่อ่านจากโค้ด | ประกอบเป็นคำขอ |
+|---|---|
+| `@Controller('me')` | ทุกเส้นทางในกลุ่มนี้เริ่มด้วย `/me` |
+| `@Get('loans')` | ต่อ `/loans` และใช้วิธี GET |
+| ทั้งสองอย่างรวมกัน | `GET /me/loans` |
+| ถ้าเพิ่ม `app.setGlobalPrefix('api')` และเส้นทางนี้อยู่ภายใต้ค่านั้น | เปลี่ยนเป็น `GET /api/me/loans` |
+
+ชื่อเมธอด เช่น `getMine` ใช้อ่านโค้ดภายใน เปลี่ยนชื่อแล้ว URL ไม่เปลี่ยนตาม ในระบบนี้ [ขั้นตรวจบัญชี](middleware-and-request-pipeline.md#loan-pipeline) ยืนยันว่าเป็นสมชายก่อนเข้าเมธอด แล้วจึงส่งรหัสที่เชื่อถือได้ให้ [LoansService](service.md#loan-service)
+
+**404 กับรายการว่างต่างกันอย่างไร** ถ้าคืนครบแล้ว ระบบยังรู้จักเส้นทางและตอบ 200 พร้อม `{"items":[]}` ส่วน 404 อาจมาจากเส้นทางไม่ตรง หรือระบบหาแหล่งข้อมูลที่ระบุไม่เจอ จึงต้องดูข้อตกลงและจุดที่ตอบด้วย
 
 ## ภาพจำ
 
@@ -26,7 +57,7 @@ NestJS จับคู่ route จาก **HTTP method และ path พร้
 
 ## Technical Term
 
-- **Controller** คือ class ที่รับ HTTP request และเลือก handler
+- **Controller** คือกลุ่มฟังก์ชันรับคำขอที่ Nest เลือกตามเส้นทาง
 - **route** คือคู่ของ HTTP method กับ path เช่น `GET /health`
 - **handler** คือ method ใน Controller ที่ทำงานเมื่อ route ตรงกัน
 - **decorator** คือ syntax ที่ขึ้นต้นด้วย `@` ซึ่งให้ metadata แก่ NestJS
@@ -189,16 +220,15 @@ Nest CLI scaffold อาจมี `AppController` ที่สร้าง `GET 
 - [NestJS Commands](../commands.md)
 - [NestJS Controllers — Official Documentation](https://docs.nestjs.com/controllers)
 
-## ลองทำเอง
+## วิธีตรวจจากตัวอย่าง {#ลองทําเอง}
 
-สมมติว่าไม่มี global prefix เปลี่ยน `@Get()` เป็น `@Get('live')` ในตัวอย่าง ลองประกอบ URL ที่ต้องเรียก ผลที่คาดคือ `GET /health/live` ส่วนชื่อเมธอด TypeScript ยังใช้ชื่อเดิมได้
+ถ้าเปลี่ยนเฉพาะ `@Get()` เป็น `@Get('live')` ภายใต้ `@Controller('health')` เส้นทางจะเป็น `GET /health/live` เมื่อไม่มีส่วนต้นอื่น เทียบกับ URL ในชุดทดสอบได้โดยยังไม่เปลี่ยนโปรแกรมจริง
 
-## เช็กตัวเอง
+## คำถามจากหน้างาน {#เช็กตัวเอง}
 
-- `@Controller('health')` กับ `@Get('ready')` รวมเป็น route ใด?
-- เพราะเหตุใด `GET /health` อาจสำเร็จ แต่ `POST /health` ตอบ 404?
-- TypeScript return type ต่างจาก HTTP status code อย่างไร?
-- เหตุใด Controller ต้องอยู่ใน `controllers` ของ Module?
+**เห็นไฟล์ Controller แล้วทำไมใช้ API ไม่ได้** ตรวจว่าประกาศเมธอดรับคำขอแล้ว อยู่ใน `controllers` ของ Module และมีทางเชื่อมจาก Module หลักมาถึง
+
+**GET สำเร็จแต่ POST ตอบ 404 แปลว่าระบบปิดอยู่ไหม** บางระบบประกาศเฉพาะ GET จึงหาทางเข้า POST ไม่พบ ให้ตรวจวิธีเรียกตามสัญญาก่อน โดยไม่ลองส่งคำขอเขียนเข้าระบบจริง
 
 ## จำสั้น ๆ
 
@@ -208,3 +238,26 @@ route      = method + path
 handler    = method ที่ทำงานเมื่อ route ตรง
 Module     = ลงทะเบียน Controller ให้ NestJS โหลด
 ```
+
+<details>
+<summary>แหล่งอ้างอิงและขอบเขตการตรวจ</summary>
+
+ตรวจ การจับคู่เส้นทางกับ NestJS 11.2.3 ในคู่มือ ตัวอย่างนี้ยังไม่ได้เปิด HTTP server จริง เมื่อ 30 ธันวาคม 2026
+
+[Controllers](https://docs.nestjs.com/controllers) · [Global prefix](https://docs.nestjs.com/faq/global-prefix)
+
+</details>
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| อ้างอิง NestJS 11.2.3 | 2026-12-30 | 6 | 2027-06-30 |
+
+<!-- /workdocs-review -->
+
+</details>

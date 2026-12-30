@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "docs:check-quality": "node scripts/check-quality.mjs",
+    "docs:review": "node scripts/check-reviews.mjs",
     "docs:dev": "vitepress --host 127.0.0.1",
     "docs:build": "vitepress build",
     "docs:check-links": "node scripts/check-docs.mjs",

@@ -1,25 +1,58 @@
-# NestJS Concepts
+---
+title: เปิดไฟล์ไหนเมื่อ API ใน NestJS มีปัญหา
+description: ถ้าโปรแกรมยังเปิดไม่ได้ ให้ดูการประกอบส่วนต่าง ๆ ถ้าเปิดได้แล้วแต่สมชายไม่เห็นหนังสือ ให้แยกว่าคำขอไปถึงไหนและตอบอะไร หน้านี้รวบรวมคำศัพท์ตามอาการที่พบ
+pageClass: workdocs-lesson
+outline: 2
+---
 
-แนวคิด NestJS ที่ใช้ซ้ำได้ จัดแยกตามหน้าที่เพื่อให้เปิดทบทวนได้โดยไม่ผูกกับ business rule ของ project ใด project หนึ่ง
+<div class="lesson-path">
 
-## Current Concepts
+[NestJS](../index.md) <span> / </span> แนวคิด
 
-หน้านี้ใช้ค้นตามหน้าที่ ถ้าต้องการเรียนเรียงลำดับให้ใช้ [NestJS Learning Hub](../index.md#เริ่มเรียน)
+</div>
+
+# เปิดไฟล์ไหนเมื่อ API ใน NestJS มีปัญหา {#nestjs-concepts}
+
+> **สรุปใน 1 นาที**<br>
+> ถ้าโปรแกรมยังเปิดไม่ได้ ให้ดูการประกอบส่วนต่าง ๆ ถ้าเปิดได้แล้วแต่สมชายไม่เห็นหนังสือ ให้แยกว่าคำขอไปถึงไหนและตอบอะไร หน้านี้รวบรวมคำศัพท์ตามอาการที่พบ
+
+## เลือกจากสิ่งที่อยากตรวจ {#current-concepts}
+
+ถ้าอยากเห็นภาพก่อน เริ่มจาก [เส้นทางรายการยืม](middleware-and-request-pipeline.md#loan-pipeline) แล้วเลือกดูส่วนที่เกี่ยวข้องด้านล่าง หรืออ่าน [ตามลำดับบทเรียน](../index.md#เริ่มเรียน)
+
+**เปิดโปรแกรมไม่ขึ้นกับเปิดได้แต่รายการว่าง ต่างกันอย่างไร** ถ้า Nest แจ้ง `index [0]` ขณะสร้าง Service ให้ตรวจตัวช่วยตัวแรกที่ Service ขอและการลงทะเบียนใน Module ก่อน ถ้าเว็บได้รับคำตอบ `200` พร้อม `items` ว่าง ให้ตรวจว่าสมาชิกที่ระบบยืนยันเป็นใครและมีใบยืมค้างจริงหรือไม่
 
 ### ส่วนประกอบและการส่ง Dependency
 
-- [Module](module.md)
-- [Controller](controller.md)
-- [Service](service.md)
-- [Dependency Injection](dependency-injection.md)
+- [Module](module.md) รวมกลุ่มงาน เช่น งานยืมกับงานคืน
+- [Controller](controller.md) บอกว่าเส้นทางไหนเรียกฟังก์ชันใด
+- [Service](service.md) ตัดสินกฎและเรียกข้อมูลที่ใช้
+- [Dependency Injection](dependency-injection.md) คือวิธีที่ Nest จัดหาสิ่งที่คลาสขอใช้ ดูวิธีอ่านข้อผิดพลาดเมื่อหาไม่พบ
 
 ### เส้นทาง Request และ Response
 
-- [Middleware และ Request Pipeline](middleware-and-request-pipeline.md)
-- [Exception Filter](exception-filter.md)
-- [ตั้งค่าและทดสอบ CORS](cors-configuration-and-testing.md)
+- [Middleware และ Request Pipeline](middleware-and-request-pipeline.md) ดูว่าคำขอค้างก่อนถึงจุดทำงานหรือเปล่า
+- [Exception Filter](exception-filter.md) เลือกข้อความที่ผู้ใช้ควรเห็นเมื่อเกิดปัญหา
+- [ตั้งค่าและทดสอบ CORS](cors-configuration-and-testing.md) ตรวจกรณีที่เบราว์เซอร์ไม่ให้หน้าเว็บอ่านคำตอบข้ามต้นทาง
 
 ### ตรวจ Behavior
 
-- [Unit Test ด้วย Jest](unit-test.md)
-- [Backend E2E Test ด้วย Jest และ Supertest](backend-e2e-test.md)
+- [Unit Test ด้วย Jest](unit-test.md) ตรวจการทำงานทีละส่วน
+- [Backend E2E Test ด้วย Jest และ Supertest](backend-e2e-test.md) ตรวจผลเมื่อเรียกผ่าน HTTP ในชุดทดสอบ
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+เทียบ [ลำดับรับคำขอ](https://docs.nestjs.com/faq/request-lifecycle) และ [ข้อผิดพลาดที่พบบ่อย](https://docs.nestjs.com/faq/common-errors) กับตัวอย่างในบท ทดลอง `LoansModule` กับ `LoansService` ในหน่วยความจำด้วย NestJS 11.2.3 สมาชิก 7 ได้หนังสือหนึ่งเล่ม สมาชิก 8 ได้รายการว่าง เมื่อละการลงทะเบียน `LoansRepository` พบ `index [0]` ตามคาด ใช้ตัวแทนข้อมูล ไม่ได้เปิด HTTP หรือต่อฐานจริง
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| การประกอบ Module ใน NestJS 11 | 2026-12-30 | 6 | 2027-06-30 |
+| แยกปัญหาตอนเริ่มระบบกับตอนรับคำขอ | 2026-12-30 | 12 | 2027-12-30 |
+
+<!-- /workdocs-review -->
+
+</details>

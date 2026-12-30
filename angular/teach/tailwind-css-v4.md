@@ -1,12 +1,41 @@
-# Tailwind CSS v4 ใน Angular
+---
+title: Tailwind CSS v4 ใน Angular ทำไมจอกว้างแล้วยังมีคอลัมน์เดียว
+description: จากหน้ารายการหนังสือไปถึงการใช้คลาส จัดวางตามหน้าจอ และตรวจ PostCSS เมื่อรูปแบบไม่ขึ้น
+pageClass: workdocs-lesson
+outline: 2
+---
 
-> เลข version จริง (source หลัก) อยู่ที่ [`baseline.md`](../../baseline.md) — บทนี้เป็นคำอธิบาย/snapshot ของ Tailwind ใน baseline นั้น
+<div class="lesson-path">
 
-บทนี้สรุปการใช้ Tailwind CSS v4 ใน Angular workspace `ApoRaviz` และบทบาทที่ยังเหลือของ CSS file
+[Angular](../index.md) <span> / </span> [บทเรียน](index.md) <span> / </span> Tailwind CSS v4
+
+</div>
+
+# Tailwind CSS v4 ใน Angular ทำไมจอกว้างแล้วยังมีคอลัมน์เดียว {#tailwind-css-v4-ใน-angular}
+
+> **สรุปใน 1 นาที**<br>
+> สมชายเห็นหนังสือเรียงทีละเล่มบนมือถือ พอกลับมาเปิดบนจอกว้างก็ยังเรียงแบบเดิม นิดต้องดูทั้งจำนวนรายการ พื้นที่หน้าจอ และกฎ CSS ที่เบราว์เซอร์ได้รับ ก่อนตัดสินใจแก้การตั้งค่าของโครงการ
+
+## แยกปัญหาในหน้ารายการ {#book-grid}
+
+สมมติว่าหน้าค้นหาพบหนังสือสองเล่ม วางไว้ในกล่องเดียวกัน
+
+```html
+<section class="grid grid-cols-1 gap-4 md:grid-cols-2">
+  <article>สวนในขวดแก้ว</article>
+  <article>บ้านของนก</article>
+</section>
+```
+
+1. `grid` จัดลูกโดยตรงของกล่องเป็นช่อง ส่วน `gap-4` ทำให้มีช่องว่างระหว่างกัน
+2. `grid-cols-1` จัดเรียงหนึ่งคอลัมน์ตั้งแต่จอเล็ก
+3. `md:grid-cols-2` เปลี่ยนเป็นสองคอลัมน์เมื่อพื้นที่แสดงเว็บกว้างถึงเกณฑ์ `md` ขึ้นไป ค่าเริ่มต้นคือ 48rem หรือ 768 พิกเซลเมื่อค่าฐานเท่ากับ 16 พิกเซล โครงการปรับเกณฑ์นี้ได้
+
+**ตรวจจากหน้าจอ** เปิดเครื่องมือเบราว์เซอร์ เลือกกล่อง `section` ดูค่า Computed หรือค่าที่ใช้แสดงจริง หาก `display` ยังไม่เป็น `grid` ให้ตรวจว่ามีกฎอื่นทับหรือไฟล์ CSS ไม่ถูกโหลด หากมีสองคอลัมน์แต่ช่องสองว่าง ให้ตรวจว่าหน้าได้รับหนังสือสองเล่มและทั้งคู่เป็นลูกโดยตรงของกล่องหรือไม่
 
 ## ทำไม Tailwind เป็น default
 
-Tailwind เป็น utility-first CSS framework
+Tailwind ให้คลาสสั้น ๆ สำหรับจัดรูปแบบแต่ละส่วน ดู [ปุ่มหนึ่งปุ่ม](../tailwind/index.md) ก่อนหากเพิ่งเจอคลาสเหล่านี้
 
 ข้อดีสำหรับโปรเจกต์ใน workspace:
 
@@ -18,13 +47,15 @@ Tailwind เป็น utility-first CSS framework
 
 ## Setup ใน Angular
 
-สำหรับ workspace นี้ให้ setup Tailwind CSS v4 แบบ manual:
+ในโครงการเดิมตรวจ `npm ls tailwindcss @tailwindcss/postcss postcss --depth=0` และไฟล์ด้านล่างก่อน ถ้าพร้อมแล้วข้ามไป [ตรวจการแสดงผล](#ตรวจว่า-tailwind-ทํางานจริง) ได้เลย
+
+ในโครงการใหม่ที่รับอนุญาตให้ติดตั้งแล้ว เลือกเพียงทางเดียว Angular CLI รองรับ `ng add tailwindcss` สำหรับตั้งค่าอัตโนมัติ หรือเลือกติดตั้งเองตามตัวอย่างนี้หากต้องการกำหนดรุ่นหลักให้ตรงกับ [แนวทางกลาง](../../baseline.md) คำสั่งจะดาวน์โหลดแพ็กเกจและเปลี่ยนไฟล์ของโครงการ
 
 ```bash
-npm install tailwindcss @tailwindcss/postcss postcss
+npm install tailwindcss@4 @tailwindcss/postcss@4 postcss
 ```
 
-เพิ่ม `.postcssrc.json`:
+ที่รากโครงการ เพิ่มปลั๊กอินลงใน `.postcssrc.json` โดยเก็บค่าที่มีอยู่เดิม
 
 ```json
 {
@@ -40,7 +71,7 @@ npm install tailwindcss @tailwindcss/postcss postcss
 @import "tailwindcss";
 ```
 
-ใน flow นี้ไม่ใช้ schematic command เป็นคำสั่งหลัก เพราะ Tailwind CSS v4 setup ที่ใช้จริงคือเพิ่ม package, PostCSS plugin และ import เองตามไฟล์ด้านบน
+การติดตั้งเองช่วยให้เห็นว่าแต่ละไฟล์ทำหน้าที่อะไร ส่วนแบบอัตโนมัติช่วยลดขั้นตอน ตรวจรายการไฟล์ที่เปลี่ยนก่อนรับงานทั้งสองวิธี
 
 ## Pipeline เบื้องหลัง
 
@@ -127,7 +158,7 @@ npm run build
 </div>
 ```
 
-ถ้าเห็นกล่องสีฟ้าบนหน้าเว็บ แปลว่า Tailwind utility class ถูกแปลงและโหลดเข้าหน้าจอจริง
+ถ้าเห็นกล่องสีฟ้า ให้ตรวจในเครื่องมือเบราว์เซอร์ด้วยว่าได้รับสีจากกฎ `.bg-sky-600` เพื่อแยกจากสีที่กำหนดไว้ที่อื่น
 
 หลังตรวจเสร็จให้ลบ marker นี้ออก แล้ว build อีกครั้งก่อนจบ step
 
@@ -183,18 +214,18 @@ mobile/tablet/desktop ต้องเป็น design เดียวกัน�
 
 1. Tailwind transition/animation utilities
 2. CSS keyframes ใน component `.css`
-3. Angular animations หรือ Web Animations API เมื่อผูกกับ Angular state
+3. `animate.enter` และ `animate.leave` ร่วมกับ CSS เมื่อต้องการเอฟเฟกต์ตอนเพิ่มหรือลบส่วนของหน้า
 4. `motion` JavaScript package เมื่อมี gesture, timeline หรือ scroll-linked effect ที่ซับซ้อนจริง
 
-`Framer Motion` ไม่ใช่ default ของ Angular project เพราะเป็น React-first
+ให้ผู้ใช้ที่ตั้งค่าลดการเคลื่อนไหวยังอ่านและใช้งานได้ทุกขั้น
 
-## ลองทำเอง
+## เทียบผลก่อนกับหลัง {#ลองทําเอง}
 
-ใส่ `grid grid-cols-1 md:grid-cols-2` บน container ที่มีลูกสองตัว แล้วปรับความกว้างข้าม breakpoint `md` ควรเปลี่ยนจากหนึ่งเป็นสองคอลัมน์
+จาก [ตัวอย่างหนังสือสองเล่ม](#book-grid) หากใช้ค่าเริ่มต้นและไม่มีสไตล์อื่นทับ ที่ความกว้าง 390 พิกเซลควรเห็นสองแถว พอขยายถึง 1024 พิกเซลควรเห็นทั้งสองเล่มในแถวเดียวกัน
 
-## เช็กตัวเอง
+## คำถามจากหน้างาน {#เช็กตัวเอง}
 
-ถ้าหน้ากว้างแล้วยังเห็นคอลัมน์เดียว ดู computed style ว่า `display` เป็น `grid` และ media query ทำงานหรือยัง เปิด [คู่มือ Tailwind](../tailwind/index.md) เพื่อเทียบคลาส
+**ทำไมคลาสบางสีใช้ได้ แต่สีที่มาจากข้อมูลไม่ขึ้น** Tailwind ตรวจหาชื่อคลาสแบบเต็มในไฟล์ ถ้าต่อชื่อจากหลายส่วน เช่น `'bg-' + color + '-700'` ตัวสร้าง CSS อาจไม่พบคลาสนั้น ให้เลือกจากชื่อเต็มที่กำหนดไว้ เช่น `bg-violet-700` กับ `bg-slate-700`
 
 ## จำสั้น ๆ
 
@@ -205,3 +236,26 @@ component.css = animation หรือ style เฉพาะที่ Tailwind �
 build check + visual check = setup ผ่านจริงทั้ง compile และหน้าจอ
 Tailwind v4 อาจไม่มี tailwind.config.*; theme token อยู่ใน @theme ได้
 ```
+
+<details>
+<summary>หลักฐานและรอบทบทวน</summary>
+
+[ตั้งค่า Tailwind กับ Angular](https://angular.dev/guide/tailwind) · [ขนาดจอ](https://tailwindcss.com/docs/responsive-design) · [ค้นหาชื่อคลาส](https://tailwindcss.com/docs/detecting-classes-in-source-files) · [ตัวแปรธีม](https://tailwindcss.com/docs/theme) · [การเคลื่อนไหวใน Angular](https://angular.dev/guide/animations)
+
+ตรวจส่วนที่อิงเครื่องมือเมื่อ 30 ธันวาคม 2026 อิง Tailwind CSS 4 และ Angular 22 ไม่ได้ติดตั้งแพ็กเกจเพิ่ม
+
+</details>
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| วิธีใช้และตัวอย่าง | 2026-12-30 | 6 | 2027-06-30 |
+
+<!-- /workdocs-review -->
+
+</details>

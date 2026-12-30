@@ -1,16 +1,31 @@
-# Angular Run Flow and angular.json
+---
+title: พิมพ์ npm start แล้ว Angular เปิดเว็บได้อย่างไร
+description: แกะรอยจากคำสั่งผ่าน package.json กับ angular.json จนเบราว์เซอร์แสดงหน้าแรกและตอบสนองต่อการคลิก
+pageClass: workdocs-lesson
+outline: 2
+---
 
-บทนี้อธิบาย core การทำงานหลักของโปรเจกต์ Angular เวลาเรา run, build, หรือ test
+<div class="lesson-path">
 
-แต่ละโปรเจกต์อาจมี `angular.json` ไม่เหมือนกันได้ เช่น ชื่อ project, SSR, budget, base href, output หรือ script เฉพาะ repo แต่แกนหลักเหมือนกัน:
+[Angular](../index.md) <span> / </span> [บทเรียน](index.md) <span> / </span> เส้นทางเริ่มแอป
 
-```text
-package.json script
--> Angular CLI
--> angular.json target
--> entry files
--> Angular bootstrap app
-```
+</div>
+
+# พิมพ์ npm start แล้ว Angular เปิดเว็บได้อย่างไร {#angular-run-flow-and-angular-json}
+
+> **สรุปใน 1 นาที**<br>
+> นิดจะดูปุ่ม “รายการยืมของฉัน” หลังทีมแก้ไข เธอตรวจว่าโครงการใช้คำสั่งใดเปิดเว็บในเครื่อง แล้วเปิดที่อยู่ที่คำสั่งแจ้ง ระบบจะเตรียมไฟล์เว็บให้เบราว์เซอร์โหลด ก่อนที่ Angular จะเริ่มทำงานและตอบสนองต่อการกดปุ่ม
+
+## จากคำสั่งถึงหน้าหนังสือ {#open-library}
+
+สมมติว่าโครงการชื่อ `library` ติดตั้งเครื่องมือแล้ว และตั้งคำสั่ง `start` ไว้เป็น `ng serve`
+
+1. **ตรวจคำสั่ง** เปิด `package.json` ดู `scripts.start` ก่อนเสมอ เพราะแต่ละทีมตั้งชื่อกับขั้นตอนต่างกันได้
+2. **เตรียมเว็บ** เมื่อใช้ `npm start` ตามตัวอย่าง เครื่องมือ Angular CLI อ่าน `angular.json` เพื่อเลือกวิธีสร้างเว็บสำหรับพัฒนา
+3. **เปิดที่อยู่ในเบราว์เซอร์** เซิร์ฟเวอร์ทดสอบส่งหน้า HTML และไฟล์โปรแกรมให้เบราว์เซอร์
+4. **วาดหน้าจอแรก** โค้ดที่ได้จาก `main.ts` เริ่มแอป ค้นหาตำแหน่งของส่วนหลักและแสดงเนื้อหา จากนั้นปุ่มจึงพร้อม [ขอรายการของสมชาย](http-client-and-http-testing.md#loan-request)
+
+**ถ้าเปิดได้แต่ไม่มีรายการ** ตรวจว่าเบราว์เซอร์ส่งคำขอรายการแล้วหรือยัง การเริ่มเว็บสำเร็จเพียงอย่างเดียวยังยืนยันไม่ได้ว่าบริการข้อมูลพร้อมตอบ
 
 ## ภาพจำง่าย ๆ
 
@@ -83,7 +98,7 @@ npm test      = กดปุ่ม test
 ```json
 {
   "projects": {
-    "portfolio": {
+    "library": {
       "architect": {
         "build": {},
         "serve": {},
@@ -127,10 +142,10 @@ test       = วิธี run unit test
 builder = ใช้ Angular application builder
 browser = ไฟล์เริ่มต้นของ app ฝั่ง browser
 styles  = global stylesheet
-assets  = ไฟล์ static ที่ copy ไปกับ build เช่น รูป, resume, favicon
+assets  = ไฟล์ static ที่ copy ไปกับ build เช่น ปกหนังสือและไอคอนเว็บ
 ```
 
-ถ้ามี SSR จะเห็นไฟล์เพิ่ม เช่น:
+ถ้ามี [SSR หรือการสร้างเว็บฝั่งเซิร์ฟเวอร์](app-config-ssr-hydration.md) อาจเห็นไฟล์เพิ่มดังนี้
 
 ```text
 server = src/main.server.ts
@@ -150,7 +165,7 @@ outputMode = server
     "builder": "@angular/build:dev-server",
     "configurations": {
       "development": {
-        "buildTarget": "portfolio:build:development"
+        "buildTarget": "library:build:development"
       }
     },
     "defaultConfiguration": "development"
@@ -195,7 +210,7 @@ production  = optimize สำหรับ deploy จริง
 
 ## Flow ตอนเริ่มแอปจริง
 
-เมื่อ Angular build หรือ serve แล้ว browser จะเริ่มจาก `src/main.ts`
+เมื่อเบราว์เซอร์เปิดหน้า HTML ของตัวอย่างนี้ มันจะโหลด JavaScript ที่สร้างจาก `src/main.ts` การสั่ง `ng build` อย่างเดียวสร้างไฟล์ไว้ก่อน โดยยังไม่ได้เปิดหน้าในเบราว์เซอร์
 
 ตัวอย่างแนวคิด:
 
@@ -272,8 +287,9 @@ npm run start
 -> ng serve
 -> angular.json projects.[name].architect.serve
 -> buildTarget development
--> src/main.ts
--> browser เปิด localhost
+-> เครื่องมือแจ้งที่อยู่สำหรับทดสอบ
+-> ผู้ใช้เปิดที่อยู่นั้นในเบราว์เซอร์
+-> JavaScript จาก src/main.ts เริ่มทำงาน
 ```
 
 ใช้ตอน:
@@ -348,7 +364,7 @@ npm test
 4. `serve.defaultConfiguration` ใช้ development หรือ production
 5. มี SSR หรือ output พิเศษไหม
 
-คำสั่งช่วยดู:
+คำสั่งสำหรับดูรายชื่อสคริปต์กับบรรทัดที่เกี่ยวข้อง เมื่อมีเครื่องมือค้นหาข้อความ `rg` แล้ว
 
 ```bash
 npm run
@@ -372,19 +388,17 @@ rg '"build"|"serve"|"test"|"browser"|"server"|"ssr"|"defaultConfiguration"' angu
 - `public/` มักเป็น static asset ที่ copy ไปกับ build
 - ถ้า GitHub Pages asset หาย ให้ดู `base-href` และ output folder
 
-## ลองทำเอง
+## ตรวจเส้นทางโดยยังไม่เปิดเว็บ {#ลองทําเอง}
 
-เลือกหนึ่ง project ใน `angular.json` แล้วตาม `serve` ไปยัง `buildTarget` ของ configuration ที่เลือก ตรวจว่าชื่อ project และ target ตรงกับที่ตั้งใจก่อนตามไปยังไฟล์เริ่มต้นของ browser
+ดูชื่อโครงการใน `projects` แล้วอ่าน `serve.defaultConfiguration` ตัวอย่างนี้เป็น `development` เมื่อเปิด `serve.configurations.development.buildTarget` จะเห็น `library:build:development` ซึ่งบอกลำดับ โครงการ → งาน → ชุดการตั้งค่า จากนั้นดู `build.options.browser` และตรวจว่ามีค่าอื่นทับในชุดที่เลือกหรือไม่
 
-## Self-check
+## คำถามจากหน้างาน {#self-check}
 
-ลองตอบเอง:
+**เปิดเว็บได้แต่ Build สำหรับใช้งานจริงไม่ผ่าน ต้องดูอะไร** เทียบ `scripts.build` กับ `scripts.start` แล้วเปิดค่า `production` และ `development` ใน `angular.json` เช่น ชุดใช้งานจริงอาจจำกัดขนาดไฟล์จนสั่งสร้างไม่ผ่าน
 
-1. ถ้า `npm run build` fail เราควรเปิดดูไฟล์ไหนก่อน
-2. ถ้า `ng serve` เปิดคนละ port ได้ไหม และส่ง port ผ่านคำสั่งไหน
-3. ถ้าอยากรู้ว่า browser เริ่มจากไฟล์ไหน ต้องดู key อะไรใน `angular.json`
-4. `development` ต่างจาก `production` ตรงไหน
-5. SSR เพิ่มไฟล์หลักอะไรเข้ามา
+**มีคนใช้พอร์ตเดิมอยู่แล้วทำอย่างไร** ถ้า `start` ใช้ `ng serve` ให้ระบุพอร์ตว่างชั่วคราว เช่น `npm start -- --port 4301` แล้วเปิดที่อยู่ที่เครื่องมือแจ้ง โดยไม่ต้องปิดโปรแกรมของคนอื่น
+
+**ชื่อไฟล์และตัวเลือกต่างจากบทนี้แก้ทั้งหมดเลยไหม** เก็บการตั้งค่าที่ใช้งานได้ไว้ก่อน แล้วดู [หน้าที่แต่ละไฟล์](angular-config-files.md#config-by-symptom) ตามอาการที่พบ
 
 ## สรุปจำสั้น ๆ
 
@@ -395,3 +409,26 @@ build/serve/test = target
 configuration = โหมด
 main.ts = จุดเริ่ม app ฝั่ง browser
 ```
+
+<details>
+<summary>หลักฐานและรอบทบทวน</summary>
+
+Angular CLI 22 · [โครงสร้างการตั้งค่า](https://angular.dev/reference/configs/workspace-config) · [เปิดเว็บ](https://angular.dev/cli/serve) · [สร้างไฟล์](https://angular.dev/cli/build) · [ทดสอบ](https://angular.dev/cli/test)
+
+ตรวจส่วนที่อิงเครื่องมือเมื่อ 30 ธันวาคม 2026 ตัวอย่างเป็นเหตุการณ์สมมติเพื่ออ่านตาม
+
+</details>
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| วิธีใช้และตัวอย่าง | 2026-12-30 | 6 | 2027-06-30 |
+
+<!-- /workdocs-review -->
+
+</details>

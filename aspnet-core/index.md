@@ -1,31 +1,78 @@
-# ASP.NET Core Learning Hub
+---
+title: เริ่มอ่าน ASP.NET Core จากคำขอของผู้ใช้
+description: ตามนิดจากการเปิดหน้าสถานะไปถึงโค้ด C# การทดสอบอัตโนมัติ และวิธีดูว่าฐานข้อมูลพร้อมแค่ไหน
+pageClass: workdocs-lesson
+outline: 2
+---
 
-หน้านี้รวมความรู้พื้นฐานสำหรับสร้าง HTTP API ด้วย C#, .NET และ ASP.NET Core
+# เบื้องหลังการเปิดเว็บด้วย ASP.NET Core {#asp-net-core-learning-hub}
+
+> **สรุปใน 1 นาที**<br>
+> นิดดูแลเว็บห้องสมุด เธอเปิดหน้าตรวจสถานะแล้วเห็น `{"status":"ok"}` ข้อความสั้น ๆ นี้ช่วยตอบได้ว่าโปรแกรมตอบกลับตามที่ทีมกำหนด ส่วนจะยืนยันว่าฐานข้อมูลพร้อมหรือยืมหนังสือได้ด้วยหรือไม่ ต้องดูว่าโปรแกรมตรวจอะไรบ้างก่อนตอบ
 
 ## เริ่มอ่านจากตรงไหน
 
-ก่อนเริ่ม ถ้ายังไม่คุ้น HTTP อ่าน [Web Service, Web API และ REST](../backend/concepts/web-service-and-web-api.md) เพื่อดูภาพรวมก่อน
+**ถ้ามีเวลาเพียงไม่กี่นาที** เริ่มจาก [เปิดหน้าสถานะแล้วใครตอบ](foundations-and-project-structure.md#follow-health) และ [ผลทดสอบผ่านบอกอะไรได้บ้าง](integration-testing-with-xunit.md#read-test) อ่านได้โดยไม่ต้องติดตั้งโปรแกรม
+
+ถ้ายังไม่คุ้นกับ [API](../backend/concepts/web-service-and-web-api.md) ให้นึกถึงช่องทางที่เว็บใช้คุยกับโปรแกรมฝั่งเซิร์ฟเวอร์ การเปิดหน้าสถานะโดยตรงเป็นวิธีหนึ่งที่ใช้ดูคำตอบจากช่องทางนี้ได้
 
 <!-- tutorial:start -->
 
-1. [Foundations & Project Structure](foundations-and-project-structure.md) — แยก C#/.NET/ASP.NET Core, SDK/Runtime/Target Framework และตามทางเดินของคำขอ
-2. [Integration Test ด้วย xUnit และ WebApplicationFactory](integration-testing-with-xunit.md) — ตรวจการตอบกลับของ API ตั้งแต่ตั้งค่าโปรเจกต์ถึงจุดที่ยืนยันผล
+1. [พื้นฐาน C# และโครงสร้าง API](foundations-and-project-structure.md) — ตามการขอสถานะจากเบราว์เซอร์ถึงไฟล์ที่รับคำขอ
+2. [ทดสอบ API ด้วย xUnit](integration-testing-with-xunit.md) — ตรวจว่าทั้งตัวเลขกับข้อความตอบกลับถูกต้อง แม้ไม่ได้เปิดเบราว์เซอร์
+3. [อ่านผลตรวจความพร้อมของ API กับ PostgreSQL](health-checks.md) — แยกกรณีโปรแกรมยังตอบได้กับกรณีที่ติดต่อฐานข้อมูลได้
+4. [เข้าสู่ระบบและเปลี่ยนรหัสผ่าน](authentication-and-passwords.md) — ดูว่าเมื่อไรฐานยืนยันผล เมื่อไรเบราว์เซอร์ได้รับคุกกี้ใหม่ และทำไมระบบอาจตอบ 503
 
 <!-- tutorial:end -->
 
-เปิด [คำสั่ง dotnet CLI](commands.md) เมื่อต้องสร้างหรือรันโปรเจกต์ ถ้ายังไม่มีชุดทดสอบ ให้เริ่มที่ [สร้าง xUnit test project](commands.md#สร้าง-xunit-test-project) แล้วกลับไปบท Integration Test
+### เลือกอ่านจากสิ่งที่พบ
 
-อ่านประกอบเมื่อทดสอบผ่าน HTTPS: [HTTPS, TLS และ Certificate](../backend/concepts/https-tls-certificate.md) — ภาพรวมความเชื่อถือก่อน HTTP request ไปถึง Controller
+| สิ่งที่เห็น | เปิดดูตรงนี้ |
+| --- | --- |
+| เพิ่งเปิดโครงการ ไม่รู้ว่าต้องติดตั้งอะไรเพิ่ม | [ดูเครื่องมือที่มีอยู่ก่อน](commands.md#cli-first-look) |
+| เปิด API แล้วเห็น 404 | [เทียบเส้นทางในโค้ดกับที่อยู่ที่เปิด](foundations-and-project-structure.md#ลองทําเอง) |
+| ได้ 200 แต่ชุดทดสอบขึ้นสีแดง | [แยกรหัสตอบกลับกับเนื้อหา](integration-testing-with-xunit.md#read-test) |
+| ตรวจระบบผ่านแต่เว็บไม่มีหนังสือให้ดู | [ทดลองหยุดฐานหรือจำลองคำสั่งอ่านหนังสือผิด](../backend/concepts/health-check.md#health-lab) |
+| เปลี่ยนรหัสแล้วเว็บขึ้น 503 | [แยกจังหวะบันทึกกับโหลดรายการ](authentication-and-passwords.md#before-after) |
+
+ถ้าต้องการเปิดโปรเจกต์ตัวอย่างเอง ใช้ [คำสั่ง dotnet CLI](commands.md) ถ้ายังไม่มีชุดทดสอบ เริ่มที่ [สร้าง xUnit test project](commands.md#สร้าง-xunit-test-project) ส่วนกรณีเบราว์เซอร์ไม่เชื่อถือปลายทาง ให้ดู [HTTPS, TLS และ Certificate](../backend/concepts/https-tls-certificate.md) ก่อนตรวจโค้ดรับคำขอ
+
+## ทำไมตรวจผ่านแล้วจึงยังเปิดรายการไม่ได้ {#what-passed}
+
+สมมตินิดเปิดเว็บทดสอบของห้องสมุดแล้วเห็นสถานะปกติ แต่สมชายกำลังเปิดรายการยืมแล้วพบข้อผิดพลาด ให้เทียบว่าสองคนเรียกจุดไหน
+
+1. `GET /health` ในบทพื้นฐานส่งคำตอบคงที่ เพียงยืนยันว่าเส้นทางนี้รับคำขอและตอบได้
+2. `GET /health/ready` ในบทตรวจความพร้อมลองขอเลขหนึ่งจากฐานด้วย `SELECT 1` ถ้าผ่านจึงรู้ว่าติดต่อฐานได้ในขณะตรวจ
+3. การเปิดรายการยืมยังต้องตรวจบัญชี สิทธิ์ และอ่านตารางจริง ดู [คำขอรายการยืม](../backend/concepts/sequence-diagram.md#loan-sequence) หากขั้นนี้ล้มเหลว อย่าเพิ่งสรุปว่าไม่มีหนังสือที่ต้องคืน
+
+ชื่อเส้นทางและข้อมูลตอบกลับเป็นข้อตกลงของตัวอย่างแต่ละบท โครงการอื่นอาจกำหนดต่างกัน
 
 ## ภาพจำสั้น ๆ
 
 ```text
-C#           = ภาษาที่เราใช้เขียน
-.NET         = platform, runtime, libraries และเครื่องมือ
-ASP.NET Core = web framework บน .NET
-dotnet CLI   = command-line tool สำหรับสร้าง restore build test และ run
+C#           ภาษาที่ทีมใช้เขียนโปรแกรม
+.NET         เครื่องมือและส่วนที่ใช้รันโปรแกรม
+ASP.NET Core ชุดเครื่องมือบน .NET สำหรับสร้างเว็บและ API
+dotnet CLI   คำสั่งที่ใช้สร้าง ทดสอบ และเปิดโปรแกรมผ่านเทอร์มินัล
 ```
 
 ## ขอบเขตของชุดนี้
 
-ชุดนี้ปูพื้นฐาน controller-based Web API และโครงสร้าง project ก่อน ยังไม่ลง database, authentication หรือ production deployment
+ชุดนี้ปูพื้นฐานโครงสร้าง Web API การทดสอบ การตรวจการเชื่อมต่อฐานข้อมูล และการอ่านผลยืนยันตัวตนผ่านตัวอย่างการเปลี่ยนรหัสผ่าน ส่วนการสร้างฐานและการนำระบบขึ้นใช้งานจริงอยู่นอกขอบเขตของชุดนี้
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+เทียบเส้นทางกับตัวอย่าง C# ทั้งสี่บท ตรวจความหมายของจุดตรวจจาก [Health Checks ใน ASP.NET Core 10](https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/health-checks?view=aspnetcore-10.0) และขอบเขตของ [การทดสอบผ่าน TestServer](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests) ผลที่กล่าวถึงเป็นกรณีสมมติ การตรวจหน้านี้ไม่ได้รัน xUnit หรือเปิดฐานข้อมูลจริง
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| ASP.NET Core 10 และชุดทดสอบ | 2026-12-30 | 6 | 2027-06-30 |
+| ขอบเขตของผลตรวจความพร้อม | 2026-12-30 | 12 | 2027-12-30 |
+
+<!-- /workdocs-review -->
+
+</details>

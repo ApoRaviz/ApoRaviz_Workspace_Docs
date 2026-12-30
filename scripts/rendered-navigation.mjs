@@ -18,7 +18,11 @@ export function checkRenderedPage(html, route, base, section, syllabus, chapters
         + ', got ' + JSON.stringify(actual));
     }
   }
-  if (!links(sidebar, url).includes(absolute(section))) {
+  const destinations = links(sidebar, url);
+  if (!destinations.includes(absolute(route))) {
+    errors.push(route + ' sidebar: page has no entry in its own section');
+  }
+  if (!destinations.includes(absolute(section))) {
     errors.push(route + ' sidebar: missing overview ' + section);
   }
   if (chapters.length) {

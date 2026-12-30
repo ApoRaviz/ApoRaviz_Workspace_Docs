@@ -1,105 +1,79 @@
-# Cherry-pick คืออะไร
+---
+title: เอาเฉพาะงานแก้ปุ่มมาได้ไหม โดยยังไม่รวมงานอื่น
+description: เลือกการเปลี่ยนแปลงบาง Commit มาใช้กับอีกสาขา ตรวจสิ่งที่ต้องพึ่งพาและรหัสใหม่
+pageClass: workdocs-lesson
+outline: 2
+---
 
-## ภาพจำง่าย ๆ
+<div class="lesson-path">
 
-```text
-merge = ยกทั้งกล่องเข้ามา
-cherry-pick = หยิบของ 1 ชิ้นจากกล่องนั้น
-```
+[Git](../index.md) <span> / </span> [แนวคิด](index.md) <span> / </span> Cherry-pick
 
-ถ้ามี commit ดี ๆ อยู่ใน branch หนึ่ง แต่เราไม่อยาก merge ทั้ง branch ให้ใช้ cherry-pick เพื่อหยิบเฉพาะ commit นั้น
+</div>
 
-## แปลเป็นภาษาคนธรรมดา
+# เอาเฉพาะงานแก้ปุ่มมาได้ไหม โดยยังไม่รวมงานอื่น {#cherry-pick-คืออะไร}
 
-cherry-pick คือการ copy patch ของ commit ที่เลือก แล้วสร้าง commit ใหม่บน branch ปัจจุบัน
+> **สรุปใน 1 นาที**<br>
+> นิดแก้ปุ่มจองสำเร็จ แต่ในสาขานั้นยังมีงานปรับสีที่ทีมยังไม่รับ หากสองงานแยกเป็นคนละจุดบันทึกและใช้งานแยกกันได้ ทีมอาจใช้ **Cherry-pick** เพื่อนำผลของงานแก้ปุ่มมาใช้ก่อน
 
-มันไม่ได้ย้าย commit เดิมมาทั้งตัว และ hash มักไม่เหมือนเดิม
+## เลือกจากสิ่งที่อยู่ในแต่ละ Commit {#ภาพจําง่าย-ๆ}
 
-## แปลเป็น Git
+| จุดสมมติ | สิ่งที่แก้ | ต้องการในรุ่นเร่งด่วนไหม |
+|---|---|---|
+| B | แก้ข้อความใน `button.txt` | ต้องการ |
+| C | เปลี่ยนสีทั้งเว็บ | ยังไม่ต้องการ |
 
-```text
-git cherry-pick <commit> = apply the changes introduced by an existing commit
-```
+## ทำไมไม่รวมทั้งสาขา {#แปลเป็นภาษาคนธรรมดา}
 
-## ทำไม Hash เปลี่ยน
+[Merge](merge.md) รวมสายงานตามประวัติ ส่วน Cherry-pick นำความเปลี่ยนแปลงจากจุดที่เลือกมาประยุกต์กับสาขาปัจจุบัน ถ้าจุด B รวมการปรับสีไว้ด้วย การเลือก B จะพาการปรับสีนั้นมาด้วย
 
-commit hash คำนวณจากหลายอย่าง เช่น:
+## ตรวจสิ่งที่จะรับ {#แปลเป็น-git}
 
-```text
-content
-parent commit
-author/committer/time
-commit message
-```
+ในโฟลเดอร์งาน ดู `git log --oneline feature/button-label` แล้วใช้ `git show` ตามด้วยรหัสจริงของจุดที่สนใจ ตรวจทั้งสิ่งที่เพิ่มและลบ พร้อมดูว่าต้องอาศัยงานก่อนหน้าหรือไม่ [ดูวิธีดำเนินการ](../commands.md#cherry-pick)
 
-ถึง patch เหมือน commit ต้นทาง แต่ parent commit บน branch ปลายทางต่างกัน hash จึงเปลี่ยนได้
+## ทำไมรหัสเปลี่ยนได้ {#ทําไม-hash-เปลี่ยน}
 
-ตัวอย่าง:
+ตามปกติ Git จะสร้าง Commit ใหม่บนสาขาปลายทาง ที่มาของจุดบันทึก ผู้บันทึกและเวลาสามารถต่างกัน รหัสที่เรียกว่า Hash จึงอาจต่างแม้ข้อความและการแก้ปุ่มเหมือนกัน
 
-```text
-source: 2666935 Add cherry-pick practice file
-target: 2b05d8e Add cherry-pick practice file
-```
+## ถ้าต้องการหลายจุด {#เลือกหลาย-commit-ได้ไหม}
 
-message และ content เหมือนกัน แต่เป็น commit คนละตัว
+ถ้า B เพิ่มตัวช่วยอ่านภาษาและ C นำตัวช่วยนั้นมาใช้ การเลือก C อย่างเดียวอาจรวมสำเร็จแต่เปิดโปรแกรมไม่ได้ ตรวจลำดับและงานที่เกี่ยวข้องก่อน ระวังการเลือกช่วงในกราฟที่มีหลายสาขารวมกัน
 
-## เลือกหลาย Commit ได้ไหม
+## ถ้าเกิดข้อขัดแย้ง {#จุดที่มักงง}
 
-ถ้าอีก branch มี commit:
+ดู `git status` ว่าเป็น Cherry-pick จริงหรือไม่ อ่าน [วิธีตัดสินผลในไฟล์](merge-conflict.md) แล้วใช้ขั้นตอนต่อหรือยกเลิกของ Cherry-pick โดยเฉพาะ
 
-```text
-A
-B
-C
-D
-E
-```
+## อ่านต่อ {#ศัพท์ที่เกี่ยวข้อง}
 
-เลือกเฉพาะบาง commit ได้:
+[Commit](commit.md) · [Branch](branch.md) · [Merge](merge.md) · [คำสั่ง Git](../commands.md)
 
-```bash
-git cherry-pick B
-git cherry-pick D
-git cherry-pick E
-```
+## คำถามจากหน้างาน {#เช็กตัวเอง}
 
-ถ้า commit ต่อเนื่องกัน เช่น B ถึง D:
+**เลือกแล้วจะรู้ได้อย่างไรว่าสีไม่ติดมาด้วย** ตรวจ `git show --stat HEAD` และ `git show HEAD` จากจุดบันทึกใหม่ แล้วเปรียบเทียบปุ่มบนหน้าจอจำลองทั้งข้อความและสี
 
-```bash
-git cherry-pick B^..D
-```
+## จำสั้น ๆ {#จําสั้น-ๆ}
 
-ต้องระวัง dependency ระหว่าง commit:
+เลือกงานที่ใช้งานแยกได้ แล้วตรวจผลบนสาขาปลายทาง
 
-```text
-B = เพิ่ม helper
-C = ใช้ helper
-```
+<details>
+<summary>แหล่งอ้างอิงและขอบเขตที่ตรวจ</summary>
 
-ถ้า cherry-pick แค่ C โดยไม่เอา B code อาจพังหรือ conflict ได้
+ตรวจคำสั่งและข้อจำกัดกับคู่มือต้นทางเมื่อ 30 ธันวาคม 2026 ตัวอย่างเป็นสถานการณ์สมมติ อ้างอิง Git 2.48.1 บน Windows ไม่ได้รันทุกคำสั่ง
 
-## จุดที่มักงง
+[git-cherry-pick](https://git-scm.com/docs/git-cherry-pick) · [git-show](https://git-scm.com/docs/git-show) · [gitrevisions](https://git-scm.com/docs/gitrevisions)
 
-- cherry-pick ไม่ใช่ merge ทั้ง branch
-- cherry-pick สร้าง commit ใหม่บน branch ปัจจุบัน
-- hash ใหม่ไม่ใช่เรื่องผิด
-- cherry-pick commit ที่พึ่งพา commit อื่นอาจทำให้ build พัง
+</details>
 
-## ศัพท์ที่เกี่ยวข้อง
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
 
-- [Commit](commit.md)
-- [Branch](branch.md)
-- [Merge](merge.md)
-- คำสั่ง Git: [Git Commands](../commands.md)
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
 
-## เช็กตัวเอง
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| อ้างอิง Git 2.48.1 | 2026-12-30 | 6 | 2027-06-30 |
 
-- ทำไม cherry-pick แล้ว hash เปลี่ยน
-- cherry-pick เหมาะกว่า merge ตอนไหน
-- ถ้าเลือก commit กลางที่พึ่งพา commit ก่อนหน้า อาจเกิดปัญหาอะไร
+<!-- /workdocs-review -->
 
-## จำสั้น ๆ
-
-```text
-cherry-pick = copy patch ของ commit ที่เลือก แล้วสร้าง commit ใหม่บน branch ปัจจุบัน
-```
+</details>

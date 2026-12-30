@@ -1,84 +1,83 @@
-# Check Constraint คืออะไร
+---
+title: ทำไมกรอกวันคืนก่อนวันยืมไม่ได้
+description: อ่าน CHECK กับ NOT NULL จากวันยืม วันคืน และกรณีค่าว่างที่ยังผ่านกฎได้
+pageClass: workdocs-lesson
+outline: 2
+---
 
-## ภาพจำง่าย ๆ
+<div class="lesson-path">
 
-ลองนึกถึงแบบฟอร์มสมัครสมาชิกที่มีกติกา:
+[PostgreSQL](../index.md) <span> / </span> [แนวคิด](index.md) <span> / </span> Check Constraint
 
-```text
-role ต้องเป็น admin หรือ user
-ข้อความต้องยาว 1-1000 ตัวอักษร
+</div>
+
+# ทำไมกรอกวันคืนก่อนวันยืมไม่ได้ {#check-constraint-คืออะไร}
+
+> **สรุปใน 1 นาที**<br>
+> นิดลงเวลาคืนหนังสือผิดวัน โปรแกรมควรแจ้งทันทีว่าคืนก่อนยืมไม่ได้ ฐานข้อมูลช่วยบังคับกฎนี้ได้อีกชั้นด้วย **Check Constraint** หรือเงื่อนไขที่ตรวจข้อมูลในแถวเดียวกัน
+
+## อ่านใบยืมของสมชาย {#ภาพจําง่าย-ๆ}
+
+สมชายยืมเล่ม 51 วันที่ 10 เวลา 09.00 น. กำหนดให้คืนได้ตั้งแต่เวลายืม ถ้ายังไม่คืนให้เว้นวันคืนไว้เป็น `NULL` หรือไม่มีค่า
+
+<span id="แปลเป็นภาษาคนธรรมดา"></span>
+
+| เวลาคืนในวันเดียวกัน | ผลที่คาด | เหตุผล |
+|---|---|---|
+| ยังไม่มี | ผ่าน | ยังยืมอยู่ |
+| 08.30 น. | ปฏิเสธ | เวลาย้อนก่อนยืม |
+| 09.00 น. | ผ่าน | กฎนี้อนุญาตเวลาเท่ากัน |
+| 10.00 น. | ผ่าน | คืนหลังเวลายืม |
+
+## แยกกฎต้องมีค่าและกฎเปรียบเทียบ {#แปลเป็น-technical-term}
+
+<span id="ตัวอย่างสั้นที่สุด"></span>
+
+ส่วนหนึ่งของตาราง `loans` ใช้ `timestamptz` เก็บจุดเวลาที่นำมาเปรียบเทียบได้
+
+```sql
+borrowed_at timestamptz NOT NULL,
+returned_at timestamptz,
+CHECK (returned_at IS NULL OR returned_at >= borrowed_at)
 ```
 
-ถ้ากรอกนอกกติกา ระบบไม่ควรรับข้อมูลนั้นเข้า database
+- `NOT NULL` บังคับให้กรอกเวลายืม
+- `IS NULL` ระบุว่ายังไม่คืนได้ หรือ `OR` หากคืนแล้ว ต้องคืนตั้งแต่เวลายืมเป็นต้นไป
+- PostgreSQL ปฏิเสธเมื่อเงื่อนไข `CHECK` เป็นเท็จเท่านั้น ถ้าผลเป็น `NULL` ก็ผ่านได้ เช่น `CHECK (quantity > 0)` ยังยอมรับจำนวนที่ไม่ได้กรอก ต้องเพิ่ม `NOT NULL` หากบังคับกรอก
 
-## แปลเป็นภาษาคนธรรมดา
+## ทำไมต้องตรวจทั้ง API และฐานข้อมูล {#ทําไมต้องมีทั้ง-api-validation-และ-db-check}
 
-check constraint คือกติกาใน database ที่บอกว่า value ใน row ต้องผ่านเงื่อนไขที่กำหนด
+API เป็นช่องทางให้เว็บส่งข้อมูลเข้าระบบ โปรแกรมตรวจเพื่อบอกนิดว่าต้องแก้ช่องไหน ส่วนฐานบังคับกฎเดียวกันตอนบันทึก แม้วันหนึ่งมีการนำเข้าจากไฟล์ที่ข้ามหน้าจอเดิม
 
-มันเป็นด่านสุดท้ายที่ช่วยกันข้อมูลผิด แม้ backend จะมี bug หรือมี script ใส่ข้อมูลตรงเข้า database
+<span id="ใช้กับอะไรดี"></span>
 
-## แปลเป็น technical term
+**ตัวอย่างอื่น** ตรวจบทบาทด้วย `CHECK (role IN ('admin', 'user'))` หรือความยาวด้วย `CHECK (char_length(input_text) BETWEEN 1 AND 1000)` ใส่ `NOT NULL` แยกถ้าจำเป็น และกำหนดเพิ่มหากต้องปฏิเสธข้อความที่มีแต่ช่องว่าง
 
-Check constraint คือ database constraint ที่ evaluate boolean expression ต่อ row ถ้า expression ไม่เป็นจริง database จะ reject insert/update
+<span id="จุดที่มักงง"></span>
 
-## ตัวอย่างสั้นที่สุด
+## คำถามจากหน้างาน {#เช็กตัวเอง}
 
-Role ต้องเป็นหนึ่งในค่าที่ระบบรองรับ:
+**ใช้ CHECK ดูว่าเล่มนี้มีใครยืมอยู่แล้วได้ไหม** เรื่องนี้ต้องดูใบยืมหลายแถว ใช้ [ดัชนีห้ามซ้ำเฉพาะใบที่ยังไม่คืน](unique-constraint.md#one-open-loan) ส่วนการตรวจว่ามีเล่มนั้นในทะเบียนให้ใช้ [Foreign Key](foreign-key.md)
 
-```text
-CHECK (role IN ('admin', 'user'))
-```
+**วันคืนถูกต้องแล้วทำไมยังบันทึกไม่ได้** ข้อมูลอาจติดกฎอื่น ให้ตรวจชื่อข้อกำหนดที่ระบบรายงานในชุดทดสอบก่อนแก้ค่า ห้ามปิดกฎเพื่อให้บันทึกผ่าน
 
-ข้อความ input ต้องยาว 1-1000 characters:
+<span id="ศัพท์ที่เกี่ยวข้อง"></span>
+<span id="จําสั้น-ๆ"></span>
 
-```text
-CHECK (char_length(input_text) BETWEEN 1 AND 1000)
-```
+**อ่านต่อ** [การอ่านเฉพาะรายการที่ยังไม่คืน](../teach/orm-and-database-access.md#read-loans) · [สารบัญ](../index.md)
 
-## ทำไมต้องมีทั้ง API Validation และ DB Check
+เทียบกับ [PostgreSQL 18 · Check Constraints](https://www.postgresql.org/docs/18/ddl-constraints.html#DDL-CONSTRAINTS-CHECK-CONSTRAINTS) เมื่อ 30 ธันวาคม 2026 · [ชนิดข้อมูลวันเวลา](https://www.postgresql.org/docs/18/datatype-datetime.html)
 
-```text
-API validation = กันตั้งแต่ประตูหน้า
-DB check constraint = กันชั้นสุดท้าย
-```
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
 
-ถ้า backend route ลืม validate, seed script ผิด, หรือ future endpoint bypass validation, DB ยังช่วย reject ข้อมูลที่ผิดกติกาได้
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
 
-## ใช้กับอะไรดี
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| หลักการ | 2026-12-30 | 12 | 2027-12-30 |
 
-เหมาะกับกติกาที่ชัดและไม่ซับซ้อน เช่น:
+<!-- /workdocs-review -->
 
-```text
-role อยู่ในชุดค่าที่อนุญาต
-จำนวนต้องมากกว่า 0
-ข้อความต้องไม่ว่างและไม่ยาวเกิน
-วันที่สิ้นสุดต้องมากกว่าวันที่เริ่มต้น
-```
-
-ไม่เหมาะกับกติกาที่ต้องเรียก service ภายนอก หรือ business flow ซับซ้อนมาก
-
-## จุดที่มักงง
-
-- check constraint ไม่ใช่ index
-- check constraint ไม่ได้ช่วยให้ query เร็วขึ้น จุดหลักคือกันข้อมูลผิด
-- validation ที่ backend ดีแล้วก็ยังมี DB check ได้ เพราะเป็นคนละชั้นป้องกัน
-- check constraint ควรอ่านง่ายและตรงกับ business rule สำคัญ
-
-## ศัพท์ที่เกี่ยวข้อง
-
-- [Unique Constraint](unique-constraint.md)
-- [Foreign Key](foreign-key.md)
-- [PostgreSQL Learning Hub](../index.md)
-
-## เช็กตัวเอง
-
-- ทำไม `role` ควรมี check constraint
-- API validation กับ DB check constraint ต่างกันยังไง
-- check constraint ช่วยเรื่อง performance ไหม
-
-## จำสั้น ๆ
-
-```text
-Check Constraint = กันค่าผิดกติกา
-API กันประตูหน้า DB กันชั้นสุดท้าย
-```
+</details>

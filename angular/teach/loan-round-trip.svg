@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 388" role="img" aria-labelledby="title desc" font-family="Leelawadee UI, Tahoma, sans-serif">
+  <title id="title">จากปุ่มใน Angular ถึงรายการยืมของสมชาย</title>
+  <desc id="desc">เว็บส่งคำขอให้ระบบตรวจบัญชีและสิทธิ์ แล้วดึงเฉพาะรายการที่ยังไม่คืนจากฐาน เมื่อได้คำตอบหน้าเว็บจึงแสดงชื่อหนังสือ</desc>
+  <defs>
+    <marker id="go" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 6 3 0 6Z" fill="#6742ac"/></marker>
+    <marker id="back" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 6 3 0 6Z" fill="#006953"/></marker>
+  </defs>
+  <rect width="600" height="388" rx="18" fill="#f6f3fe"/>
+  <rect x="16" y="16" width="568" height="84" rx="15" fill="#fff" stroke="#bca4ee"/>
+  <rect x="16" y="155" width="568" height="78" rx="15" fill="#ede5ff" stroke="#bca4ee"/>
+  <rect x="16" y="288" width="568" height="84" rx="15" fill="#fff" stroke="#bca4ee"/>
+  <g text-anchor="middle" font-size="21" fill="#2d204f">
+    <text x="300" y="49" font-weight="bold">หน้าจอ Angular</text>
+    <text x="300" y="80">สมชายกด “รายการยืมของฉัน”</text>
+    <text x="300" y="186" font-weight="bold">API ของห้องสมุด</text>
+    <text x="300" y="216">ตรวจบัญชีและสิทธิ์ก่อนอ่านข้อมูล</text>
+    <text x="300" y="322" font-weight="bold">ฐานข้อมูล PostgreSQL</text>
+    <text x="300" y="354">เลือกเล่มที่สมชายยังไม่คืน</text>
+  </g>
+  <g stroke="#6742ac" stroke-width="3" marker-end="url(#go)"><path d="M49 100v51"/><path d="M49 233v51"/></g>
+  <g stroke="#006953" stroke-width="3" marker-end="url(#back)"><path d="M551 155v-51"/><path d="M551 288v-51"/></g>
+  <g font-size="20" font-weight="bold">
+    <text fill="#583397" x="68" y="135">1 · GET /me/loans</text>
+    <text fill="#583397" x="68" y="269">2 · ค้นด้วยรหัสสมาชิก</text>
+    <text fill="#00604b" x="532" y="269" text-anchor="end">3 · พบ 1 เล่ม</text>
+    <text fill="#00604b" x="532" y="135" text-anchor="end">4 · สวนในขวดแก้ว</text>
+  </g>
+</svg>

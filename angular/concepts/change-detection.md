@@ -1,8 +1,24 @@
-# Change Detection
+---
+title: ข้อมูลเปลี่ยนแล้วทำไมหน้าจอยังแสดงค่าเดิม
+description: ตาม Change Detection จากปุ่มโหลดรายการถึงข้อความบนหน้าจอ และแยกการรอข้อมูลออกจากการอัปเดตหน้าจอ
+pageClass: workdocs-lesson
+outline: 2
+---
 
-Change detection คือกระบวนการที่ Angular ตรวจค่าที่ Template พึ่งพา แล้วอัปเดต DOM ให้ตรงกับ state ปัจจุบัน
+<div class="lesson-path">
+
+[Angular](../index.md) <span> / </span> [แนวคิด](index.md) <span> / </span> Change Detection
+
+</div>
+
+# ข้อมูลเปลี่ยนแล้วทำไมหน้าจอยังแสดงค่าเดิม {#change-detection}
+
+> **สรุปใน 1 นาที**<br>
+> นิดทดสอบหน้าห้องสมุด กดปุ่มขอรายการแล้วโปรแกรมเปลี่ยนสถานะเป็น “กำลังโหลด” แต่ชุดทดสอบยังอ่านข้อความเดิม **Change Detection** เป็นขั้นตอนที่ Angular ตรวจค่าที่หน้าเว็บใช้แล้วอัปเดตส่วนที่เปลี่ยน
 
 ## ภาพจำ
+
+**State** คือค่าที่โปรแกรมเก็บไว้ **Template** บอกว่าใช้ค่าใดแสดงตรงไหนผ่าน [การผูกข้อมูล](data-binding.md) ส่วน **DOM** คือโครงของหน้าเว็บที่เบราว์เซอร์สร้างและชุดทดสอบอ่านได้
 
 ```text
 state เปลี่ยน
@@ -15,7 +31,7 @@ Signal เก็บข้อมูล ส่วน change detection ทำหน
 
 ## ใน Component Test
 
-Test มักควบคุมจังหวะ render ด้วย `fixture.detectChanges()`:
+ในตัวอย่างสมมติ `button` คือปุ่มที่เตรียมไว้ `compiled` คือส่วนของหน้าที่ทดสอบ และ `fixture` เป็นตัวช่วยควบคุมส่วนที่ทดสอบ ขณะรอข้อมูล หน้านี้ใช้คำว่า `Loading`
 
 ```ts
 button.click();
@@ -24,7 +40,7 @@ fixture.detectChanges();
 expect(compiled.textContent).toContain('Loading');
 ```
 
-ลำดับคือ:
+อ่านจากบนลงล่าง
 
 ```text
 action
@@ -40,6 +56,12 @@ action
 
 อ่าน flow เต็มที่ [Data Binding, UI State และ Component Test](../teach/data-binding-ui-state-and-component-testing.md)
 
+## คำถามจากหน้างาน
+
+**สั่งอัปเดตหน้าจอแล้ว ทำไมยังไม่เห็นชื่อหนังสือ** ถ้าข้อมูลยังมาไม่ถึง หน้าก็ยังแสดงสถานะรอ ให้ดูว่าการทดสอบส่ง [คำตอบจำลอง](observable.md) แล้วหรือยัง
+
+**ควรสั่ง `detectChanges()` ทุกครั้งไหม** เมื่อต้องการตรวจการอัปเดตอัตโนมัติให้รอ `await fixture.whenStable()` ตามเงื่อนไขของการทดสอบ การสั่งวาดเองทุกครั้งอาจปิดบังว่าค่าที่เปลี่ยนไม่ได้แจ้งให้ Angular รู้
+
 ## จำสั้น ๆ
 
 ```text
@@ -50,5 +72,23 @@ DOM                = ผลที่ผู้ใช้หรือ Test อ่�
 
 ## แหล่งอ้างอิง
 
+- [Angular — รอการอัปเดตเมื่อทดสอบแบบ Zoneless](https://angular.dev/guide/zoneless)
+
 - [Angular — Basics of testing components](https://angular.dev/guide/testing/components-basics)
 - [Angular — Binding dynamic text, properties and attributes](https://angular.dev/guide/templates/binding)
+
+ตรวจวิธีทดสอบกับคู่มือข้างต้นเมื่อ 30 ธันวาคม 2026 ผลเป็นตัวอย่างสมมติ
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| วิธีใช้และตัวอย่าง | 2026-12-30 | 6 | 2027-06-30 |
+
+<!-- /workdocs-review -->
+
+</details>

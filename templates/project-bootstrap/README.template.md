@@ -4,14 +4,12 @@
 
 ## What This Project Does
 
-- [[ปัญหาที่แก้]]
-- [[user หลัก]]
-- [[first usable flow]]
+- [[ผู้ใช้หลักและปัญหาที่พบ]]
+- [[การกระทำแรกที่ใช้งานได้และผลที่ควรเห็น]]
 
 ## Tech Stack
 
-- [[Angular + Tailwind / NestJS / PostgreSQL ... ตาม default ของ workspace]]
-- Node ตาม `.nvmrc`
+- [[เทคโนโลยีและเวอร์ชันที่ใช้จริง หากใช้ Node ให้ระบุไฟล์ .nvmrc]]
 
 ## Run
 
@@ -29,4 +27,4 @@ npm start
 
 ## Workspace
 
-โปรเจกต์นี้เป็น child repo ของ workspace `ApoRaviz` — กฏกลางและความรู้ตาม topic อยู่ที่ `ApoRaviz_Workspace_Docs` (`../ApoRaviz_Workspace_Docs`) ดู `AGENTS.md` สำหรับกติกาการทำงานกับ AI agents
+ดู [ข้อตกลงของโครงการ](AGENTS.md) เพื่อเปิดกฎกลางและความรู้ของ `ApoRaviz_Workspace_Docs` เมื่อไม่มีสำเนาในเครื่องให้ดู [คลังกลางบน GitHub](https://github.com/ApoRaviz/ApoRaviz_Workspace_Docs)

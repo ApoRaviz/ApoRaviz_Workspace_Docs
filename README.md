@@ -2,7 +2,7 @@
 
 ## Current Rule
 
-คลังความรู้ภาษาไทยของ ApoRaviz จัดตามหัวข้อ เพื่อเรียน ลงมือทำ และกลับมาเปิดอ้างอิง ใช้ [Workspace Rules](./WORKSPACE_RULES.md#north-star) เป็นหลักเรื่องขอบเขตและแหล่งข้อมูลกลาง
+WorkDocs เป็นผลงานหลักของ ApoRaviz ควบคู่กับซอฟต์แวร์ทุกโครงการ ค้นและอ่านบทภาษาไทยตามหัวข้อได้โดยไม่ต้องมีประวัติแชท เปิด [กฎกลาง 24 ข้อ](./WORKSPACE_RULES.md#phase-1) สำหรับงานทุก `ApoRaviz_*`
 
 ## Document Types
 
@@ -19,11 +19,11 @@
 
 ## How to Use
 
-คนที่มาเรียนเลือกจาก [คู่มือการอ่าน](./reading-guide.md) ส่วนผู้เริ่มโปรเจกต์ใช้ [Project Start Here](./PROJECT_START_HERE.md)
+คนที่มาเรียนเลือกจาก [เริ่มเรียน](./reading-guide.md) ส่วนผู้เริ่มโปรเจกต์ใช้ [อ่านก่อนเริ่มงาน](./PROJECT_START_HERE.md)
 
 ## Static Site
 
-เลือก Node ตาม `.nvmrc` และ [Baseline](./baseline.md) ก่อนรัน:
+เลือก Node ตาม `.nvmrc` และ [เวอร์ชันเครื่องมือที่แนะนำ](./baseline.md) ก่อนรัน:
 
 ```bash
 npm install
@@ -36,23 +36,24 @@ npm run docs:dev
 npm test
 npm run docs:build
 npm run docs:check-links
+npm run docs:check-quality
 ```
 
-รายละเอียดแต่ละคำสั่งและความต่างของ shell อยู่ใน [VitePress Commands](./vitepress/commands.md) วิธีเขียนบทความและเพิ่มหน้าอยู่ใน [VitePress Guide](./vitepress/)
+รายละเอียดแต่ละคำสั่งและความต่างของ shell อยู่ใน [คำสั่ง VitePress](./vitepress/commands.md) วิธีเขียนบทความและเพิ่มหน้าอยู่ใน [คู่มือดูแลเว็บเอกสาร](./vitepress/)
 
 ## Project Roles
 
-ดูขอบเขตของ repo ที่ [Workspace Rules](./WORKSPACE_RULES.md#project-roles) และสถานะโปรเจกต์ที่ [Project Registry](./WORKSPACE_PLAN.md#project-registry)
+ดูขอบเขตของ repo ที่ [กฎกลางของ ApoRaviz](./WORKSPACE_RULES.md#project-roles) และสถานะโปรเจกต์ที่ [Project Registry](./WORKSPACE_PLAN.md#project-registry)
 
 ## Ownership Rule
 
 | ข้อมูล | หน้าหลัก |
 | --- | --- |
-| ขอบเขตและกติกา workspace | [Workspace Rules](./WORKSPACE_RULES.md) |
-| ตั้งโปรเจกต์และเลือก stack | [New Project Guide](./NEW_PROJECT_GUIDE.md) |
-| เวอร์ชันเครื่องมือ | [Baseline](./baseline.md) |
-| รูปแบบการสอนและรีวิว | [Teaching Rules](./TEACHING_RULES.md) |
-| เก็บความรู้ใหม่ไว้ที่ไหน | [AI Update Rule](./AI_UPDATE_RULE.md#decision-table) |
+| ขอบเขตและกติกา workspace | [กฎกลางของ ApoRaviz](./WORKSPACE_RULES.md) |
+| ตั้งโปรเจกต์และเลือก stack | [คู่มือสร้างโปรเจกต์](./NEW_PROJECT_GUIDE.md) |
+| เวอร์ชันเครื่องมือ | [เวอร์ชันเครื่องมือที่แนะนำ](./baseline.md) |
+| รูปแบบการสอนและรีวิว | [มาตรฐานการเขียนบทเรียน](./TEACHING_RULES.md) |
+| เก็บความรู้ใหม่ไว้ที่ไหน | [กฎการบันทึกความรู้ของ AI](./AI_UPDATE_RULE.md#decision-table) |
 
 ## Rule
 
@@ -60,7 +61,7 @@ npm run docs:check-links
 
 ## Learning Capture Rule
 
-เมื่อพบความรู้ใหม่ ให้ใช้ [Decision Table](./AI_UPDATE_RULE.md#decision-table) เลือกปลายทาง แล้วเชื่อมลิงก์กลับไปยังหน้าหลักแทนการคัดลอกคำอธิบายยาวซ้ำหลายแห่ง
+ก่อนปิดงาน AI ในแต่ละโครงการต้อง [ตรวจความรู้](./AI_UPDATE_RULE.md#knowledge-check) หากคำตอบครบแล้วให้ส่งลิงก์ตรงบทเดิม หากยังขาดให้ตรวจหลักฐานและเติมที่ต้นทางตามสิทธิ์
 
 
 ## รับช่วงงาน

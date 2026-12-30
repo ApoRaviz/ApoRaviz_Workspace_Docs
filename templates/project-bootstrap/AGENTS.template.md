@@ -1,60 +1,33 @@
 # AGENTS.md
 
-คู่มือทำงานร่วมกันของ AI agents ในโปรเจกต์ `ApoRaviz_[[ProjectName]]`
+Codex, Claude และ AI ที่ทำงานใน `ApoRaviz_[[ProjectName]]` อ่านไฟล์นี้ก่อนแก้โค้ดหรือเอกสาร
 
-ไฟล์นี้เป็น shared working agreement สำหรับ Codex, Claude และ AI ตัวอื่น ให้ **อ่านไฟล์นี้ก่อนแก้ code หรือ docs เสมอ**
+## เป้าหมายโครงการ
 
-## Default Working Mode
-
-```text
-[[teach | execute]]
-```
-
-- `teach` = AI สอนระหว่างสร้าง ให้ learner ลงมือผ่าน Learning Loop + Explanation Protocol และ capture ความรู้ reusable กลับ `../ApoRaviz_Workspace_Docs`
-- `execute` = AI implement, validate และส่งมอบงานให้ครบ ถือว่า stack พื้นฐานเข้าใจแล้ว และ capture เฉพาะของใหม่จริงที่ `../ApoRaviz_Workspace_Docs` ยังไม่มี
-- `walkthrough` = follow-up เมื่อมี code/artifact แล้วและผู้ใช้ขอให้พาไล่อธิบาย ไม่ใช้เป็น Default Working Mode
-
-## Project Snapshot
-
-- ทำอะไร: [[หนึ่งบรรทัดว่าโปรเจกต์นี้แก้ปัญหาอะไร]]
-- Stack: [[ยึด default จาก ../ApoRaviz_Workspace_Docs/WORKSPACE_RULES.md — Angular + Tailwind / NestJS / PostgreSQL ฯลฯ]]
-- สถานะ: [[phase/step ปัจจุบัน]]
+- [[ผู้ใช้หลัก]] ใช้ระบบนี้เพื่อ [[ปัญหาที่ต้องแก้และผลที่ผู้ใช้ควรเห็น]]
+- [[การกระทำแรกที่ต้องใช้งานได้และวิธีตรวจผล]]
+- [[จุดที่ต้องเทียบกับของเดิมและกรณีที่อาจรายงานว่าสำเร็จแต่ผู้ใช้ยังไม่ได้ผล]]
+- [[เทคโนโลยีและข้อกำหนดเฉพาะโครงการ รวมถึงการตรวจรับ]]
 
 อ่าน [วิธีรัน](README.md) และ [คู่มือรับช่วง](docs/HANDOFF.md) แล้วตรวจ branch, HEAD และงานค้างก่อนใช้ข้อสรุปเดิม
 
-## Workspace Rule (อ่าน doc กลางเสมอ)
+## กฎร่วมของ ApoRaviz
 
-โปรเจกต์นี้เป็น child repo ของ workspace `ApoRaviz` ต้องยึดกฏกลางจาก `../ApoRaviz_Workspace_Docs` เสมอ:
+ใช้ [กฎกลาง Phase 1](../ApoRaviz_Workspace_Docs/WORKSPACE_RULES.md#phase-1) และ [ขั้นตอนตรวจความรู้ก่อนจบงาน](../ApoRaviz_Workspace_Docs/AI_UPDATE_RULE.md#knowledge-check) ทุกครั้ง ดู [แนวทางอธิบาย](../ApoRaviz_Workspace_Docs/TEACHING_RULES.md) เมื่อพาอ่านระบบหรือเขียนบทเรียน เริ่มหรือขยายโครงการตาม [ลำดับอ่าน](../ApoRaviz_Workspace_Docs/PROJECT_START_HERE.md) และ [คู่มือเริ่มโครงการ](../ApoRaviz_Workspace_Docs/NEW_PROJECT_GUIDE.md)
 
-- `../ApoRaviz_Workspace_Docs/WORKSPACE_RULES.md` = บทบาท repo + stack default + boundary (source of truth)
-- `../ApoRaviz_Workspace_Docs/AI_UPDATE_RULE.md` = ความรู้ไหนไปไหน (Decision Table)
-- `../ApoRaviz_Workspace_Docs/NEW_PROJECT_GUIDE.md` = กติกาเริ่มโปรเจกต์
-- `../ApoRaviz_Workspace_Docs/PROJECT_START_HERE.md` = ลำดับการอ่าน
-- ถ้า Default Working Mode เป็น `teach` หรือผู้ใช้ขอ `walkthrough`: `../ApoRaviz_Workspace_Docs/TEACHING_RULES.md`
+ถ้าไม่มีโฟลเดอร์ข้างเคียง ให้เปิดไฟล์ชื่อเดียวกันจาก [WorkDocs บน GitHub](https://github.com/ApoRaviz/ApoRaviz_Workspace_Docs) รุ่นที่เผยแพร่อาจต่างจากในเครื่อง หากตรวจไม่ได้ ให้ระบุข้อจำกัดและสิ่งที่ค้าง
 
-ถ้าเปิด `../ApoRaviz_Workspace_Docs` ไม่ได้ (คนละเครื่อง / CI) ให้ดู repo กลาง: https://github.com/ApoRaviz/ApoRaviz_Workspace_Docs
-
-หลักที่ห้ามลืม:
-
-- `../ApoRaviz_Workspace_Docs` = ความรู้กลางจัด**ตาม topic** (W3Schools ของ ApoRaviz)
-- ความรู้ reusable -> ซึมเข้าหน้า topic ใน `../ApoRaviz_Workspace_Docs` เป็นตัวอย่าง ไม่ทำ case study แยก
-- รายละเอียดเฉพาะโปรเจกต์ -> repo นี้ (README เป็นหลัก)
-- อย่าปล่อยความรู้ใหม่ไว้แค่ใน chat
-
-## Capture Rule (แปรผันตาม Default Working Mode)
-
-- `teach`: เจอ concept / flow / pattern ที่ใช้ซ้ำได้ -> ซึมเข้า `../ApoRaviz_Workspace_Docs` หน้า topic ที่เกี่ยวข้อง
-- `execute`: capture เฉพาะ "ของใหม่จริง" (lib ใหม่, pattern ที่ยังไม่เคยจด, gotcha, version bump) ที่เหลือถือว่า `../ApoRaviz_Workspace_Docs` มีแล้ว เปิดอ่านเอา
+อธิบายภาพรวมเป็นภาษาไทยก่อน เจาะลึกเมื่อเจ้าของถาม ไม่สอบหรือขอให้เล่ากลับ หากเจ้าของให้คุยอย่างเดียว วางแผนก่อน หรือห้ามแก้ไฟล์ ให้งดเขียนไฟล์และสรุปในคำตอบ ใช้ห้องเดิม งดสร้างห้องเรียนหรือ Page เพิ่มเพื่อบันทึกความรู้ รักษาข้อกำหนดด้านความปลอดภัยและการตรวจรับของโครงการ
 
 ## Stack & Conventions
 
-ยึด default stack จาก `../ApoRaviz_Workspace_Docs/WORKSPACE_RULES.md`:
+ปรับรายการต่อไปนี้ให้ตรงกับโครงการก่อนใช้
 
 - Frontend: Angular latest stable + Tailwind CSS (styling หลัก) + standalone components + signals + SSR เมื่อเหมาะ
 - Backend (ถ้ามี): NestJS + PostgreSQL/Supabase
 - Runtime: Node ตามเลขใน `.nvmrc` ของ repo นี้
 
-ระวัง SSR: อย่าเรียก `window` / `document` / `localStorage` ตรง ๆ ใน code ที่อาจรันฝั่ง server — ถ้าจำเป็นให้ guard ด้วย platform-safe pattern แล้วจดความรู้ที่ใช้ซ้ำได้กลับ `../ApoRaviz_Workspace_Docs`
+เมื่อใช้ SSR ให้ตรวจว่าโค้ดทำงานในเบราว์เซอร์ก่อนเรียก `window`, `document` หรือ `localStorage`
 
 ## Commands (machine-agnostic — ใช้ได้ทั้ง PC และ Mac)
 
@@ -69,15 +42,10 @@ npm run build
 npm test -- --watch=false
 ```
 
-เมื่อแก้ code ที่กระทบ runtime ให้รัน build/test ที่เกี่ยวข้องก่อนส่งต่อ
+## ก่อนจบงาน
 
-## Before Finishing
-
-- build/test รันแล้ว หรือบอกเหตุผลสั้น ๆ ว่าทำไมยังไม่ได้รัน
-- ความรู้ reusable ไม่ค้างใน chat (ตาม Capture Rule + Default Working Mode)
-- handoff ให้ agent ถัดไปเข้าใจสถานะจากไฟล์ใน repo ไม่ใช่จากความจำใน chat
-
----
-
-> ถ้า Default Working Mode = `teach` ให้เพิ่มหัวข้อด้านล่างตาม `../ApoRaviz_Workspace_Docs/TEACHING_RULES.md` และ source documents ของโปรเจกต์:
-> Learning Protocol (Learning Loop + Explanation Protocol + No Black Box), Mentor stance, role division (Claude = Designer/Reviewer, Codex = Hands-on Tutor) — ดูตัวอย่างเต็มใน `ApoRaviz_DevEng/AGENTS.md`
+1. ให้ AI ที่รับงาน [ตรวจงานเชิงรุก](../ApoRaviz_Workspace_Docs/WORKSPACE_RULES.md#proactive-review) ตามเป้าหมาย ขอบเขตตรวจรับ และความเสี่ยงของโครงการ แยกปัญหาที่ขัดเกณฑ์ออกจากข้อเสนอ ตรวจโครงสร้างและพฤติกรรมตามผลกระทบ รัน build และการทดสอบที่เกี่ยวข้อง รายงานหลักฐาน ข้อจำกัด และสิ่งที่ยังต้องตรวจรับ ปรับ `docs/HANDOFF.md` เมื่อจุดรับช่วงเปลี่ยน
+2. AI ที่รับงานนี้ตรวจความรู้ที่ใช้ซ้ำได้เอง รวมถึงงานวิเคราะห์และคำถามทั่วไป หากไม่มีให้คง WorkDocs ตามเดิม หากมีให้ค้นและอ่านก่อน เมื่อคำตอบครบให้ลิงก์บทเดิม เมื่อขาดให้เติมเฉพาะส่วนที่ยืนยันแล้วในเครื่องโดยอัตโนมัติภายในขอบเขตที่อนุญาต สร้างบทใหม่เฉพาะเมื่อไม่มีบทที่เหมาะ
+3. ใช้เฉพาะตัวอย่างที่เผยแพร่ได้ เก็บข้อมูลภายในและหลักฐานเฉพาะระบบในโครงการ ห้ามนำข้อมูลส่วนบุคคล ข้อมูลลูกค้า ความลับหรือบันทึกดิบเข้า WorkDocs
+4. เฉพาะเมื่อแก้ WorkDocs ให้รัน `npm test` → `npm run docs:build` → `npm run docs:check-links` จากราก WorkDocs และตรวจหน้าที่เปลี่ยน
+5. สรุปผลในเครื่อง สิ่งที่เผยแพร่แล้ว และงานค้าง รวมลิงก์ความรู้หรือเหตุผลที่ไม่ได้แก้ ห้ามส่งขึ้น GitHub เผยแพร่ หรือเริ่มใช้งานจริงก่อนได้รับคำสั่ง

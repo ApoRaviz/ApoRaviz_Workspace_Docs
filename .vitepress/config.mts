@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { defineConfigWithTheme, type DefaultTheme } from 'vitepress';
 import { readTopicGroups, type TopicGroup } from './topic-groups.mts';
-import { pageNavigation, sidebar } from './navigation.mts';
+import { miniSearch, renderForSearch } from './local-search.mts';
+import { parseLesson } from './reviews.mts';
+import { pageNavigation, projectGuides, sidebar } from './navigation.mts';
 
 const rewrites: Record<string, string> = {
   'AGENTS.md': 'agents.md',
@@ -17,10 +19,11 @@ const rewrites: Record<string, string> = {
 
 export default defineConfigWithTheme<DefaultTheme.Config & { topicGroups: TopicGroup[] }>({
   lang: 'th-TH',
-  title: 'ApoRaviz Workspace Docs',
+  title: 'ApoRaviz WorkDocs',
   description: 'คลังความรู้ภาษาไทยสำหรับ Angular, Node.js, Backend, Database และเครื่องมือพัฒนา',
   base: '/ApoRaviz_Workspace_Docs/',
   cleanUrls: true,
+  head: [['link', { rel: 'icon', href: '/ApoRaviz_Workspace_Docs/aporaviz-docs-logo.svg', type: 'image/svg+xml' }]],
   rewrites,
   transformPageData(page) {
     const pager = pageNavigation(page.relativePath);
@@ -28,6 +31,31 @@ export default defineConfigWithTheme<DefaultTheme.Config & { topicGroups: TopicG
   },
   markdown: {
     config(md) {
+      // Use only dated content records. Git checkout time and build time say nothing about review.
+      md.core.ruler.push('lesson-edit-date', state => {
+        const label = '<summary>วันตรวจและรอบทบทวน</summary>';
+        const block = state.tokens.find(token => token.type === 'html_block' && token.content.includes(label));
+        if (!block || !state.src.includes('<!-- workdocs-review -->')) return;
+        const { updated } = parseLesson(state.env.relativePath, state.src);
+        if (!updated) return;
+        const display = new Date(updated + 'T00:00:00Z').toLocaleDateString('th-TH-u-ca-gregory', {
+          day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Bangkok',
+        });
+        block.content = block.content.replace(label, '<summary>วันตรวจและรอบทบทวน'
+          + ' <time class="content-date" datetime="' + updated + '">แก้เนื้อหา ' + display + '</time></summary>');
+        // Markdown keeps the plain date for GitHub readers. In the site it is already in the summary.
+        const start = state.tokens.indexOf(block);
+        for (let i = start + 1; i < state.tokens.length; i++) {
+          const token = state.tokens[i];
+          if (token.type === 'table_open' || token.content.includes('<!-- /workdocs-review -->')) break;
+          if (token.type === 'inline' && token.content === 'แก้เนื้อหา ' + updated
+            && state.tokens[i - 1].type === 'paragraph_open' && state.tokens[i + 1]?.type === 'paragraph_close') {
+            state.tokens.splice(i - 1, 3);
+            break;
+          }
+        }
+      });
+
       const renderLink = md.renderer.rules.link_open!;
       md.renderer.rules.link_open = (tokens, index, options, env, renderer) => {
         const token = tokens[index];
@@ -43,29 +71,25 @@ export default defineConfigWithTheme<DefaultTheme.Config & { topicGroups: TopicG
       };
     },
   },
-  lastUpdated: true,
+  lastUpdated: false,
   srcExclude: ['templates/project-bootstrap/*.template.md', 'templates/LAB_TEMPLATE.md', 'docs/superpowers/**', 'tmp/**'],
   themeConfig: {
     logo: '/aporaviz-docs-logo.svg',
-    siteTitle: 'ApoRaviz Docs',
+    siteTitle: 'ApoRaviz WorkDocs',
     topicGroups: readTopicGroups(readFileSync('topics.md', 'utf8')),
     nav: [
       { text: 'เริ่มเรียน', link: '/reading-guide' },
       { component: 'TopicMenu' },
-      { text: 'คำสั่ง', link: '/commands' },
-      { text: 'Workspace', items: [
-        { text: 'เริ่มโปรเจกต์', link: '/project-start-here' },
-        { text: 'กติกา Workspace', link: '/workspace-rules' },
-        { text: 'Version Baseline', link: '/baseline' },
-        { text: 'ดูแลเว็บเอกสาร', link: '/vitepress/' },
-        { text: 'Claude Code', link: '/claude/' },
-      ] },
+      { text: 'รวมคำสั่ง', link: '/commands' },
+      { text: 'คู่มือโปรเจกต์', items: projectGuides },
     ],
     sidebar,
     socialLinks: [{ icon: 'github', link: 'https://github.com/ApoRaviz/ApoRaviz_Workspace_Docs' }],
     search: {
       provider: 'local',
       options: {
+        miniSearch,
+        _render: renderForSearch,
         translations: {
           button: { buttonText: 'ค้นหา', buttonAriaLabel: 'ค้นหาในคลังความรู้' },
           modal: {
@@ -82,7 +106,6 @@ export default defineConfigWithTheme<DefaultTheme.Config & { topicGroups: TopicG
       pattern: 'https://github.com/ApoRaviz/ApoRaviz_Workspace_Docs/edit/main/:path',
       text: 'เสนอแก้ไขหน้านี้บน GitHub',
     },
-    lastUpdated: { text: 'ปรับปรุงล่าสุด' },
     outline: { label: 'ในหน้านี้', level: [2, 3] },
     docFooter: { prev: 'ก่อนหน้า', next: 'ถัดไป' },
     darkModeSwitchLabel: 'เปลี่ยนธีม',

@@ -1,261 +1,111 @@
-# Node.js Commands
+---
+title: เปิด Node.js ไม่ได้ ควรตรวจด้วยคำสั่งไหนก่อน
+description: เลือกคำสั่ง Node.js และ npm ตามอาการ พร้อมแยกคำสั่งอ่านข้อมูลจากคำสั่งที่เปลี่ยนไฟล์
+pageClass: workdocs-lesson
+outline: 2
+---
 
-คำสั่งหน้านี้ใช้กับงาน Node.js ใน workspace เช่น `ApoRaviz_Tools/split-order-txt`
+<div class="lesson-path">
 
-ถ้าคำสั่งไหนมี path เฉพาะโปรเจกต์ เช่น input/output/backup ให้เก็บรายละเอียดจริงไว้ใน `docs/commands.md` ของโปรเจกต์นั้น
+[Node.js](./index.md) <span> / </span> คำสั่ง
 
-## Version Check
+</div>
+
+# เปิด Node.js ไม่ได้ ควรตรวจด้วยคำสั่งไหนก่อน {#node-js-commands}
+
+> **สรุปใน 1 นาที**<br>
+> นิดเปิดโครงการเก่าแล้วสั่งงานไม่สำเร็จ ให้เริ่มจากดูรุ่น ตำแหน่ง และรายการคำสั่งที่โครงการมี ถ้ายังไม่แน่ใจว่าคำสั่งไหนเขียนไฟล์ ให้เปิดส่วน `scripts` ใน `package.json` ก่อน
+
+## ตรวจเครื่องและโฟลเดอร์ {#version-check}
 
 ```bash
 node -v
 npm -v
-which node
-which npm
-node -p "process.versions"
+node -p "process.cwd()"
+npm run
 ```
 
-workspace นี้ยึด Node ตาม [`baseline.md`](../baseline.md) สำหรับ Angular, VitePress, Node CLI และ backend
+สองคำสั่งแรกควรเห็นเลขรุ่น บรรทัดสามแสดงโฟลเดอร์ปัจจุบัน ส่วน `npm run` ที่ไม่ตามด้วยชื่อสคริปต์แสดงงานที่มีให้เรียก หาก PowerShell ปิดกั้น `npm.ps1` และมี `npm.cmd` ที่ทีมอนุญาต ให้ใช้ `npm.cmd -v` ตรวจรุ่นได้ ดู [เทียบ Node กับ npm](teach/06-node-npm-version-check.md#which-node)
 
-`node -v` และ `npm -v` ใช้ดู version ส่วน `which node` และ `which npm` ใช้ดูว่า command ทั้งสองมาจาก Node installation ชุดเดียวกันหรือไม่
-
-อ่าน flow เต็ม: [Node And npm Version Check](teach/06-node-npm-version-check.md)
-
-ถ้าใช้ `nvm` และ shell หลุดไป Node version เก่า ให้สลับกลับมา Node 24:
+## โปรแกรมได้รับตัวแปรไหม {#environment-variables}
 
 ```bash
-nvm use 24
-node -v
-npm -v
-which node
-which npm
+node -p "Boolean(process.env.ORDER_GROUP)"
 ```
 
-คาดหวังให้ `node` และ `npm` ชี้ไป Node version เดียวกันตาม [`baseline.md`](../baseline.md)
+`true` บอกว่ามีข้อความที่ไม่ว่าง ยังไม่ได้บอกว่าถูกสาขา อย่าพิมพ์รายการตัวแปรทั้งหมดลงแชท ดู [การส่งค่าให้โปรแกรม](concepts/environment-variable.md)
 
-ถ้า shell ชี้ไป Node เก่า ให้เลือก version (machine-agnostic):
+## โหลดไฟล์ค่าตัวอย่าง {#local-env-files}
+
+เฉพาะเมื่อสร้างไฟล์ทดลองที่มี `ORDER_GROUP=A` เองแล้ว และอยู่ในโฟลเดอร์เดียวกัน
 
 ```bash
-# macOS:   nvm use            (อ่าน .nvmrc)
-# Windows: nvm use <version>  (nvm-windows ไม่อ่าน .nvmrc)
-node -v
+node --env-file=demo.env -p "process.env.ORDER_GROUP === 'A'"
 ```
 
-อ่าน concept:
+คาดว่าได้ `true` หากไม่มีค่าอื่นมาก่อน [ตรวจกรณีโหลดแล้วค่าไม่เปลี่ยน](concepts/dotenv-file.md#env-priority)
 
-- [Environment Variable](concepts/environment-variable.md)
+## ติดตั้งเมื่อจำเป็น {#install}
 
-## Environment Variables
+| คำสั่ง | ใช้เมื่อ | ผลต่อเครื่อง |
+|---|---|---|
+| `npm ci` | ต้องการติดตั้งจากไฟล์ล็อกที่ตรงกับโครงการ | ลบ `node_modules` ที่มีอยู่ก่อนติดตั้งใหม่ หากไฟล์ล็อกไม่ตรงจะไม่ปรับให้เอง |
+| `npm install` | ต้องการจัดการแพ็กเกจในขั้นพัฒนา | อาจเปลี่ยนไฟล์ล็อกและแพ็กเกจในเครื่อง |
 
-ดูค่า environment variable ที่มีอยู่ใน shell:
+ทั้งสองคำสั่งอาจเรียกสคริปต์ระหว่างติดตั้ง ให้ตรวจแหล่งที่มาและงานค้างก่อนใช้ อย่าติดตั้งเพื่อแก้ปัญหาอยู่ผิดโฟลเดอร์
+
+## สร้างโปรแกรมจาก TypeScript {#build-typescript}
+
+`npm run build` เรียกสคริปต์ชื่อ build หากกำหนดไว้ ตรวจคำสั่งและโฟลเดอร์ปลายทางในโครงการนั้นก่อน ตัวอย่าง WorkDocs ใช้ [docs:build](../vitepress/commands.md#build) เป็นชื่อเฉพาะ
+
+## เปิดงาน CLI {#run-cli}
+
+ตัวอย่างที่แยกจากระบบจริง ใช้โค้ดจาก [บทเลือกสาขา](teach/01-cli-file-processing.md) หรือ [บทอ่านคำสั่ง](teach/03-cli-arguments-and-errors.md)
 
 ```bash
-printenv HOME
-printenv PATH
+node file-processing.mjs
+node options.mjs "order 1.txt" --output result
 ```
 
-อ่านค่าเดียวกันผ่าน Node.js:
+คำสั่งแรกควรเห็น apple ส่วนบรรทัดที่สองเพียงแสดงตัวเลือก ถ้าต้องการเรียกผ่าน `npm run start -- ...` ให้ตรวจว่าสคริปต์ start ทำอะไรจริงก่อน
 
-```bash
-node -p "process.env.HOME"
-node -p "process.env.PATH"
-```
+## ตรวจงานด้วยข้อมูลทดลอง {#test}
 
-ตรวจว่า `PATH` พา shell ไปเจอ `node` ตัวไหน:
+`node --test files.test.mjs` รันไฟล์ทดสอบที่ระบุ ดู [ตัวอย่างทดสอบไฟล์ชั่วคราว](teach/05-node-test-temp-files.md) ส่วน `npm test` เรียกสิ่งที่ทีมกำหนด ตรวจว่าตัวทดสอบไม่ชี้บริการจริง
 
-```bash
-which node
-node -v
-```
+## หาไฟล์สำคัญ {#search-useful-files}
 
-ถ้าอยากให้ shell ใช้ Node ตาม baseline ของ workspace:
+เปิด `package.json` ในตัวแก้โค้ด ดู `engines` และ `scripts` ก่อน หากมี ripgrep อยู่แล้ว ใช้ `rg -n "process.argv|createReadStream" src` จากโครงการที่มี `src/` เพื่อหาจุดรับคำสั่งและจุดอ่านไฟล์ ระวังข้อมูลส่วนตัวในผลที่จะแชร์
 
-```bash
-nvm use 24
-which node
-node -v
-```
+## คำถามจากหน้างาน {#debug-flow-แบบเร็ว}
 
-จำสั้น ๆ:
+**เห็น Missing script แปลว่าต้องลงแพ็กเกจใหม่ไหม** ตรวจชื่อจาก `npm run` ก่อน อาจเปิดคนละโฟลเดอร์หรือใช้ชื่อสคริปต์ของอีกโครงการ
 
-```text
-printenv HOME            = shell อ่าน env
-node -p "process.env.X"  = Node.js อ่าน env
-PATH                     = env ที่ช่วย shell หา command
-nvm use                  = เปลี่ยน PATH ของ shell รอบนั้น
-```
+**เจอ ENOENT ทั้งที่เห็นไฟล์อยู่** ตรวจโฟลเดอร์ปัจจุบัน ชื่อเต็ม และเครื่องหมายคำพูดรอบชื่อที่มีช่องว่าง
 
-อ่าน concept:
+## จำสั้น ๆ {#สรุปจําสั้น-ๆ}
 
-- [Environment Variable](concepts/environment-variable.md)
-- [Secret](concepts/secret.md)
+ดูรุ่น → ดูตำแหน่ง → อ่านสคริปต์ → เลือกคำสั่งเท่าที่ต้องใช้
 
-## Local .env Files
+<details>
+<summary>แหล่งอ้างอิงและขอบเขตการตรวจ</summary>
 
-เช็กก่อนว่า `.gitignore` มี rule กัน `.env` หรือยัง:
+ตรวจคำสั่งดูรุ่นกับ Node.js 24.16.0 และ npm 11.13.0 ตรวจผลการติดตั้งจากคู่มือโดยไม่ติดตั้งใหม่ เมื่อ 30 ธันวาคม 2026
 
-```bash
-grep -n '^\\.env' .gitignore
-```
+[Node CLI](https://nodejs.org/api/cli.html) · [npm ci](https://docs.npmjs.com/cli/v11/commands/npm-ci/) · [npm run](https://docs.npmjs.com/cli/v11/commands/npm-run/)
 
-ตัวอย่าง rule ที่ควรมี:
+</details>
 
-```text
-# Environment files
-.env
-.env.*
-!.env.example
-```
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
 
-สร้างไฟล์ `.env` เปล่า:
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
 
-```bash
-touch .env
-```
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| อ้างอิง Node.js 24.16.0 | 2026-12-30 | 6 | 2027-06-30 |
 
-สร้าง `.env` จาก template:
+<!-- /workdocs-review -->
 
-```bash
-cp .env.example .env
-```
-
-ตรวจว่า `.env` มีอยู่จริง:
-
-```bash
-ls -la .env .env.example
-```
-
-ถาม Git ว่า `.env` ถูก ignore ด้วย rule ไหน:
-
-```bash
-git check-ignore -v .env
-```
-
-ตรวจว่า `.env.example` ถูกยกเว้นจาก ignore rule:
-
-```bash
-git check-ignore -v .env.example
-```
-
-ดู status ก่อน commit:
-
-```bash
-git status --short
-```
-
-ควรเห็นเฉพาะไฟล์ที่ commit ได้:
-
-```text
- M .gitignore
-?? .env.example
-```
-
-หลัง stage แล้วดู staged diff:
-
-```bash
-git add .gitignore .env.example
-git diff --cached -- .gitignore .env.example
-```
-
-จำสั้น ๆ:
-
-```text
-.env = local secret/config ห้าม commit
-.env.example = template ไม่มีค่าจริง commit ได้
-git check-ignore -v = ตรวจว่า ignore จาก rule ไหน
-```
-
-อ่าน concept:
-
-- [.env File](concepts/dotenv-file.md)
-- [Secret](concepts/secret.md)
-- [Git .gitignore](../git/concepts/gitignore.md)
-
-## Install
-
-```bash
-npm install
-npm ci
-```
-
-จำสั้น ๆ:
-
-```text
-npm install = ใช้ตอนพัฒนาและเพิ่ม dependency
-npm ci      = ใช้ install ตาม package-lock.json แบบตรงที่สุด
-```
-
-## Build TypeScript
-
-```bash
-npm run build
-npx tsc
-```
-
-ใช้เมื่อต้องการแปลง TypeScript ใน `src/` เป็น JavaScript ใน `dist/`
-
-## Run CLI
-
-รูปแบบทั่วไป:
-
-```bash
-npm run start
-npm run start -- input/order.txt
-npm run start -- input/order.txt --output output --backup backup
-npm run start -- input/order.txt --no-backup
-```
-
-เครื่องหมาย `--` หลัง script สำคัญ เพราะเป็นตัวบอก npm ว่า argument ต่อจากนี้ให้ส่งเข้าโปรแกรมของเรา
-
-```text
-npm run start -- input/order.txt
-                  ^^^^^^^^^^^^^^^
-                  ส่งเข้า process.argv ของ Node app
-```
-
-## Test
-
-```bash
-npm test
-npm run test
-```
-
-ถ้าใช้ `node:test` โดยตรง:
-
-```bash
-node --test
-node --test dist/**/*.test.js
-```
-
-## Search Useful Files
-
-```bash
-rg --files
-rg "process.argv|createReadStream|createWriteStream|node:test|assert" src test
-```
-
-ใช้ตอนอยากรู้ว่าโปรเจกต์มี CLI args, stream, writer หรือ test อยู่ตรงไหน
-
-## Debug Flow แบบเร็ว
-
-```text
-package.json scripts
--> src/index.ts
--> parse CLI arguments
--> call core function
--> read input
--> write output
--> move backup when success
-```
-
-ถ้าโปรแกรม fail:
-
-1. ดู error message ว่าเป็น input format หรือ file system
-2. ดูว่า input file ยังอยู่ที่เดิมไหม
-3. ดูว่า output ถูกเขียนค้างไว้หรือไม่
-4. รัน test เฉพาะ logic ที่เกี่ยวข้อง
-
-## สรุปจำสั้น ๆ
-
-```text
-Node.js CLI = package.json script + process.argv + fs/stream + test
-```
+</details>

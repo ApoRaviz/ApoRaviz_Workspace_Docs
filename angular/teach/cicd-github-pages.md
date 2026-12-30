@@ -1,12 +1,34 @@
-# CI/CD และ GitHub Pages
+---
+title: เปิดเว็บบน GitHub Pages ได้ แต่ภาพกับสีหาย
+description: ไล่จาก 404 ในเบราว์เซอร์ไปยัง base href และโฟลเดอร์ที่ส่งขึ้น GitHub Pages สำหรับ Angular
+pageClass: workdocs-lesson
+outline: 2
+---
 
-เปิดหน้าแรกได้แต่ JavaScript กับ CSS ขึ้น 404 หลัง deploy ไป GitHub Pages ต้องตรวจอะไรบ้าง ลองตามไฟล์ตั้งแต่คำสั่ง build จนถึงตำแหน่งที่เบราว์เซอร์เรียกใช้
+<div class="lesson-path">
+
+[Angular](../index.md) <span> / </span> [บทเรียน](index.md) <span> / </span> CI/CD และ GitHub Pages
+
+</div>
+
+# เปิดเว็บบน GitHub Pages ได้ แต่ภาพกับสีหาย {#ci-cd-และ-github-pages}
+
+> **สรุปใน 1 นาที**<br>
+> นิดเปิดหน้าแนะนำห้องสมุดแล้วเห็นตัวหนังสือแต่ปุ่มกดไม่ได้ ถ้าเบราว์เซอร์ขอไฟล์โปรแกรมหรือรูปแบบแล้วได้รหัส 404 แปลว่าไม่พบไฟล์ตามที่อยู่ที่ขอ ให้เทียบ URL ที่ขอ กับตำแหน่งไฟล์ที่ทีมเตรียมไว้ก่อนเผยแพร่รอบใหม่
+
+## จากหน้าที่เห็นย้อนกลับไปยังไฟล์ {#missing-assets}
+
+สมมติว่าหน้าแนะนำอยู่ใต้ `/DemoApp/` และไฟล์ที่สร้างชื่อ `main.js` เว็บนี้ส่งไฟล์สาธารณะที่เตรียมไว้แล้วเท่านั้น
+
+1. ดูแท็บ Network ในเครื่องมือเบราว์เซอร์ หากคำขอที่ล้มเหลวเป็น `/main.js` ทั้งที่ไฟล์อยู่ใน `/DemoApp/main.js` ให้ตรวจ [ฐาน URL](#github-pages-base-href) และดูว่ามีการเขียนที่อยู่ขึ้นต้นด้วย `/` ไว้เองหรือไม่
+2. ถ้าขอถูกที่แล้วแต่ยังหาไม่เจอ ให้ตรวจ [ชุดไฟล์ที่ส่งขึ้นเว็บ](#artifact) เทียบทั้งตัวพิมพ์เล็กใหญ่และชื่อจริงหลัง Build ซึ่งอาจมีรหัสต่อท้ายชื่อ
+3. ถ้าโหลดไฟล์ครบ แต่เฉพาะรายการยืมหาย ให้ตรวจ [คำขอข้อมูล](http-client-and-http-testing.md#loan-request) แยกต่างหาก เว็บที่ส่งไฟล์ได้ยังบอกไม่ได้ว่าบริการข้อมูลพร้อมใช้
 
 ใช้โปรเจกต์ Angular ที่มี `package-lock.json` และสร้างหน้าแบบ static ได้ เริ่มที่โฟลเดอร์ที่มี `package.json` ตรวจด้วย `npm run` ก่อนว่า `test` เรียก `ng test` และ `build` เรียก `ng build` หรือไม่ ถ้าใช้เครื่องมืออื่นให้เลือกตัวเลือกตามสคริปต์นั้น
 
 ## CI/CD คืออะไร
 
-`CI` คือการตรวจ code อัตโนมัติ เช่น install, test, build
+`CI` หรือ Continuous Integration ให้ระบบตรวจงานที่นำมารวมกันอัตโนมัติ เช่น ติดตั้งแพ็กเกจ ทดสอบ และสร้างไฟล์เว็บ
 
 ```text
 push code
@@ -15,7 +37,7 @@ push code
 -> npm run build
 ```
 
-`CD` คือการ deploy หลังผ่านการตรวจ
+`CD` ในตัวอย่างนี้คือขั้นส่งมอบงานที่ผ่านการตรวจไปยังเว็บ อาจตั้งให้รออนุมัติก่อนเผยแพร่ได้
 
 ```text
 build ผ่าน
@@ -25,7 +47,7 @@ build ผ่าน
 
 ## GitHub Actions
 
-workflow อยู่ใน:
+GitHub Actions อ่านไฟล์ลำดับงานหรือ workflow จากโฟลเดอร์นี้
 
 ```text
 .github/workflows/
@@ -77,7 +99,7 @@ npm run build -- --configuration production --base-href /DemoApp/
 
 ## Artifact/
 
-artifact คือ output ที่พร้อม deploy
+Artifact คือชุดไฟล์ผลลัพธ์ที่ระบบเก็บไว้ส่งต่อไปยังขั้นเผยแพร่
 
 Angular SSR/static output มักอยู่ที่:
 
@@ -91,7 +113,7 @@ dist/<AngularProjectName>/browser
 
 ```yaml
 - name: Upload Pages artifact
-  uses: actions/upload-pages-artifact@v3
+  uses: actions/upload-pages-artifact@v4
   with:
     path: dist/demo-app/browser
 ```
@@ -109,7 +131,7 @@ permissions:
   contents: read
 ```
 
-Deploy GitHub Pages:
+จำกัดสิทธิ์เขียนเฉพาะงานเผยแพร่ที่ได้รับอนุญาต โดย `pages` ใช้เผยแพร่และ `id-token` ใช้ขอหลักฐานระบุตัวงาน ตัวอย่างแสดงเฉพาะสิทธิ์ ไม่ใช่ไฟล์ workflow ทั้งชุด
 
 ```yaml
 permissions:
@@ -118,7 +140,7 @@ permissions:
   id-token: write
 ```
 
-## Command ที่ควรเรียนรู้
+## ดูขั้นตอนที่โครงการใช้จริง {#command-ที่ควรเรียนรู้}
 
 ```bash
 npm run
@@ -129,15 +151,39 @@ npm pkg get scripts
 
 ถ้าใช้ GitHub CLI ที่ติดตั้งและเข้าสู่ระบบแล้ว ดู workflow ด้วย `gh workflow list` ดูประวัติด้วย `gh run list` และติดตามงานด้วย `gh run watch`
 
-## ลองทำเอง
+## ตรวจตัวอย่างโดยไม่เผยแพร่ {#ลองทําเอง}
 
-เปลี่ยนโจทย์เป็น `https://example.github.io/Catalog/` เตรียมคำสั่ง build โดยยังไม่ deploy แล้วเทียบผลที่คาดใน HTML กับคำตอบด้านล่าง
+สมมติว่าย้ายเว็บไป `https://example.github.io/Catalog/` ถ้าใช้สคริปต์เดิม ตัวเลือกต้องเปลี่ยนเป็น `--base-href /Catalog/` เปิดไฟล์ HTML ที่สร้างไว้แล้วควรเห็น `<base href="/Catalog/">` ตรวจไฟล์ที่ถูกอ้างอิงด้วย โดยไม่ต้องส่งชุดไฟล์ไปยัง GitHub
 
-## เช็กตัวเอง
+## คำถามจากหน้างาน {#เช็กตัวเอง}
 
-- ฐาน URL ที่ควรได้คืออะไร ลองตรวจว่าคำสั่งลงท้ายด้วย `--base-href /Catalog/` และ HTML มีค่าเดียวกัน
-- ถ้า artifact เปิดมาเจอโฟลเดอร์ `browser` ก่อนเจอ `index.html` ต้องปรับตรงไหน ให้ชี้ `path` ไปที่โฟลเดอร์ที่มีหน้าแรกโดยตรง
+**ไฟล์ทั้งหมดอยู่ในโฟลเดอร์ browser อีกชั้น จะเกิดอะไรขึ้น** ถ้าอัปโหลดชั้นแม่ หน้าแรกอาจอยู่ลึกกว่าตำแหน่งที่ระบบหา ให้ระบุโฟลเดอร์ที่มี `index.html` โดยตรงในขั้นอัปโหลด
+
+**ทำไมเปลี่ยนฐาน URL แล้วรูปยังไม่ขึ้น** ที่อยู่ `/cover.jpg` เริ่มจากรากของโดเมนเสมอ ไฟล์ที่ใช้ฐานของหน้าในตัวอย่างนี้ควรอ้างแบบสัมพัทธ์ เช่น `cover.jpg` และอยู่ในชุดไฟล์จริง
 
 ## จำสั้น ๆ
 
 ตรวจสคริปต์ → ทดสอบ → build ตาม URL จริง → ตรวจหน้าแรกและ assets → ส่ง artifact เมื่อได้รับอนุญาต
+
+<details>
+<summary>หลักฐานและรอบทบทวน</summary>
+
+[GitHub Pages และสิทธิ์ของงาน](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) · [Angular CLI Build](https://angular.dev/cli/build) · [Angular CLI Test](https://angular.dev/cli/test)
+
+ตรวจส่วนที่อิงเครื่องมือเมื่อ 30 ธันวาคม 2026 ตัวอย่างใช้ Angular 22 ไม่ได้รันงานบน GitHub หรือเผยแพร่เว็บ
+
+</details>
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| วิธีใช้และตัวอย่าง | 2026-12-30 | 6 | 2027-06-30 |
+
+<!-- /workdocs-review -->
+
+</details>

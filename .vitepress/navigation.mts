@@ -2,21 +2,53 @@ import type { DefaultTheme } from 'vitepress';
 
 import { lessonPager, tutorials } from './learning-paths.mts';
 
+function topicGroup(text: string, items: DefaultTheme.SidebarItem[]): DefaultTheme.SidebarItem {
+  return { text, collapsed: true, items };
+}
+
 function tutorial(section: string): DefaultTheme.SidebarItem {
   const items = tutorials.get(section);
   if (!items) throw new Error('No tutorial defined for ' + section);
-  return { text: 'บทเรียนตามลำดับ', collapsed: false, items };
+  return { text: 'บทเรียนตามลำดับ', collapsed: true, items };
 }
 
 // Keep the library switcher visible without repeating unrelated lesson trees.
 const library: DefaultTheme.SidebarItem = {
   text: 'ห้องสมุดความรู้',
   items: [
-    { text: 'เลือกหัวข้อ', link: '/topics' },
-    { text: 'เริ่มเรียนอย่างไร', link: '/reading-guide' },
-    { text: 'ค้นคำสั่ง', link: '/commands' }
+    { text: 'หมวดความรู้', link: '/topics' },
+    { text: 'เริ่มเรียน', link: '/reading-guide' },
+    { text: 'รวมคำสั่ง', link: '/commands' }
   ]
 };
+
+export const projectGuides = [
+  {
+    text: 'เริ่มโปรเจกต์',
+    items: [
+      { text: 'อ่านก่อนเริ่มงาน', link: '/project-start-here' },
+      { text: 'คู่มือสร้างโปรเจกต์', link: '/new-project-guide' },
+      { text: 'เวอร์ชันเครื่องมือที่แนะนำ', link: '/baseline' }
+    ]
+  },
+  {
+    text: 'กฎและมาตรฐาน',
+    items: [
+      { text: 'กฎกลางของ ApoRaviz', link: '/workspace-rules' },
+      { text: 'มาตรฐานการเขียนบทเรียน', link: '/teaching-rules' },
+      { text: 'กฎการบันทึกความรู้ของ AI', link: '/ai-update-rule' }
+    ]
+  },
+  {
+    text: 'แผนงานและการดูแล',
+    items: [
+      { text: 'แผนงานของ ApoRaviz', link: '/workspace-plan' },
+      { text: 'รอบตรวจความรู้', link: '/reviews' },
+      { text: 'คู่มือดูแลเว็บเอกสาร', link: '/vitepress/' },
+      { text: 'Claude Code', link: '/claude/' }
+    ]
+  }
+];
 
 export const sidebar: DefaultTheme.Sidebar = {
   "/angular/": [library,
@@ -27,35 +59,37 @@ export const sidebar: DefaultTheme.Sidebar = {
         { text: 'สารบัญบทเรียน', link: '/angular/teach/' },
         tutorial('/angular/'),
         { text: 'ทบทวนเร็ว', link: '/angular/memory-aids' },
+        { text: 'แนวคิดทั้งหมด', link: '/angular/concepts/' },
+        topicGroup('ภาษาและการตั้งค่า', [
+          { text: 'TypeScript', link: '/angular/concepts/typescript' },
+          { text: 'Generics ใน TypeScript', link: '/angular/concepts/typescript-generics' },
+          { text: 'ไฟล์ตั้งค่า Environment', link: '/angular/concepts/environment-files' }
+        ]),
+        topicGroup('หน้าจอและฟอร์ม', [
+          { text: 'ร่างหน้าจอ (Wireframe)', link: '/angular/concepts/wireframe' },
+          { text: 'ผูกข้อมูล (Data Binding)', link: '/angular/concepts/data-binding' },
+          { text: 'ข้อมูลจากช่องกรอกไปที่ไหน', link: '/angular/concepts/form-input-data-flow' },
+          { text: 'รับและส่งข้อมูลด้วย input() และ output()', link: '/angular/concepts/input-output' },
+          { text: 'ViewEncapsulation', link: '/angular/concepts/view-encapsulation' }
+        ]),
+        topicGroup('สถานะและบริการ', [
+          { text: 'Signal', link: '/angular/concepts/signal' },
+          { text: 'Computed', link: '/angular/concepts/computed' },
+          { text: 'Observable', link: '/angular/concepts/observable' },
+          { text: 'inject()', link: '/angular/concepts/inject' },
+          { text: 'HttpClient', link: '/angular/concepts/http-client' }
+        ]),
+        topicGroup('การแสดงผลและ SSR', [
+          { text: 'Change Detection', link: '/angular/concepts/change-detection' },
+          { text: 'ตรวจสภาพแวดล้อมก่อนใช้ Browser API', link: '/angular/concepts/ssr-browser-guard' },
+          { text: 'Hydration', link: '/angular/concepts/hydration' }
+        ]),
         {
-          text: 'เข้าใจแนวคิด',
-          collapsed: true,
-          items: [
-            { text: 'แนวคิดทั้งหมด', link: '/angular/concepts/' },
-            { text: 'TypeScript', link: '/angular/concepts/typescript' },
-            { text: 'TypeScript Generic', link: '/angular/concepts/typescript-generics' },
-            { text: 'HttpClient', link: '/angular/concepts/http-client' },
-            { text: 'Observable', link: '/angular/concepts/observable' },
-            { text: 'Environment Files', link: '/angular/concepts/environment-files' },
-            { text: 'Data Binding', link: '/angular/concepts/data-binding' },
-            { text: 'Change Detection', link: '/angular/concepts/change-detection' },
-            { text: 'Signal', link: '/angular/concepts/signal' },
-            { text: 'Computed', link: '/angular/concepts/computed' },
-            { text: 'Form Input Data Flow', link: '/angular/concepts/form-input-data-flow' },
-            { text: 'input() and output()', link: '/angular/concepts/input-output' },
-            { text: 'inject()', link: '/angular/concepts/inject' },
-            { text: 'SSR Browser Guard', link: '/angular/concepts/ssr-browser-guard' },
-            { text: 'Hydration', link: '/angular/concepts/hydration' },
-            { text: 'ViewEncapsulation', link: '/angular/concepts/view-encapsulation' },
-            { text: 'Wireframe', link: '/angular/concepts/wireframe' }
-          ]
-        },
-        {
-          text: 'เปิดอ้างอิง',
+          text: 'เอกสารอ้างอิง',
           collapsed: true,
           items: [
             { text: 'Tailwind CSS', link: '/angular/tailwind/' },
-            { text: 'Angular Commands', link: '/angular/commands' }
+            { text: 'คำสั่ง Angular และ Tailwind', link: '/angular/commands' }
           ]
         }
       ]
@@ -67,23 +101,30 @@ export const sidebar: DefaultTheme.Sidebar = {
       items: [
         { text: 'ภาพรวม', link: '/backend/' },
         { text: 'ทบทวนเร็ว', link: '/backend/memory-aids' },
+        { text: 'แนวคิดทั้งหมด', link: '/backend/concepts/' },
+        topicGroup('พื้นฐานและการออกแบบ API', [
+          { text: 'Web Service, Web API และ REST', link: '/backend/concepts/web-service-and-web-api' },
+          { text: 'ข้อตกลงของ API (API Contract)', link: '/backend/concepts/api-contract' },
+          { text: 'ตรวจความพร้อม (Health Check)', link: '/backend/concepts/health-check' }
+        ]),
+        topicGroup('การยืนยันตัวตน', [
+          { text: 'เข้าสู่ระบบ (Authentication)', link: '/backend/concepts/authentication' },
+          { text: 'Session และ Cookie', link: '/backend/concepts/session-cookie' },
+          { text: 'การเก็บรหัสผ่านด้วย Hash', link: '/backend/concepts/password-hashing' }
+        ]),
+        topicGroup('ความปลอดภัย', [
+          { text: 'CORS', link: '/backend/concepts/cors' },
+          { text: 'จำกัดคำขอ (Rate Limiting)', link: '/backend/concepts/rate-limiting' },
+          { text: 'การเพิ่มสิทธิ์เกินกำหนด', link: '/backend/concepts/privilege-escalation' },
+          { text: 'HTTPS, TLS และใบรับรอง', link: '/backend/concepts/https-tls-certificate' }
+        ]),
+        topicGroup('การออกแบบระบบ', [
+          { text: 'ลำดับการทำงาน (Sequence Diagram)', link: '/backend/concepts/sequence-diagram' },
+          { text: 'ทำรายการพร้อมกัน (Race Condition)', link: '/backend/concepts/race-condition' },
+          { text: 'หลายโปรเจกต์ใน Monorepo', link: '/backend/concepts/monorepo' }
+        ]),
         {
-          text: 'เข้าใจแนวคิด',
-          collapsed: true,
-          items: [
-            { text: 'แนวคิดทั้งหมด', link: '/backend/concepts/' },
-            { text: 'API Contract', link: '/backend/concepts/api-contract' },
-            { text: 'CORS', link: '/backend/concepts/cors' },
-            { text: 'Privilege Escalation', link: '/backend/concepts/privilege-escalation' },
-            { text: 'Sequence Diagram', link: '/backend/concepts/sequence-diagram' },
-            { text: 'Race Condition', link: '/backend/concepts/race-condition' },
-            { text: 'Monorepo', link: '/backend/concepts/monorepo' },
-            { text: 'Web Service, Web API และ REST', link: '/backend/concepts/web-service-and-web-api' },
-            { text: 'HTTPS, TLS & Certificate', link: '/backend/concepts/https-tls-certificate' }
-          ]
-        },
-        {
-          text: 'Integrations',
+          text: 'การเชื่อมต่อระบบ',
           collapsed: true,
           items: [
             { text: 'Fastify', link: '/backend/fastify' },
@@ -91,7 +132,8 @@ export const sidebar: DefaultTheme.Sidebar = {
           ]
         },
         {
-          text: 'เลือก Framework',
+          text: 'เทคโนโลยี Backend',
+          collapsed: true,
           items: [
             { text: 'Node.js', link: '/nodejs/' },
             { text: 'NestJS', link: '/nestjs/' },
@@ -107,15 +149,15 @@ export const sidebar: DefaultTheme.Sidebar = {
       items: [
         { text: 'ภาพรวม', link: '/nodejs/' },
         tutorial('/nodejs/'),
-        { text: 'คำสั่ง', link: '/nodejs/commands' },
+        { text: 'คำสั่ง Node.js', link: '/nodejs/commands' },
         {
           text: 'เข้าใจแนวคิด',
           collapsed: true,
           items: [
             { text: 'แนวคิดทั้งหมด', link: '/nodejs/concepts/' },
             { text: 'Environment Variable', link: '/nodejs/concepts/environment-variable' },
-            { text: '.env File', link: '/nodejs/concepts/dotenv-file' },
-            { text: 'Secret', link: '/nodejs/concepts/secret' }
+            { text: 'ไฟล์ .env', link: '/nodejs/concepts/dotenv-file' },
+            { text: 'ข้อมูลลับ (Secret)', link: '/nodejs/concepts/secret' }
           ]
         }
       ]
@@ -128,7 +170,7 @@ export const sidebar: DefaultTheme.Sidebar = {
         { text: 'ภาพรวม', link: '/nestjs/' },
         tutorial('/nestjs/'),
         { text: 'แนวคิดทั้งหมด', link: '/nestjs/concepts/' },
-        { text: 'คำสั่ง', link: '/nestjs/commands' }
+        { text: 'คำสั่ง NestJS', link: '/nestjs/commands' }
       ]
     }
   ],
@@ -138,7 +180,7 @@ export const sidebar: DefaultTheme.Sidebar = {
       items: [
         { text: 'ภาพรวม', link: '/aspnet-core/' },
         tutorial('/aspnet-core/'),
-        { text: 'คำสั่ง', link: '/aspnet-core/commands' }
+        { text: 'คำสั่ง dotnet', link: '/aspnet-core/commands' }
       ]
     }
   ],
@@ -157,9 +199,9 @@ export const sidebar: DefaultTheme.Sidebar = {
             { text: 'Primary Key', link: '/postgresql/concepts/primary-key' },
             { text: 'Foreign Key', link: '/postgresql/concepts/foreign-key' },
             { text: 'Unique Constraint', link: '/postgresql/concepts/unique-constraint' },
-            { text: 'Index', link: '/postgresql/concepts/database-index' },
+            { text: 'ดัชนี (Index)', link: '/postgresql/concepts/database-index' },
             { text: 'Check Constraint', link: '/postgresql/concepts/check-constraint' },
-            { text: 'Database Transaction', link: '/postgresql/concepts/database-transaction' },
+            { text: 'ธุรกรรมในฐานข้อมูล (Transaction)', link: '/postgresql/concepts/database-transaction' },
             { text: 'Advisory Lock', link: '/postgresql/concepts/advisory-lock' }
           ]
         }
@@ -171,8 +213,9 @@ export const sidebar: DefaultTheme.Sidebar = {
       text: 'Docker',
       items: [
         { text: 'ภาพรวม', link: '/docker/' },
-        { text: 'คำสั่ง', link: '/docker/commands' },
-        { text: 'Docker Desktop UI', link: '/docker/docker-desktop-ui' }
+        { text: 'Dockerfile และ Compose', link: '/docker/compose' },
+        { text: 'คำสั่ง Docker', link: '/docker/commands' },
+        { text: 'อ่านหน้าจอ Docker Desktop', link: '/docker/docker-desktop-ui' }
       ]
     }
   ],
@@ -191,9 +234,9 @@ export const sidebar: DefaultTheme.Sidebar = {
       items: [
         { text: 'ภาพรวม', link: '/git/' },
         { text: 'ทบทวนเร็ว', link: '/git/memory-aids' },
-        { text: 'คำสั่ง', link: '/git/commands' },
+        { text: 'คำสั่ง Git', link: '/git/commands' },
         {
-          text: 'Foundations',
+          text: 'พื้นฐาน Git',
           collapsed: true,
           items: [
             { text: 'แนวคิดทั้งหมด', link: '/git/concepts/' },
@@ -204,17 +247,17 @@ export const sidebar: DefaultTheme.Sidebar = {
           ]
         },
         {
-          text: 'Daily Workflow',
+          text: 'การใช้งานประจำวัน',
           collapsed: true,
           items: [
             { text: 'Commit', link: '/git/concepts/commit' },
-            { text: 'Commit Message Convention', link: '/git/concepts/commit-message-convention' },
+            { text: 'วิธีเขียน Commit Message', link: '/git/concepts/commit-message-convention' },
             { text: 'HEAD', link: '/git/concepts/head' },
             { text: 'Branch', link: '/git/concepts/branch' }
           ]
         },
         {
-          text: 'Collaboration',
+          text: 'การทำงานร่วมกับทีม',
           collapsed: true,
           items: [
             { text: 'Remote', link: '/git/concepts/remote' },
@@ -224,10 +267,10 @@ export const sidebar: DefaultTheme.Sidebar = {
           ]
         },
         {
-          text: 'Recovery',
+          text: 'ย้อนกลับและกู้คืนงาน',
           collapsed: true,
           items: [
-            { text: 'Undo in Git', link: '/git/concepts/undo-in-git' },
+            { text: 'ย้อนการแก้ไขด้วย Git', link: '/git/concepts/undo-in-git' },
             { text: 'Reflog', link: '/git/concepts/reflog' },
             { text: 'Stash', link: '/git/concepts/stash' }
           ]
@@ -238,38 +281,19 @@ export const sidebar: DefaultTheme.Sidebar = {
   "/claude/": [library,
     {
       text: 'Claude Code',
-      items: [ { text: 'ภาพรวม', link: '/claude/' }, { text: 'Skill / Plugin / MCP', link: '/claude/extensions' } ]
+      items: [ { text: 'ภาพรวม', link: '/claude/' }, { text: 'Skill, Plugin และ MCP', link: '/claude/extensions' } ]
     }
   ],
   "/vitepress/": [library,
     {
       text: 'ดูแลเว็บเอกสาร',
       items: [
-        { text: 'VitePress Guide', link: '/vitepress/' },
-        { text: 'VitePress Commands', link: '/vitepress/commands' }
+        { text: 'คู่มือดูแลเว็บเอกสาร', link: '/vitepress/' },
+        { text: 'คำสั่ง VitePress', link: '/vitepress/commands' }
       ]
     }
   ],
-  "/": [library,
-    {
-      text: 'เริ่มโปรเจกต์',
-      items: [
-        { text: 'Project Start Here', link: '/project-start-here' },
-        { text: 'New Project Guide', link: '/new-project-guide' },
-        { text: 'Workspace Baseline', link: '/baseline' }
-      ]
-    },
-    {
-      text: 'กติกาและการดูแล',
-      collapsed: true,
-      items: [
-        { text: 'Workspace Rules', link: '/workspace-rules' },
-        { text: 'Teaching Rules', link: '/teaching-rules' },
-        { text: 'AI Update Rule', link: '/ai-update-rule' },
-        { text: 'Workspace Plan', link: '/workspace-plan' }
-      ]
-    }
-  ],
+  "/": [library, ...projectGuides.map((group, index) => ({ ...group, collapsed: index !== 0 }))],
 };
 
 // Keep reference pages out of lesson sequences, including links in the library switcher.

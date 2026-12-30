@@ -51,7 +51,7 @@ watch(open, (visible, _, cleanup) => {
   document.addEventListener('focusin', dismiss, options);
   desktop.addEventListener('change', close, options);
   if (!props.screenMenu) {
-    // The default Workspace flyout opens on hover.
+    // The default guide flyout opens on hover.
     root.value?.closest('.VPNavBar')?.querySelectorAll('.VPFlyout').forEach(item => {
       item.addEventListener('mouseenter', close, options);
     });
@@ -65,7 +65,7 @@ watch(open, (visible, _, cleanup) => {
     <button ref="trigger" type="button" class="topic-trigger" :class="{ active: current }"
       :aria-controls="panelId" :aria-expanded="open"
       @click="open = !open" @keydown.down.prevent="focusFirst">
-      หัวข้อ <span :class="open ? 'vpi-chevron-up' : 'vpi-chevron-down'" aria-hidden="true" />
+      หมวดความรู้ <span :class="open ? 'vpi-chevron-up' : 'vpi-chevron-down'" aria-hidden="true" />
     </button>
     <div v-show="open" :id="panelId" class="topic-panel">
       <div class="topic-columns">
@@ -80,7 +80,7 @@ watch(open, (visible, _, cleanup) => {
       </div>
       <a class="all-topics" :href="withBase('/topics')"
         :aria-current="current === '/topics' ? 'page' : undefined" @click="follow">
-        ดูหัวข้อทั้งหมด <span aria-hidden="true">→</span>
+        ดูทุกหมวดความรู้ <span aria-hidden="true">→</span>
       </a>
     </div>
   </div>

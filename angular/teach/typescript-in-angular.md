@@ -1,6 +1,29 @@
-# TypeScript ใน Angular
+---
+title: ทำไมเขียน TypeScript แล้วเว็บยังเจอข้อมูลผิดรูปแบบ
+description: เปิดไฟล์ .ts ของ Angular แล้วแยกการตรวจชนิดก่อนสร้างเว็บจากการตรวจข้อมูลเมื่อเจ้าของบัญชีใช้งาน
+pageClass: workdocs-lesson
+outline: 2
+---
 
-บทนี้สรุปว่า TypeScript เข้ามาอยู่ตรงไหนใน Angular project และทำไม Angular ถึงเลือกใช้ TypeScript เป็นภาษาหลัก
+<div class="lesson-path">
+
+[Angular](../index.md) <span> / </span> [บทเรียน](index.md) <span> / </span> TypeScript ใน Angular
+
+</div>
+
+# ทำไมเขียน TypeScript แล้วเว็บยังเจอข้อมูลผิดรูปแบบ {#typescript-ใน-angular}
+
+> **สรุปใน 1 นาที**<br>
+> นิดดูแลระบบห้องสมุด เธอกำหนดว่าชื่อหนังสือต้องเป็นข้อความ ถ้าเขียนตัวเลขลงไปในโค้ดที่ระบุชนิดนี้ **TypeScript** ช่วยชี้จุดผิดก่อนสร้างเว็บ แต่ถ้าเซิร์ฟเวอร์ส่งตัวเลขมาตอนสมชายเปิดเว็บ ทีมยังต้องตรวจข้อมูลที่รับมา
+
+## ตัวเลข 42 เข้ามาทางไหน {#title-check}
+
+| พบตรงไหน | ใครตรวจ |
+|---|---|
+| เขียน `const title: string = 42` ในไฟล์ TypeScript | ตัวตรวจชนิดเตือนว่าเลขใช้แทนข้อความไม่ได้ |
+| ระบบส่ง `{"title":42}` มาขณะเปิดหน้า | โปรแกรมต้องมีเงื่อนไขตรวจค่าจริง ดู [readLoans](http-client-and-http-testing.md#service-จริง) |
+
+`string` หมายถึงข้อความ การเขียนชนิดนี้ช่วยบอกทั้งทีมและเครื่องมือตรวจโค้ดว่าตั้งใจรับค่าแบบไหน ตัวอย่างบรรทัดแรกตั้งใจให้เห็นข้อผิดพลาด
 
 ## เรียนเรื่องนี้เพื่อแก้อาการงงอะไร
 
@@ -42,7 +65,7 @@ JavaScript = script ที่ browser/Node.js เอาไปรันจริ�
 -> Angular/TypeScript compiler ตรวจ type และ template
 -> build สร้าง JavaScript output ใน dist/
 -> browser รันไฟล์ .js
--> SSR server รันไฟล์ .mjs ฝั่ง server
+-> ถ้าใช้ SSR ฝั่งเซิร์ฟเวอร์จะใช้ชุดที่สร้างไว้สำหรับฝั่งนั้น
 ```
 
 ดังนั้น TypeScript เป็นเครื่องมือช่วงพัฒนาและ build ไม่ใช่ไฟล์ที่ browser เอาไปรันโดยตรง
@@ -58,7 +81,7 @@ import { Component, signal } from '@angular/core';
   styleUrl: './app.css',
 })
 export class App {
-  protected readonly title = signal('ApoRaviz_DevEng');
+  protected readonly title = signal('ห้องสมุด');
 }
 ```
 
@@ -77,7 +100,7 @@ signal(...) = กล่อง state ที่ Angular track ได้
 จุดนี้สำคัญมาก เพราะ `readonly` กับ `signal` อยู่คนละระดับ
 
 ```ts
-readonly title = signal('ApoRaviz_DevEng');
+readonly title = signal('ห้องสมุด');
 
 this.title.set('New title'); // ได้
 this.title = signal('Other title'); // ไม่ได้
@@ -93,19 +116,19 @@ title.set(...) = เปลี่ยนของที่อยู่ในกล
 ถ้าไม่ใช่ signal:
 
 ```ts
-readonly title = 'ApoRaviz_DevEng';
+readonly title = 'ห้องสมุด';
 
 this.title = 'New title'; // ไม่ได้ เพราะกำลัง assign ค่าใหม่ให้ readonly property
 ```
 
 ## TypeScript อยู่ตรงไหนใน package.json
 
-ใน Angular project จะเห็น `typescript` อยู่ใน `devDependencies`
+ตัวอย่างโครงการที่ใช้ TypeScript 6.0.x วางเครื่องมือนี้ไว้ใน `devDependencies` เครื่องหมาย `~` ในตัวอย่างยอมให้เปลี่ยนรุ่นแก้ไขย่อยได้ ดูรุ่นที่เลือกจริงจากไฟล์ล็อกของโครงการ
 
 ```json
 {
   "devDependencies": {
-    "typescript": "[[TypeScript version ตาม baseline.md หรือ package.json ของ repo]]"
+    "typescript": "~6.0.2"
   }
 }
 ```
@@ -125,7 +148,7 @@ TypeScript ใช้ตอนตรวจและ compile code จึงอย�
 
 `tsconfig.json` คือกติกา TypeScript กลางของ project
 
-ตัวอย่างจาก Angular 22 scaffold:
+ตัวอย่างบางตัวเลือกที่พบในโครงการ Angular การตั้งค่าจริงอาจสืบทอดมาจากไฟล์อื่นด้วย
 
 ```json
 {
@@ -166,7 +189,7 @@ strictInputAccessModifiers = ตรวจ input access modifier ให้ตร�
 1. เราเขียน Angular code เป็น `.ts`
 2. editor และ TypeScript อ่าน `tsconfig.json`
 3. Angular compiler อ่านทั้ง TypeScript code และ template
-4. ถ้า type หรือ pattern ผิด build/test จะเตือน
+4. ถ้าพบข้อผิดพลาดที่อยู่ในขอบเขตการตรวจ ให้แก้ก่อนสร้างเว็บ
 5. ถ้าผ่าน build จะได้ JavaScript output ใน `dist/`
 6. browser/server รัน output นั้น ไม่ได้รัน `.ts` ตรง ๆ
 
@@ -182,28 +205,17 @@ TypeScript จับ bug จาก type และ structure ได้เยอ�
 
 ### target ไม่ได้แปลว่า browser รัน TypeScript
 
-`target: "ES2022"` แปลว่า output JavaScript จะใช้ภาษา JavaScript ระดับ ES2022 ไม่ใช่ว่า browser เข้าใจ `.ts`
+`target: "ES2022"` กำหนดระดับภาษา JavaScript ที่ TypeScript ตั้งใจสร้าง เครื่องมือสร้างเว็บอาจประมวลผลต่ออีกขั้น
 
-## ลองทำเอง
+## อ่านหนึ่งบรรทัดในหน้าจอ {#ลองทําเอง}
 
-เปิด `src/app/app.ts` แล้วหา:
+ใน `protected readonly title = signal('ห้องสมุด')` คำว่า `protected` ระบุขอบเขตการเข้าถึง ส่วน `readonly` ห้ามเขียนทับตัวแปรนี้หลังสร้างแล้ว ขณะที่ `signal` เป็นตัวเก็บค่าของ Angular เมื่อต้องการเปลี่ยนชื่อที่แสดงจึงใช้ `this.title.set('รายการยืม')`
 
-```text
-protected readonly title = signal('ApoRaviz_DevEng');
-```
+## คำถามจากหน้างาน {#เช็กตัวเอง}
 
-ตอบให้ได้ว่า:
+**ทำไมสร้างเว็บผ่าน แต่ชื่อหนังสือขึ้นผิด** ตรวจว่าข้อมูลที่ตอบจริงใช้ช่องและชนิดตรงกันหรือเปล่า การเขียน [Generic](../concepts/typescript-generics.md) กำกับไว้ไม่ได้เปลี่ยนค่าที่ส่งมา
 
-- คำไหนเป็น TypeScript access/control keyword
-- คำไหนเป็น Angular API
-- ถ้าอยากเปลี่ยนค่าข้างใน signal ต้องใช้คำสั่งอะไร
-
-## เช็กตัวเอง
-
-1. TypeScript ต่างจาก JavaScript อย่างไรใน Angular project
-2. ทำไม `typescript` อยู่ใน `devDependencies`
-3. `readonly title = signal(...)` ห้ามเปลี่ยนอะไร และยังเปลี่ยนอะไรได้
-4. ทำไม Angular ถึงได้ประโยชน์จาก TypeScript
+**ทำไมเครื่องสร้างเว็บยังต้องใช้ TypeScript** ขั้นสร้างเว็บต้องใช้เครื่องมือตรวจและแปลงโค้ด แม้ผู้เปิดเว็บจะได้รับไฟล์ JavaScript ที่สร้างแล้ว
 
 ## จำสั้น ๆ
 
@@ -213,3 +225,26 @@ Angular ใช้ TypeScript เพื่อให้ component/config/template 
 browser รัน JavaScript output ไม่ได้รัน TypeScript source
 readonly ห้ามเปลี่ยนกล่อง แต่ signal.set() เปลี่ยนค่าข้างในกล่องได้
 ```
+
+<details>
+<summary>แหล่งอ้างอิงและขอบเขตการตรวจ</summary>
+
+ตรวจ หลักการตรวจชนิดกับคู่มือ TypeScript และตรวจรุ่นในเครื่องที่ใช้เทียบตัวอย่างเป็น TypeScript 6.0.3 เมื่อ 30 ธันวาคม 2026 โดยอิง Angular 22.1.6
+
+[ชนิดพื้นฐาน](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html) · [การตรวจและจำกัดชนิด](https://www.typescriptlang.org/docs/handbook/2/narrowing.html) · [ไฟล์ตั้งค่า Angular](angular-config-files.md)
+
+</details>
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| อ้างอิง Angular 22.1.6 | 2026-12-30 | 6 | 2027-06-30 |
+
+<!-- /workdocs-review -->
+
+</details>

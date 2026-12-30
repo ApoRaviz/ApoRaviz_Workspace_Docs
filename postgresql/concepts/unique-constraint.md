@@ -1,112 +1,88 @@
-# Unique Constraint คืออะไร
+---
+title: หนังสือเล่มเดิมยืมซ้ำได้ แต่ทำไมเปิดสองใบพร้อมกันไม่ได้
+description: ดู UNIQUE ทั้งตาราง เทียบกับดัชนีห้ามซ้ำเฉพาะรายการที่ยังไม่คืน และตัวอย่างอีเมลสมาชิก
+pageClass: workdocs-lesson
+outline: 2
+---
 
-## ภาพจำง่าย ๆ
+<div class="lesson-path">
 
-ลองนึกถึงระบบสมัครสมาชิก
+[PostgreSQL](../index.md) <span> / </span> [แนวคิด](index.md) <span> / </span> Unique Constraint
 
-```text
-email = apo@example.com
+</div>
+
+# หนังสือเล่มเดิมยืมซ้ำได้ แต่ทำไมเปิดสองใบพร้อมกันไม่ได้ {#unique-constraint-คืออะไร}
+
+> **สรุปใน 1 นาที**<br>
+> หนังสือหนึ่งเล่มมีประวัติการยืมได้หลายครั้ง แต่ในห้องสมุดตัวอย่างต้องมีใบยืมที่ยังไม่คืนได้อย่างมากหนึ่งใบ ก่อนตั้งกฎ **Unique Constraint** หรือข้อกำหนดห้ามซ้ำ จึงต้องตกลงก่อนว่าห้ามซ้ำทุกแถวหรือเฉพาะบางสถานะ
+
+## ครั้งไหนถือว่าซ้ำ {#ภาพจําง่าย-ๆ}
+
+สมชายมีใบยืมเลข 301 สำหรับเล่ม 51 และยังไม่คืน เมย์ต้องการยืมเล่มเดียวกัน นิดจึงตรวจว่าจะออกใบใหม่ได้หรือยัง
+
+| ใบเดิมของสมชาย | ใบใหม่ของเมย์ | ผลที่ต้องการ |
+|---|---|---|
+| ยังไม่คืน | เล่ม 51 | ปฏิเสธ ยังมีผู้ยืม |
+| คืนแล้ว | เล่ม 51 | ยอมรับเมื่อกฎอื่นผ่าน |
+| ยังไม่คืน | เล่ม 52 ชื่อเรื่องเดียวกัน | ยอมรับเมื่อกฎอื่นผ่าน |
+
+<span id="แปลเป็นภาษาคนธรรมดา"></span>
+<span id="แปลเป็น-technical-term"></span>
+
+## ห้ามซ้ำทุกแถวหรือเฉพาะใบที่ยังไม่คืน {#one-open-loan}
+
+`UNIQUE (copy_id)` ในตาราง `loans` จะกันเลขเล่มซ้ำตลอดประวัติ เมย์จึงยืมเล่ม 51 ไม่ได้แม้สมชายคืนแล้ว กฎที่เหมาะกว่าคือ **Partial Unique Index** หรือดัชนีที่ตรวจเฉพาะแถวตรงเงื่อนไข
+
+<span id="ตัวอย่างสั้นที่สุด"></span>
+
+```sql
+CREATE UNIQUE INDEX loans_one_open_per_copy
+ON loans (copy_id)
+WHERE returned_at IS NULL;
 ```
 
-ถ้าระบบบอกว่า email ห้ามซ้ำ ก็ต้องมีคนใช้ email นี้ได้แค่ account เดียว
+ตัวอย่างนี้มีไว้ฝึกอ่าน หนึ่งใบมี `copy_id` ที่ห้ามว่าง เมื่อกรอกวันคืน แถวนั้นออกจากกลุ่มที่ตรวจ แต่ประวัติยังอยู่ การใช้จริงต้องตรวจข้อมูลซ้ำเดิมและวางแผนเปลี่ยนโครงสร้างกับทีมก่อน
 
-## แปลเป็นภาษาคนธรรมดา
-
-unique constraint คือกติกาว่า column นี้หรือชุด column นี้ห้ามมีค่าซ้ำกันใน table
-
-ใช้กับข้อมูลที่ต้องไม่ซ้ำ เช่น email, username, token hash หรือ external id
-
-## แปลเป็น technical term
-
-Unique constraint คือ database constraint ที่ enforce uniqueness บน column หรือชุด column
-
-ใน PostgreSQL unique constraint มักสร้าง unique index เบื้องหลังเพื่อให้ database ตรวจค่าซ้ำได้เร็ว
-
-## ตัวอย่างสั้นที่สุด
-
-```text
-users.email_normalized UNIQUE
-```
-
-ถ้ามี row แล้ว:
-
-```text
-email_normalized = apo@example.com
-```
-
-row ใหม่ที่ใช้ค่าเดียวกันต้องถูก reject
+**ทำไมตรวจในเว็บอย่างเดียวอาจพลาด** สองเครื่องอาจเห็นข้อมูลเดิมพร้อมกัน ระบบต้องรับมือเมื่อฐานปฏิเสธคำขอหลังและแจ้งให้เลือกเล่มอื่น ดู [สองคนกดจองพร้อมกัน](../../backend/concepts/race-condition.md) ซึ่งใช้การแก้แถวเดิมแทนการเพิ่มใบใหม่
 
 ## ต่างจาก Primary Key อย่างไร
 
-```text
-Primary Key
-= ตัวตนหลักของ row
-= มีได้หนึ่งชุดหลักต่อ table
-= ห้าม null
-= table อื่นนิยมใช้ foreign key มาชี้
-```
+| กฎ | ตัวอย่าง | จำนวนชุดต่อตาราง |
+|---|---|---|
+| [Primary Key](primary-key.md) | เลขใบยืมที่ระบุแถวและต้องไม่ว่าง | สูงสุดหนึ่งชุด |
+| Unique Constraint | เลขบัตรสมาชิกที่ห้ามซ้ำในทะเบียน | หลายชุดได้ หนึ่งชุดอาจรวมหลายคอลัมน์ |
 
-```text
-Unique Constraint
-= กติกาห้ามค่าซ้ำใน field อื่น
-= มีได้หลายอันต่อ table
-= ใช้กับข้อมูลที่ unique แต่ไม่ใช่ตัวตนหลักของ row
-```
+PostgreSQL สร้างดัชนีห้ามซ้ำให้ข้อกำหนดทั้งสองแบบ จึงควรตรวจดัชนีเดิมก่อนเพิ่มอีก
 
-ตัวอย่าง:
+## กรอกอีเมลต่างตัวพิมพ์ถือว่าซ้ำไหม {#email-normalization-กับ-unique}
 
-```text
-users.id = primary key
-users.email_normalized = unique
-```
+หากระบบสมาชิกตกลงให้ `Apo@Example.com` และ `apo@example.com` หมายถึงบัญชีเดียวกัน ให้กำหนดวิธีแปลงเพื่อเปรียบเทียบให้ชัด เช่น ตัดช่องว่างหัวท้ายแล้วเปลี่ยนเป็นตัวเล็ก เก็บค่าเปรียบเทียบใน `email_normalized` และกำหนด `NOT NULL UNIQUE` เมื่อบังคับใช้อีเมล ทำแบบเดียวกันทุกทางที่บันทึก นี่เป็นนโยบายสมมติของระบบ
 
-## Email Normalization กับ Unique
+<span id="จุดที่มักงง"></span>
 
-ถ้า user สมัครด้วย:
+## คำถามจากหน้างาน {#เช็กตัวเอง}
 
-```text
-Apo@Example.com
-apo@example.com
-APO@example.com
-```
+**ทำไมตั้ง UNIQUE แล้วยังมีช่องว่างหลายแถว** โดยปกติ PostgreSQL ถือว่า `NULL` แต่ละค่าแตกต่างกัน ใช้ `NOT NULL` ถ้าต้องมีค่า หรือพิจารณา `NULLS NOT DISTINCT` ถ้าต้องการให้ค่าว่างถือว่าซ้ำกันในชุดคีย์เดียวกัน
 
-ระบบอาจต้องมองว่าเป็น email เดียวกัน
+**ยืมพร้อมกันได้กี่เล่ม** ดัชนีตัวอย่างจำกัดผู้ยืมต่อเล่ม จำนวนเล่มสูงสุดต่อสมาชิกเป็นอีกกฎหนึ่งที่ต้องออกแบบแยก
 
-วิธีหนึ่งคือเก็บ:
+<span id="ศัพท์ที่เกี่ยวข้อง"></span>
+<span id="จําสั้น-ๆ"></span>
 
-```text
-email = ค่าที่ user กรอก หลัง trim
-email_normalized = lower-case email หลัง trim
-```
+**อ่านต่อ** [ดัชนีช่วยค้นหา](database-index.md) · [กฎวันคืน](check-constraint.md)
 
-แล้วตั้ง unique ที่:
+เทียบกับ [PostgreSQL 18 · Unique Constraints](https://www.postgresql.org/docs/18/ddl-constraints.html#DDL-CONSTRAINTS-UNIQUE-CONSTRAINTS) เมื่อ 30 ธันวาคม 2026 · [Partial Indexes](https://www.postgresql.org/docs/18/indexes-partial.html)
 
-```text
-email_normalized
-```
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
 
-## จุดที่มักงง
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
 
-- unique ไม่ได้แปลว่า field นั้นต้องเป็น primary key
-- unique ช่วยกันข้อมูลซ้ำใน database แม้ backend มี bug
-- ถ้าจะกัน email ซ้ำ ต้องตัดสินใจ normalization ให้ชัดก่อนสร้าง unique constraint
-- unique constraint กับ unique index ใกล้กันมาก แต่ในบทเรียน design ให้จำว่า unique คือกติกาห้ามซ้ำ
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| อ้างอิง PostgreSQL 18 | 2026-12-30 | 6 | 2027-06-30 |
 
-## ศัพท์ที่เกี่ยวข้อง
+<!-- /workdocs-review -->
 
-- [Primary Key](primary-key.md)
-- [Index](database-index.md)
-- [Check Constraint](check-constraint.md)
-
-## เช็กตัวเอง
-
-- ทำไม `users.email_normalized` ควร unique
-- primary key กับ unique constraint ต่างกันยังไง
-- ถ้า unique ที่ `email` ตรง ๆ แต่ไม่ normalize จะเสี่ยงอะไร
-
-## จำสั้น ๆ
-
-```text
-Unique = กันซ้ำ
-Primary Key = ตัวตนหลัก
-```
+</details>

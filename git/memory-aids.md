@@ -1,109 +1,96 @@
-# Quick Recall — Git
+---
+title: ทบทวน Git ก่อนเลือกคำสั่ง
+description: คำศัพท์ Git 15 เรื่องจากไฟล์ในเครื่องจนถึงการเก็บและกู้คืนงาน
+pageClass: workdocs-lesson
+outline: 2
+---
 
-หน้านี้รวมเฉพาะภาพจำสั้น ๆ สำหรับทบทวน Git โดยไม่ต้องอ่านบทเต็ม
+<div class="lesson-path">
 
-เมื่อเพิ่มภาพจำใหม่ในเนื้อหา Git ให้เพิ่มสรุปและลิงก์กลับมาที่หน้านี้ด้วย
+[Git](index.md) <span> / </span> ทบทวนเร็ว
 
-## [Git Repository](concepts/git-repository.md)
+</div>
 
-```text
-โฟลเดอร์โปรเจกต์ = โต๊ะทำงาน
-.git/            = สมุดประวัติของ Git
-commit           = รูปถ่ายที่เก็บเข้าประวัติ
-```
+# ทบทวน Git ก่อนเลือกคำสั่ง {#quick-recall-—-git}
 
-## [.gitignore](concepts/gitignore.md)
+> **สรุปใน 1 นาที**<br>
+> แก้ปุ่มแล้วกดบันทึกไฟล์ → เลือกเนื้อหาที่ต้องการ → บันทึกประวัติในเครื่อง → ส่งให้ทีมเมื่อพร้อม แต่ละขั้นตรวจแยกกันได้ เปิดชื่อเรื่องด้านล่างเพื่ออ่านตัวอย่างเต็ม
 
-```text
-Git        = คนจดประวัติโปรเจกต์
-.gitignore = กระดาษโน้ตว่า "ของพวกนี้ไม่ต้องจด"
-```
+## [Git Repository](concepts/git-repository.md) {#git-repository}
 
-## [Working Tree](concepts/working-tree.md)
+คลังเก็บประวัติ เมื่อ Git แจ้งว่าหาคลังไม่เจอ ให้เริ่มจากตรวจโฟลเดอร์ที่เปิด
 
-```text
-working tree = โต๊ะทำงานที่มีไฟล์จริง
-staging area = ถาดเตรียมของก่อนถ่ายรูป
-commit       = รูปถ่ายที่เก็บเข้าประวัติแล้ว
-```
+## [.gitignore](concepts/gitignore.md) {#gitignore}
 
-## [Staging Area](concepts/staging-area.md)
+ใช้กฎข้ามไฟล์ที่ยังไม่ติดตาม การเพิ่มกฎภายหลังไม่ทำให้ Git หยุดติดตามไฟล์เดิมหรือลบข้อมูลจากประวัติ
 
-```text
-working tree -> git add -> staging area -> git commit -> history
-```
+## [Working Tree](concepts/working-tree.md) {#working-tree}
 
-## [Commit](concepts/commit.md)
+ไฟล์ที่เปิดแก้บนเครื่อง ใช้ `git diff` ดูส่วนที่เปลี่ยนจากชุดเตรียมบันทึก ถ้าเป็นไฟล์ใหม่ที่ Git ยังไม่ติดตาม ให้ดู `??` ใน `git status --short` ด้วย
 
-```text
-commit = รูปถ่ายของโปรเจกต์ ณ ช่วงเวลาหนึ่ง
-```
+## [Staging Area](concepts/staging-area.md) {#staging-area}
 
-## [Commit Message](concepts/commit-message-convention.md)
+ชุดที่เตรียมบันทึก ดูผลต่างกับจุดล่าสุดด้วย `git diff --cached` ถ้าแก้ไฟล์อีกครั้ง เนื้อหาที่เลือกอาจต่างกับไฟล์ล่าสุด
 
-```text
-commit         = หน้าหนึ่งในสมุดประวัติ
-commit message = หัวข้อของหน้านั้น
-```
+## [Commit](concepts/commit.md) {#commit}
 
-## [HEAD](concepts/head.md)
+จุดที่เก็บประวัติในเครื่อง การส่งไปคลังทีมและเผยแพร่ต้องตรวจต่ออีกขั้น
 
-```text
-commit history = แถวรูปถ่าย
-HEAD           = ป้ายบอกว่าเรายืนอยู่ที่รูปไหน
-```
+## [Commit Message](concepts/commit-message-convention.md) {#commit-message}
 
-## [Branch](concepts/branch.md)
+คำอธิบายว่างานเปลี่ยนอะไร ทำไมถึงเปลี่ยน คนที่อ่านภายหลังจะได้เลือกเปิดดูได้ถูกจุด
 
-```text
-main      = ถนนหลัก
-feature/* = ทางแยกสำหรับทำงานหนึ่งเรื่อง
-```
+## [HEAD](concepts/head.md) {#head}
 
-## [Remote](concepts/remote.md)
+ตำแหน่งที่ Git ใช้เป็นปัจจุบัน ปกติอ้างสาขาที่เลือก บางครั้งอ้าง Commit โดยตรง
 
-```text
-main        = บ้านเรา
-origin      = ที่อยู่ของบ้าน GitHub
-origin/main = รูปถ่ายล่าสุดของบ้าน GitHub ที่เรา fetch มา
-```
+## [Branch](concepts/branch.md) {#branch}
 
-## [Merge](concepts/merge.md)
+ชื่อที่ชี้ปลายสายงาน เมื่อบันทึกงานบนสาขานั้น ชื่อจะขยับตาม
 
-```text
-merge = เอางานจากทางแยกกลับเข้าถนนที่เรายืนอยู่
-```
+## [Remote](concepts/remote.md) {#remote}
 
-## [Merge Conflict](concepts/merge-conflict.md)
+ชื่อที่ใช้เรียกอีกคลัง เช่น `origin` ส่วน `origin/main` บอกว่าเครื่องเราทราบตำแหน่งสาขา `main` ของคลังนั้นล่าสุดที่จุดใด เพื่อนอาจส่งงานใหม่เข้ามาอีกแล้ว
 
-```text
-สอง branch แก้ตำแหน่งเดียวกันคนละแบบ
-Git ไม่กล้าเลือกแทนเรา จึงให้เราเป็นคนตัดสิน
-```
+## [Merge](concepts/merge.md) {#merge}
 
-## [Cherry-pick](concepts/cherry-pick.md)
+นำประวัติที่เลือกเข้าหาสาขาปัจจุบัน ตรวจว่ากำลังอยู่สาขาที่ตั้งใจให้รับงาน
 
-```text
-merge       = ยกทั้งกล่องเข้ามา
-cherry-pick = หยิบของหนึ่งชิ้นจากกล่องนั้น
-```
+## [Merge Conflict](concepts/merge-conflict.md) {#merge-conflict}
 
-## [Undo in Git](concepts/undo-in-git.md)
+เมื่อรวมเองไม่ได้ ทีมต้องตรวจว่าผลสุดท้ายควรเป็นอะไร การเลือกทั้งสองฝั่งอาจได้ข้อความซ้ำ
 
-```text
-undo ไม่มีปุ่มเดียว
-ต้องถามก่อนว่างานอยู่ที่ working tree, staging, commit หรือ remote
-```
+## [Cherry-pick](concepts/cherry-pick.md) {#cherry-pick}
 
-## [Reflog](concepts/reflog.md)
+ใช้ผลการแก้จาก Commit ที่เลือก ตรวจงานก่อนหน้าที่จำเป็นต้องมีด้วย
 
-```text
-git log    = ถนนหลักของ branch
-git reflog = กล้องวงจรปิดที่จำว่า HEAD เคยขยับไปไหน
-```
+## [Undo in Git](concepts/undo-in-git.md) {#undo-in-git}
 
-## [Stash](concepts/stash.md)
+ก่อนย้อนให้ระบุสิ่งที่ต้องเก็บ การถอนจากชุดที่เลือกและการทิ้งข้อความบนเครื่องให้ผลต่างกัน [เทียบผลของการย้อนงานแต่ละแบบ](concepts/undo-in-git.md#undo-lab)
 
-```text
-stash = กล่องพักงานค้างชั่วคราวก่อนสลับไปทำเรื่องอื่น
-```
+## [Reflog](concepts/reflog.md) {#reflog}
+
+บันทึกการเปลี่ยนตำแหน่งในคลังบนเครื่องนั้น อาจช่วยหาจุดบันทึกที่หายจากสายประวัติปัจจุบันได้ในช่วงที่ยังมีข้อมูล
+
+## [Stash](concepts/stash.md) {#stash}
+
+เก็บการแก้ที่ยังไม่ได้บันทึกไว้ชั่วคราว ค่าเริ่มต้นไม่รวมไฟล์ใหม่ที่ยังไม่ติดตาม
+
+[เลือกคำสั่งจากอาการ](commands.md#start-here) · [สารบัญตามหัวข้อ](concepts/index.md)
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+เทียบความหมายกับบทปลายทาง 15 เรื่องและคู่มือ [การข้ามไฟล์](https://git-scm.com/docs/gitignore) กับ [การพักงาน](https://git-scm.com/docs/git-stash) ตรวจแบบอ่านอย่างเดียวด้วย Git 2.48.1 บน Windows พบว่าการแก้ที่ยังไม่เลือกปรากฏใน [ผลต่างของไฟล์](https://git-scm.com/docs/git-diff) และ [สถานะช่องที่สอง](https://git-scm.com/docs/git-status) ส่วนชุดเตรียมบันทึกยังว่าง ไม่ได้ทดสอบการกู้คืนงานจริง
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| ศัพท์และความสัมพันธ์ของงานทั้ง 15 เรื่อง | 2026-12-30 | 12 | 2027-12-30 |
+| การอ่านสถานะและผลต่างใน Git 2.48.1 | 2026-12-30 | 6 | 2027-06-30 |
+
+<!-- /workdocs-review -->
+
+</details>

@@ -1,159 +1,131 @@
-# Fastify in ApoRaviz Workspace
+---
+title: เริ่มอ่าน Fastify จากการขอสถานะ
+description: ตามคำขอ GET และ POST ในตัวอย่าง Fastify 5 ดูผล 200 เทียบ 400 และแยกการรับข้อมูลจากการบันทึก
+pageClass: workdocs-lesson
+outline: 2
+---
 
-Fastify เป็น backend web framework บน Node.js ที่เบาและเร็ว เหมาะกับ API หรือ webhook ที่ต้องการโครงไม่ใหญ่
+<div class="lesson-path">
 
-ใน workspace นี้ค่า default ระยะยาวยังเป็น:
+[Backend](index.md) <span> / </span> Fastify
 
-```text
-Angular + NestJS + PostgreSQL/Supabase
-```
+</div>
 
-แต่ Fastify ใช้ได้เมื่อมีเหตุผลชัด เช่น API เล็ก, webhook แยก, prototype backend หรืออยากเรียน core HTTP แบบตรงกว่า NestJS
+# ลองส่งคำขอแรกให้ Fastify {#fastify-in-aporaviz-workspace}
 
-## ภาพจำง่าย ๆ
+> **สรุปใน 1 นาที**<br>
+> โปรแกรมหน้าร้านส่งยอดซื้อแล้วเห็น “รับข้อมูลแล้ว” ข้อความนี้ยืนยันได้แค่ไหน ขึ้นอยู่กับว่าโปรแกรมทำอะไรไว้ก่อนตอบ **Fastify** เป็นเครื่องมือบน Node.js ที่ช่วยจับคู่คำขอกับฟังก์ชันที่รับงาน ทีมเป็นคนกำหนดว่าจะตรวจ คำนวณ หรือบันทึกอะไร
 
-```text
-Fastify = เคาน์เตอร์รับ request แบบเบาและตรง
-NestJS  = ระบบหลังบ้านที่จัดเป็นแผนก controller/service/module
-```
+## ตามใบเสร็จหนึ่งใบ {#ภาพจําง่าย-ๆ}
 
-ถ้าโปรเจกต์เริ่มเล็กมาก Fastify ทำให้เห็น HTTP flow ชัด แต่ถ้าระบบเริ่มมีหลาย feature, auth, database, test, module และทีมในอนาคต NestJS จะคุมโครงได้ดีกว่า
-
-## Technical Term
-
-```text
-route = endpoint ที่รับ request เช่น POST /transactions
-handler = function ที่ทำงานเมื่อ route ถูกเรียก
-plugin = วิธีต่อ feature เพิ่มใน Fastify
-schema validation = การตรวจ request/response ด้วย schema
-adapter = ตัวเชื่อม server engine เข้ากับ framework อื่น
-```
-
-## เมื่อไหร่ควรใช้ Fastify
-
-ใช้ Fastify ได้เมื่อ:
-
-- backend scope เล็กและชัด
-- ต้องทำ LINE webhook ง่าย ๆ ก่อน
-- อยาก prototype API เร็ว
-- ต้องการเรียน HTTP request/response แบบไม่ผ่าน abstraction เยอะ
-- project ยังไม่ต้องมี module structure ใหญ่
-
-ควรเลือก NestJS เมื่อ:
-
-- มีหลาย domain เช่น customers, transactions, rewards, reports
-- ต้องมี auth, role, database, service layer และ test เยอะ
-- อยากให้โครง backend คล้าย Angular เพื่อเรียนต่อได้ง่าย
-- ต้องการวาง architecture ระยะยาว
-
-## Fastify กับ NestJS ไม่ได้ตัดกันเสมอ
-
-NestJS สามารถใช้ Fastify เป็น HTTP adapter ได้ แต่สำหรับการเรียนเริ่มต้นให้จำแบบนี้ก่อน:
+นิดกดส่งยอด 80 บาทจากหน้าร้านจำลอง โปรแกรมตัวอย่างตรวจรูปแบบเท่านั้น ผู้ใช้จึงเห็นว่าตัวเลขผ่านเกณฑ์ แต่คะแนนในบัญชียังเท่าเดิม
 
 ```text
-Fastify standalone = เขียน API ตรง ๆ ด้วย Fastify
-NestJS default     = เขียน API ด้วย controller/service/module
-NestJS + Fastify   = NestJS structure แต่ใช้ Fastify เป็น server engine
+ส่งยอดซื้อ → POST /transactions → ตรวจข้อมูล
+                                ├─ ผ่าน → เรียกฟังก์ชันรับงาน → 200
+                                └─ ขาดยอดซื้อ → 400
 ```
 
-ยังไม่ต้องเริ่มจาก `NestJS + Fastify` ถ้ายังไม่จำเป็น เพราะจะเพิ่ม concept พร้อมกันหลายชั้น
+## ศัพท์ที่เห็นในโค้ด {#technical-term}
+
+| คำ | ความหมายในเรื่องนี้ |
+|---|---|
+| Route | คู่ของวิธีเรียกกับเส้นทาง เช่น `POST /transactions` |
+| Schema | กติกาของข้อมูล เช่น ต้องมียอดเป็นจำนวนเต็มบวก |
+| Handler | ฟังก์ชันที่รับงานหลังตรวจข้อมูลผ่าน |
+| Plugin | ส่วนที่ลงทะเบียนเพื่อเพิ่มความสามารถให้ Fastify |
+| Adapter | ตัวเชื่อมให้กรอบงานอีกตัวใช้ Fastify รับส่งคำขอ |
 
 ## ตัวอย่าง Fastify เล็ก ๆ
 
-```ts
-import Fastify from 'fastify';
+ตารางนี้เป็นผลที่คาดเมื่อใช้ Fastify 5 ตามตัวอย่างด้านล่าง โปรแกรมจำลองคำขอภายในตัวเองผ่าน `inject` จึงไม่เปิดพอร์ต ไม่ติดต่อร้านหรือฐานข้อมูล และไม่ต้องใช้ข้อมูลลูกค้า
 
-const app = Fastify({ logger: true });
+| ส่งอะไร | คาดว่าจะเห็น | พิสูจน์อะไร |
+|---|---|---|
+| ขอ `GET /health` | 200 | เรียกฟังก์ชันตรวจสถานะได้ |
+| ส่ง `{"amount":80}` | 200 พร้อม `received: true` | ผ่านการตรวจแล้วถึงฟังก์ชัน |
+| ส่ง `{}` | 400 | ขาดยอดซื้อ ระบบปฏิเสธก่อนเข้าฟังก์ชัน |
 
-app.get('/health', async () => {
-  return { ok: true };
-});
+<details>
+<summary>เปิดดูโค้ด JavaScript และวิธีอ่านผล</summary>
 
-app.post('/transactions', async (request) => {
-  return {
-    received: true,
-    body: request.body,
-  };
-});
+สำหรับพื้นที่ทดลองที่มี Node.js และ Fastify 5 อยู่แล้ว ตัวอย่างเป็นไฟล์ `.mjs` อ่านจากบนลงล่างได้โดยไม่ต้องติดตั้งเพิ่มเพื่ออ่านบทนี้
 
-await app.listen({ port: 3000, host: '0.0.0.0' });
+```js
+import Fastify from 'fastify'
+
+const app = Fastify()
+app.get('/health', async () => ({ ok: true }))
+
+const body = {
+  type: 'object',
+  required: ['amount'],
+  properties: { amount: { type: 'integer', minimum: 1 } }
+}
+app.post('/transactions', { schema: { body } }, async () => ({
+  received: true, saved: false
+}))
+
+try {
+  const health = await app.inject({ method: 'GET', url: '/health' })
+  console.log(health.statusCode)
+  for (const payload of [{ amount: 80 }, {}]) {
+    const response = await app.inject({
+      method: 'POST', url: '/transactions', payload
+    })
+    console.log(response.statusCode, response.json().received)
+  }
+} finally {
+  await app.close()
+}
 ```
 
-สิ่งที่เห็น:
+ผลคาดคือ `200` ตามด้วย `200 true` และ `400 undefined` ค่าสุดท้ายหมายถึงคำตอบข้อผิดพลาดไม่มีช่อง `received` หากได้ผลต่าง ให้อ่านรุ่นที่ใช้ กติกาใน `schema` และดูว่ามีการกำหนดวิธีตอบข้อผิดพลาดเองหรือไม่
 
-```text
-app.get/app.post = route
-async function   = handler
-request.body     = ข้อมูลที่ frontend ส่งมา
-return object    = response JSON
-```
+</details>
 
-## ใช้กับ MooPing Reward อย่างไร
+## เมื่อไหร่ควรใช้ Fastify
 
-MooPing Reward มี backend ในอนาคตที่เกี่ยวกับ:
+พิจารณาเมื่องานมีขอบเขตชัด เช่น ตัวรับข้อความหรือ API ทดลอง ถ้ามีหลายทีมและกติกาหลายหมวด ให้ดูว่าต้องแบ่งงาน ทดสอบร่วมกัน และส่งต่อโค้ดแบบไหน การตัดสินใจเรื่องความเร็วต้องวัดกับภาระงานที่ใกล้ของจริง
 
-- customer search/create/update
-- transaction save
-- reward claim
-- LINE webhook
-- Supabase/PostgreSQL
-- secret ที่ห้ามอยู่ใน frontend
+## Fastify กับ NestJS ไม่ได้ตัดกันเสมอ
 
-แนว default ที่แนะนำ:
+ทีมอาจเขียนเส้นทางกับ Fastify โดยตรง หรือใช้ NestJS แบ่งงานเป็น Controller, Service และ Module แล้วให้ Fastify รับ HTTP ผ่าน Adapter กรณีหลังต้องตรวจว่าเครื่องมือเสริมที่ใช้งานรองรับตัวรับ HTTP ที่เลือก
 
-```text
-NestJS API
--> CustomersController / CustomersService
--> TransactionsController / TransactionsService
--> RewardsController / RewardsService
--> LineWebhookController / LineService
--> PostgreSQL/Supabase
-```
+## ถ้าร้านเริ่มสะสมแต้มจริง {#ใช้กับ-mooping-reward-อย่างไร}
 
-Fastify ใช้ได้ถ้าตั้งใจเริ่มเป็น API เล็กก่อน เช่น:
+แยกการคำนวณแต้มออกจากฟังก์ชันรับคำขอ แล้วทดสอบกติกานั้นได้โดยไม่ต้องเปิดเว็บ เพิ่มการตรวจสิทธิ์พนักงาน การกันใบเสร็จซ้ำ และ [ยืนยันการซื้อกับแต้มให้ครบชุด](../postgresql/concepts/database-transaction.md) ก่อนให้หน้าจอแสดงว่าสะสมสำเร็จ ส่วนการแจ้งผ่าน [LINE](line-oa-webhook.md) มีสถานะส่งแยกต่างหาก
 
-```text
-Fastify webhook prototype
--> POST /line/webhook
--> validate signature
--> log event
--> later migrate or wrap into NestJS service
-```
+## กติกาใน Workspace
 
-## กติกาใน workspace
+ดู [แนวทางเลือก Backend ของโครงการใหม่](../NEW_PROJECT_GUIDE.md#default-backend-stack) และเก็บเหตุผลที่เลือกไว้ในเอกสารโครงการ
 
-- NestJS เป็น default backend framework
-- Fastify เป็น option ที่ใช้ได้เมื่อ scope เล็กหรือเป็น prototype
-- ถ้าเลือก Fastify ให้เขียนเหตุผลใน project docs
-- business logic สำคัญควรแยกออกจาก route handler เพื่อย้ายไป NestJS ได้ในอนาคต
-- database production ยึด PostgreSQL/Supabase
-- secret เช่น LINE token, Supabase service role key ต้องอยู่ฝั่ง backend เท่านั้น
+## คำถามจากหน้างาน {#self-check}
 
-## จุดที่มักงง
+<span id="จุดที่มักงง"></span>
 
-- Fastify ไม่ใช่ database
-- Fastify ไม่ได้แทน Angular เพราะเป็น backend
-- NestJS รันบน Node.js เหมือน Fastify
-- เลือก Fastify เพราะ scope และความเรียบง่าย ไม่ใช่เพราะอยากเลี่ยง architecture
-- ถ้างานเริ่มใหญ่ ให้ขยับไป NestJS ก่อนโครงกระจัดกระจาย
+**ตรวจสถานะแล้วผ่าน แปลว่าบันทึกขายได้หรือยัง** ตัวอย่างนี้แค่ส่งคำตอบคงที่ ลองเทียบกับ [การตรวจที่เรียกฐานข้อมูลจริงในเส้นทางจำลอง](concepts/health-check.md#health-lab)
 
-## Self-check
-
-ลองตอบเอง:
-
-1. Fastify เหมาะกับ backend แบบไหน
-2. ทำไม workspace ยังตั้ง NestJS เป็น default
-3. LINE token ควรอยู่ frontend หรือ backend
-4. ถ้าเริ่ม Fastify แล้วอยากย้ายไป NestJS ควรแยก logic แบบไหน
-5. Fastify กับ PostgreSQL ทำหน้าที่ต่างกันอย่างไร
+**ส่งจำนวนเต็มบวกได้แล้ว ร้านเชื่อยอดนี้ได้เลยหรือยัง** ยังต้องเทียบกับรายการสินค้าที่ระบบยืนยัน ตรวจสิทธิ์ผู้ส่งและเลขใบเสร็จ รูปแบบถูกต้องไม่ได้รับประกันว่ายอดขายถูกต้อง
 
 ## อ่านต่อจากตัวอย่าง
 
-ถ้ากำลังเลือก framework สำหรับ webhook ให้ไล่ [เส้นทาง request ของ LINE](line-oa-webhook.md) ก่อนเลือกเครื่องมือ
+<span id="สรุปจําสั้น-ๆ"></span>
 
-## สรุปจำสั้น ๆ
+[พื้นฐาน API](concepts/web-service-and-web-api.md) · [การแบ่งงานของ NestJS](../nestjs/index.md) · [ความต่างระหว่างข้อมูลผ่านการตรวจกับบันทึกสำเร็จ](concepts/api-contract.md)
 
-```text
-NestJS = default ระยะยาว
-Fastify = option เบา เร็ว เหมาะกับ API/webhook เล็กหรือ prototype
-```
+เทียบตัวอย่างกับ [Fastify Testing](https://fastify.dev/docs/v5.5.x/Guides/Testing/) และ [Validation](https://fastify.dev/docs/v5.5.x/Reference/Validation-and-Serialization/) รวมถึง [NestJS HTTP adapters](https://docs.nestjs.com/http/performance) เมื่อ 30 ธันวาคม 2026 ผลในตารางเป็นผลคาด
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| วิธีใช้และตัวอย่าง | 2026-12-30 | 6 | 2027-06-30 |
+
+<!-- /workdocs-review -->
+
+</details>

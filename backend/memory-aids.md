@@ -1,16 +1,32 @@
-# Quick Recall — Backend
+---
+title: เปิดเว็บแล้วเจอปัญหา เริ่มดู Backend ตรงไหน
+description: เลือกอาการที่พบจากหน้าเว็บแล้วตามสาเหตุไปยัง API สิทธิ์ และฐานข้อมูล
+pageClass: workdocs-lesson
+outline: 2
+---
 
-หน้านี้รวมเฉพาะภาพจำสั้น ๆ สำหรับทบทวน Backend, Node.js และ NestJS โดยไม่ต้องอ่านบทเต็ม
+# เปิดเว็บแล้วเจอปัญหา เริ่มดู Backend ตรงไหน {#quick-recall-—-backend}
 
-เมื่อเพิ่มภาพจำใหม่ในเนื้อหา Backend ให้เพิ่มสรุปและลิงก์กลับมาที่หน้านี้ด้วย
+> **สรุปใน 1 นาที**<br>
+> สมชายเข้าเว็บได้ แต่หน้า “รายการยืม” ไม่แสดงหนังสือ ให้ดูข้อความบนจอก่อน ถ้าเห็น “ไม่มีรายการ” กับ “โหลดไม่สำเร็จ” สาเหตุและวิธีตรวจต่างกัน ดู [ตัวอย่างคำตอบจากระบบ](../angular/teach/data-binding-ui-state-and-component-testing.md#loan-screen) แล้วเลือกอาการใกล้เคียงด้านล่าง
+
+| สิ่งที่เจอ | ประเด็นที่ควรดู |
+|---|---|
+| ล็อกอินผ่าน แต่เปิดรายการไม่ได้ | [ตรวจตัวตนแล้ว ยังต้องตรวจสิทธิ์](concepts/authentication.md#permission-lab) |
+| เปลี่ยนรหัสแล้วเครื่องเก่ายังค้างหน้าเดิม | [ข้อมูลที่เห็นบนจอกับการขอข้อมูลใหม่](concepts/session-cookie.md#old-device) |
+| ลืมรหัสแล้วเจ้าหน้าที่บอกรหัสเดิมไม่ได้ | [ระบบเก็บค่าตรวจรหัสอย่างไร](concepts/password-hashing.md) |
+| กรอกรหัสถูกแต่ขึ้น 429 | [ระบบจำกัดคำขอในช่วงเวลา](concepts/rate-limiting.md#rate-lab) |
+| สถานะพร้อม แต่ค้นหนังสือไม่ได้ | [แยกผลตรวจจากคำขอรายการ](concepts/health-check.md#health-lab) |
+| เว็บทดสอบมีข้อมูลคนละชุด | [ตรวจว่า API ต่อฐานไหน](../docker/commands.md#diagnose) |
 
 ## [Backend Stack](index.md)
 
 ```text
 Angular    = หน้าร้านที่ user ใช้
 Backend    = หลังร้านที่รับคำขอและตัดสินใจ
-PostgreSQL = สมุดข้อมูลถาวรของร้าน
-Node.js    = พื้นที่ทำงานที่ทำให้ backend รันได้
+PostgreSQL = ฐานข้อมูลที่เก็บรายการของร้าน
+Node.js    = ตัวรันเบื้องหลังสำหรับ JavaScript เช่น NestJS
+.NET       = ตัวรันที่ใช้กับ ASP.NET Core เช่น API ภาษา C#
 ```
 
 ## [API Contract](concepts/api-contract.md)
@@ -37,7 +53,8 @@ REST = แนวทางออกแบบ API โดยมองข้อม�
 origin = protocol + host + port
 backend ส่งกติกาว่า origin ใดอ่าน response ได้
 browser เป็นคนตรวจกติกานั้น
-API ตอบ 200 ไม่ได้แปลว่า browser ยอมให้ JavaScript อ่าน
+API ตอบ 200 เบราว์เซอร์ก็อาจไม่ให้ JavaScript อ่านคำตอบข้ามต้นทาง
+เซิร์ฟเวอร์ยังต้องตรวจสิทธิ์ของผู้ใช้เอง
 ```
 
 ## [HTTPS, TLS และ Certificate](concepts/https-tls-certificate.md)
@@ -53,7 +70,7 @@ TLS = ช่องทางที่เข้ารหัสก่อนส่�
 ```text
 user ทั่วไป          = บัตรผ่านเข้าบางห้อง
 admin                = บัตรผ่านระดับสูง
-privilege escalation = คนที่ไม่ควรเป็น admin ได้บัตรระดับสูงเอง
+สิทธิ์เกินขอบเขต = เปิดข้อมูลของคนอื่นได้ หรือทำงานของผู้ดูแลได้
 ```
 
 ## [Sequence Diagram](concepts/sequence-diagram.md)
@@ -65,9 +82,8 @@ sequence diagram = แชตกลุ่มที่เรียงว่าใ�
 ## [Race Condition](concepts/race-condition.md)
 
 ```text
-มีบัตรเหลือ 1 ใบ
-เคาน์เตอร์ A และ B เห็นพร้อมกันว่ายังว่าง
-ถ้าไม่มีจังหวะตัดสินผู้ชนะ ทั้งสองคนอาจได้บัตรใบเดียวกัน
+หนังสือเหลือ 1 เล่ม ทั้งสองคนเห็นว่าว่างตอนอ่าน
+ตรวจซ้ำตอนเขียนและยืนยันผลก่อนแจ้งว่าจองสำเร็จ
 ```
 
 ## [Monorepo](concepts/monorepo.md)
@@ -81,8 +97,8 @@ repository เดียว = ศูนย์การค้าหนึ่งอ
 ## [Fastify](fastify.md)
 
 ```text
-Fastify = เคาน์เตอร์รับ request แบบเบาและตรง
-NestJS  = ระบบหลังบ้านที่แบ่งเป็น controller/service/module
+Fastify = เครื่องมือรับคำขอ HTTP และส่งคำตอบ
+NestJS  = จัดงานเป็นส่วนต่าง ๆ และเลือกใช้ Fastify รับคำขอได้
 ```
 
 ## [LINE OA Webhook](line-oa-webhook.md)
@@ -90,7 +106,8 @@ NestJS  = ระบบหลังบ้านที่แบ่งเป็น 
 ```text
 Angular frontend   = หน้าจอที่ staff ใช้
 Backend            = หลังร้านที่เก็บกุญแจและตัดสินใจ
-LINE Messaging API = พนักงานส่งข้อความไปหาลูกค้า
+Webhook            = LINE ส่งเหตุการณ์เข้าหลังร้าน
+Messaging API      = ระบบร้านขอให้ LINE ส่งข้อความถึงลูกค้า
 ```
 
 ## [Node.js](../nodejs/)
@@ -103,10 +120,10 @@ Node.js                = ทำงานหลังบ้าน แตะไฟ
 ## [CLI File Processing](../nodejs/teach/01-cli-file-processing.md)
 
 ```text
-parser   = คนอ่านและแยกชนิดของแต่ละบรรทัด
-splitter = ผู้จัดการลำดับการอ่านและเขียน
-writer   = คนเขียน output และย้ายไฟล์เข้า backup
-index    = ประตูหน้า CLI ที่รับ command
+parser   = อ่านหนึ่งบรรทัดแล้วแยกชนิดและค่า
+splitter = เลือกว่ารายการไปสาขาใด
+writer   = เขียนผลและแจ้งถ้าเขียนไม่สำเร็จ
+CLI      = รับคำสั่งและรายงานผลให้ผู้ใช้
 ```
 
 ## [Stream และ Backpressure](../nodejs/teach/02-node-stream-backpressure.md)
@@ -114,6 +131,7 @@ index    = ประตูหน้า CLI ที่รับ command
 ```text
 readFile = เทน้ำทั้งถังเข้ากะละมังทีเดียว
 stream   = เปิดก๊อกให้น้ำไหลทีละช่วง
+ถ้าเขียนไม่ทัน ให้พักส่งรายการถัดไป หลีกเลี่ยงการส่งรายการเดิมซ้ำ
 ```
 
 ## [CLI Arguments และ Errors](../nodejs/teach/03-cli-arguments-and-errors.md)
@@ -130,9 +148,10 @@ core logic        = คนทำงานจริง
 ```text
 input/  = ถาดเอกสารรอทำ
 output/ = ถาดงานที่ทำเสร็จ
-backup/ = แฟ้มเก็บต้นฉบับหลังทำสำเร็จ
+backup/ = อาจเป็นเพียงที่ย้ายต้นฉบับไปพัก
 
-งานสำเร็จค่อยย้ายต้นฉบับ งานไม่สำเร็จต้องไม่ย้าย
+ถ้าแยกไฟล์ได้แค่สาขาเดียว ให้เก็บต้นฉบับไว้และตรวจงานค้างก่อนสั่งซ้ำ
+ย้ายไฟล์อย่างเดียวไม่ได้เพิ่มสำเนา ต้องตรวจด้วยว่ามีสำเนาที่กู้คืนได้
 ```
 
 ## [Test และ Temp Files](../nodejs/teach/05-node-test-temp-files.md)
@@ -159,10 +178,12 @@ environment variable = กระดาษโน้ตที่ห้องทำ
 ## [.env File](../nodejs/concepts/dotenv-file.md)
 
 ```text
-.env         = สมุดกุญแจจริงของเครื่องเรา
-.env.example = รายการว่าต้องเตรียมกุญแจชื่ออะไร
-.gitignore   = ป้ายบอก Git ว่าห้ามเก็บสมุดกุญแจจริง
+.env         = ค่าตั้งของโปรแกรม อาจมีความลับ
+.env.example = ชื่อค่าที่ต้องเตรียมพร้อมข้อมูลสมมติ
+.gitignore   = ให้ Git ข้ามไฟล์ที่ตรงกฎและยังไม่ถูกติดตาม
 ```
+
+**เพิ่มชื่อไฟล์ใน .gitignore แล้วทำไม Git ยังเห็นอยู่** กฎนี้ไม่ยกเลิกการติดตามเดิม หากไฟล์มีค่าลับ ให้หยุดก่อนเผยแพร่แล้วดู [วิธีตรวจสถานะไฟล์](../nodejs/concepts/dotenv-file.md) หากค่าหลุดออกไปแล้วให้ [จัดการกุญแจที่เปิดเผย](../nodejs/concepts/secret.md#exposed-key)
 
 ## [Secret](../nodejs/concepts/secret.md)
 
@@ -193,3 +214,20 @@ Nest CLI = ผู้ช่วยช่างที่ตั้งโครงเ
 AppModule    = สำนักงานใหญ่
 FeatureModule = แผนกที่รวม controller/service ของเรื่องเดียวกัน
 ```
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+ตรวจความต่างระหว่างการรับคำตอบกับสิทธิ์อ่านข้ามต้นทางจาก [MDN เรื่อง CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS) เทียบ [Stream ของ Node.js 24.16.0](https://nodejs.org/download/release/v24.16.0/docs/api/stream.html) และ [กฎการข้ามไฟล์ของ Git](https://git-scm.com/docs/gitignore) กับบทที่เชื่อมไว้ ตรวจกรณีส่งงานไม่ครบจาก [ตัวอย่างสองสาขา](../nodejs/teach/04-file-backup-safety.md#failed-run) โดยไม่ได้ย้ายไฟล์จริง
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| พฤติกรรมเครื่องมือและการตั้งค่า | 2026-12-30 | 6 | 2027-06-30 |
+| การแยกหน้าที่และการเก็บต้นฉบับ | 2026-12-30 | 12 | 2027-12-30 |
+
+<!-- /workdocs-review -->
+
+</details>

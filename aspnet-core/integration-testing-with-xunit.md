@@ -1,4 +1,34 @@
-# ASP.NET Core Integration Test ด้วย xUnit และ WebApplicationFactory
+---
+title: อ่านผลทดสอบ ASP.NET Core ด้วย xUnit
+description: ทำไม HTTP 200 แต่ทดสอบไม่ผ่าน ดูการตรวจ JSON กับ WebApplicationFactory และข้อจำกัดของ TestServer
+pageClass: workdocs-lesson
+outline: 2
+---
+
+<div class="lesson-path">
+
+[ASP.NET Core](index.md) <span> / </span> ทดสอบ API
+
+</div>
+
+# ทำไม API ตอบ 200 แต่ xUnit บอกว่าไม่ผ่าน {#asp-net-core-integration-test-ด้วย-xunit-และ-webapplicationfactory}
+
+> **สรุปใน 1 นาที**<br>
+> ถ้านิดเปิดหน้าสถานะแล้วเห็นรหัส 200 ทีมรู้ว่าโปรแกรมตอบกลับสำเร็จ แต่ถ้าเว็บรอคำว่า `ok` แล้วได้ `down` แทน เว็บอาจแสดงผลผิด การทดสอบที่ดีจึงตรวจทั้งรหัสและข้อมูลในคำตอบ
+
+## อ่านผลทดสอบทีละจุด {#read-test}
+
+ทีมของนิดอยากตรวจ [คำขอ GET /health](foundations-and-project-structure.md#follow-health) ทุกครั้งที่แก้โปรแกรมห้องสมุด จึงใช้ **xUnit** เครื่องมือที่เรียกโค้ดทดสอบและรายงานว่าผ่านหรือไม่ แต่ละจุดที่เปรียบเทียบคำตอบจริงกับสิ่งที่คาดเรียกว่า **Assertion**
+
+ตัวอย่างต่อไปนี้เป็นผลสมมติจากสามรอบที่แยกกัน ทุกครั้งคาดหวังรหัส 200 และ `status` เท่ากับ `ok`
+
+| คำตอบจาก API | ผลตรวจ | จุดที่ทีมควรดูต่อ |
+| --- | --- | --- |
+| 200 และ `{"status":"ok"}` | ผ่านทั้งคู่ | ตรวจตรงตามข้อตกลงของเส้นทางนี้ |
+| 200 และ `{"status":"down"}` | ผ่านรหัส แต่ค่าผิด | เปิดโค้ดที่สร้างข้อมูลสถานะ |
+| 404 | หยุดที่รหัสก่อนอ่านข้อมูล | ตรวจที่อยู่และการลงทะเบียนเส้นทาง |
+
+**ถ้าทดสอบผ่านแต่ผู้ใช้เปิดไม่ได้** การทดสอบนี้ส่งคำขอในหน่วยความจำผ่านโปรแกรมรับคำขอสำหรับทดสอบที่เรียกว่า **TestServer** จึงยังไม่ได้ตรวจเครือข่ายจริง ใบรับรอง หรือหน้าจอของนิด ดู [การตรวจจากเบราว์เซอร์](health-checks.md#วิธีตรวจจากเบราว์เซอร์) เมื่อจำเป็นต้องแยกสาเหตุ
 
 ## ก่อนเริ่ม
 
@@ -6,9 +36,9 @@
 
 ถ้ายังไม่มี test project ให้ทำตาม [สร้าง xUnit test project](commands.md#สร้าง-xunit-test-project), [เพิ่ม ProjectReference](commands.md#เพิ่ม-projectreference-จาก-test-ไป-api) และ [เพิ่ม testing package](commands.md#เพิ่ม-asp-net-core-testing-package) ตามลำดับ แล้วกลับมาอ่าน File Map และตัวอย่างด้านล่าง
 
-## เรียนเรื่องนี้เพื่อแก้อาการงงอะไร
+## ทำไมทีมต้องตรวจซ้ำด้วยโปรแกรม {#เรียนเรื่องนี้เพื่อแก้อาการงงอะไร}
 
-การเรียก API ด้วย `curl` พิสูจน์ behavior ได้ในรอบที่ลอง แต่คนต้องเปิด server และตรวจผลเองทุกครั้ง Integration test ทำขั้นตอนเดิมให้ทำซ้ำได้อัตโนมัติ:
+การเปิดเว็บหรือใช้คำสั่ง `curl` เหมาะกับการดูคำตอบหนึ่งครั้งที่ปลายทางจริง ถ้าต้องการตรวจซ้ำว่าหลายส่วนของโปรแกรมยังทำงานร่วมกันได้หลังแก้โค้ด ให้ใช้ **Integration test** โดยกำหนดสิ่งที่คาดไว้ล่วงหน้า
 
 ```text
 เปิด application สำหรับทดสอบ
@@ -18,7 +48,7 @@
 -> ปิด application
 ```
 
-บทนี้ใช้:
+บทนี้ใช้ xUnit ร่วมกับตัวรัน VSTest ใน .NET 10 ส่วนรายละเอียดของโปรเจกต์ที่ใช้ตัวรันอื่นอาจต่างกัน
 
 - xUnit เป็น test framework
 - `Microsoft.NET.Test.Sdk` เชื่อม test project กับระบบทดสอบของ .NET
@@ -27,16 +57,17 @@
 
 ## ภาพจำก่อน
 
-นึกถึงห้องตรวจรถ:
+เมื่อทีมกดรันทดสอบ โปรแกรมจะเปิดระบบห้องสมุดสำหรับงานนี้และอ่านคำตอบกลับโดยอัตโนมัติ
 
 ```text
-API project                    = รถที่ต้องตรวจ
-ProjectReference               = เอกสารที่ทำให้ห้องตรวจรู้จักรถ
-WebApplicationFactory<Program> = ชุดประกอบรถให้อยู่ในสภาพพร้อมทดสอบ
-TestServer                     = สนามทดสอบปิดภายในอาคาร
-HttpClient                     = คนขับที่ส่งคำสั่ง HTTP
-xUnit                          = กรรมการที่เรียก test และตัดสิน PASS/FAIL
+xUnit เรียกชุดทดสอบ
+   → WebApplicationFactory ประกอบแอปสำหรับทดสอบ
+   → HttpClient ขออ่าน /health ผ่าน TestServer
+   → HealthController ส่งสถานะกลับ
+   → ชุดทดสอบตรวจรหัส 200 แล้วตรวจค่า status
 ```
+
+**ก่อนรันโค้ดของโครงการจริง** ตรวจว่าบริการอื่นที่แอปเรียกระหว่างเริ่มต้นชี้ไปที่ระบบทดสอบหรือถูกแทนด้วยตัวจำลองแล้ว TestServer ดูแลเฉพาะการรับคำขอของแอปที่ทดสอบ หากยังไม่แน่ใจเรื่องปลายทางฐานข้อมูล ให้หยุดที่การอ่านตัวอย่าง
 
 `ProjectReference` เพียงอย่างเดียวทำให้ test project อ้างอิง public type ของ API ได้ แต่ยังไม่สร้าง application, TestServer หรือ `HttpClient`
 
@@ -151,9 +182,9 @@ public HealthEndpointTests(WebApplicationFactory<Program> factory)
 
 โดยทั่วไป xUnit สร้าง test class instance ใหม่สำหรับแต่ละ test แต่ `IClassFixture<T>` instance เดียวถูกใช้ร่วมกันระหว่าง tests ใน class แล้วถูก dispose เมื่อ tests ใน class เสร็จ
 
-## Tiny example
+## ตรวจรหัสและข้อมูลด้วย C# {#tiny-example}
 
-ตัวอย่างนี้สมมติว่าแอปที่ทดสอบมี `GET /health` ตอบ HTTP 200 พร้อม JSON `{"status":"ok"}` และโปรเจกต์ทดสอบเปิด implicit usings กับ global using สำหรับ xUnit ถ้าไม่ได้เปิด ให้เพิ่ม `using System;`, `using System.Threading.Tasks;` และ `using Xunit;` ตามที่ขาด ถ้า endpoint จริงส่งข้อความธรรมดา ให้ปรับการอ่าน body และ assertion ให้ตรงสัญญา
+ตัวอย่างนี้อ้างถึง [HealthController ที่สร้างไว้](foundations-and-project-structure.md#controller-และ-attributes) ในแอปที่ทดสอบ ซึ่งมี `GET /health` ตอบ HTTP 200 พร้อม JSON `{"status":"ok"}` และโปรเจกต์ทดสอบเปิด implicit usings กับ global using สำหรับ xUnit ถ้าไม่ได้เปิด ให้เพิ่ม `using System;`, `using System.Threading.Tasks;` และ `using Xunit;` ตามที่ขาด ถ้า endpoint จริงส่งข้อความธรรมดา ให้ปรับการอ่าน body และ assertion ให้ตรงสัญญา
 
 ```csharp
 using System.Net;
@@ -175,13 +206,14 @@ public class HealthEndpointTests
     [Fact]
     public async Task GetHealth_ReturnsOkResponse()
     {
-        var client = _factory.CreateClient(
+        using var client = _factory.CreateClient(
             new WebApplicationFactoryClientOptions
             {
                 BaseAddress = new Uri("https://localhost"),
+                AllowAutoRedirect = false,
             });
 
-        var response = await client.GetAsync("/health");
+        using var response = await client.GetAsync("/health");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
@@ -192,6 +224,10 @@ public class HealthEndpointTests
     }
 }
 ```
+
+1. `CreateClient()` สร้างตัวส่งคำขอ การส่งจริงเกิดที่ `GetAsync("/health")`
+2. `AllowAutoRedirect = false` ทำให้เห็นคำตอบแรก เช่น 302 ที่ขอให้ไปหน้าอื่น แทนที่จะติดตามจนเห็น 200 ของหน้าปลายทาง
+3. ถ้ารหัสตรงแล้ว `ReadFromJsonAsync` จะแปลงข้อมูล JSON เป็นวัตถุ C# จากนั้น `Assert.Equal("ok", body.Status)` ตรวจค่าที่เว็บต้องใช้ การตรวจนี้ยังไม่ได้ตรวจชื่อฟิลด์เล็กใหญ่ทุกตัวหรือโครงสร้าง JSON ทุกส่วน
 
 `BaseAddress` เป็น HTTPS เพื่อไม่ให้ `UseHttpsRedirection()` พยายาม redirect หรือเตือนเรื่อง HTTPS port ระหว่าง test แต่ request ยังวิ่งผ่าน in-memory handler ไป TestServer ไม่ได้ตรวจ certificate หรือเปิด `localhost` ผ่าน network จริง
 
@@ -207,7 +243,7 @@ public class HealthEndpointTests
 dotnet test tests/MyApi.Tests/MyApi.Tests.csproj
 ```
 
-ลำดับเชิงแนวคิด:
+ลำดับเชิงแนวคิดของตัวอย่าง
 
 ```text
 1. dotnet entry point เริ่มจาก current working directory
@@ -275,7 +311,7 @@ _factory.CreateClient(...)
 25. TestServer พร้อมรับ request และ factory คืน HttpClient
 ```
 
-`dotnet test` ไม่ใช้ `launchSettings.json` เพื่อเปิด Kestrel profile ตาม `dotnet run`, ไม่จอง port จาก `applicationUrl` และไม่ต้องใช้ development certificate
+ในตัวอย่างที่ใช้ TestServer นี้ `dotnet test` ไม่ใช้ `launchSettings.json` เพื่อเปิด Kestrel profile ตาม `dotnet run`, ไม่จอง port จาก `applicationUrl` และไม่ต้องใช้ development certificate
 
 ### ช่วงที่ 6: Request และ assertion
 
@@ -346,18 +382,60 @@ JSON web defaults จับ `status` กับ C# property `Status` แบบไ
 - `[Fact(Skip = "เหตุผล")]` ถูก discover แต่รายงานเป็น skipped
 - อย่าพึ่งลำดับระหว่าง test cases; แต่ละ test ควรเตรียมเงื่อนไขและตรวจผลของตัวเอง
 
-## Negative control
+## ทดสอบว่าจับคำตอบผิดได้จริงไหม {#negative-control}
 
-การเห็น test PASS อย่างเดียวอาจยังไม่พิสูจน์ว่า assertion ที่ต้องการถูกเรียก Negative control คือทำให้เงื่อนไขที่ test ต้องจับผิดชั่วคราว เช่นให้ API คืน `status = "down"` ขณะที่ test ยังคาด `"ok"`
-
-ผลที่ต้องเห็น:
+การตรวจแบบ **Negative control** คือสร้างกรณีที่รู้ล่วงหน้าว่าต้องไม่ผ่าน เช่น ให้ API จำลองตอบ `status = "down"` ขณะที่ชุดทดสอบยังคาด `"ok"` ผลที่คาดคือรหัส 200 ผ่าน แต่ค่าที่สองผิด
 
 ```text
 Expected: "ok"
 Actual:   "down"
 ```
 
-จากนั้นต้องคืน source ให้ถูกต้องและรัน green test ซ้ำ ห้ามทิ้ง repository ไว้ในสถานะที่ test ตั้งใจ fail
+ถ้ากรณีนี้ผ่าน ให้ตรวจว่าชุดทดสอบที่รันมีชื่อเมธอดที่ต้องการจริงและถึงบรรทัดที่เปรียบเทียบแล้ว คำว่า Passed รวมทั้งโครงการยังบอกไม่ได้ว่าตรวจเรื่องนี้ครบ
+
+## ทำไมรายงาน SQLite พังเฉพาะตอนยังไม่มีข้อมูล {#sqlite-dapper-empty-group}
+
+ห้องสมุดต้องการดูจำนวนหนังสือรายชั้น ชั้น A มีสองรายการรวม 5 เล่ม ชั้น B มีรายการที่บันทึกไว้ 0 เล่ม ส่วนชั้น C ยังไม่มีรายการเลย ถ้าใช้ `GROUP BY` เพื่อรวมยอดตามชั้น ผลของ B จะมีหนึ่งแถวที่ยอดเป็นศูนย์ ส่วน C จะได้รายการว่าง
+
+บางครั้ง C กลับเกิดข้อผิดพลาดเรื่อง constructor ก่อนถึง `Assert.Empty` เพราะ Dapper ตัวช่วยแปลงผล SQL เป็นออบเจ็กต์ C# ต้องเลือกวิธีสร้างออบเจ็กต์จากชื่อและชนิดคอลัมน์ที่ตัวอ่านรายงาน เมื่อผลว่าง นิพจน์อย่าง `SUM(...)` อาจถูกรายงานเป็น `System.Byte[]` ทำให้จับคู่กับ constructor ที่รับ `long` ไม่ได้ ข้อความนี้ยังสรุปไม่ได้ว่าตารางเก็บยอดเป็นข้อมูลไบนารี
+
+ลองสร้างไฟล์ `ShelfTests.cs` ในโปรเจกต์ xUnit ที่มีแพ็กเกจ `Dapper` และ `Microsoft.Data.Sqlite` ตัวอย่างเปิดฐานในหน่วยความจำและใช้ข้อมูลสมมติในคำสั่งเดียว
+
+```csharp
+using Dapper;
+using Microsoft.Data.Sqlite;
+using Xunit;
+
+public class ShelfTests
+{
+    public record ShelfTotal(string Shelf, long Books)
+    {
+        public ShelfTotal() : this("", 0) { }
+    }
+
+    [Fact]
+    public void DistinguishMissingShelfFromZeroBooks()
+    {
+        using var db = new SqliteConnection("Data Source=:memory:");
+        db.Open();
+        const string sql = """
+            WITH items(shelf, copies) AS (VALUES ('A', 2), ('A', 3), ('B', 0))
+            SELECT shelf AS Shelf, SUM(copies) AS Books
+            FROM items WHERE shelf = @shelf GROUP BY shelf
+            """;
+
+        Assert.Empty(db.Query<ShelfTotal>(sql, new { shelf = "C" }));
+        Assert.Equal(new ShelfTotal("B", 0),
+            Assert.Single(db.Query<ShelfTotal>(sql, new { shelf = "B" })));
+        Assert.Equal(new ShelfTotal("A", 5),
+            Assert.Single(db.Query<ShelfTotal>(sql, new { shelf = "A" })));
+    }
+}
+```
+
+`ShelfTotal()` เปิดทางให้ Dapper สร้างออบเจ็กต์โดยไม่ต้องส่งค่าเข้า constructor แล้วจับคู่ชื่อหลัง `AS` กับพร็อพเพอร์ตี `Shelf` และ `Books` ตรวจทั้งชื่อชั้นและยอด 5 ด้วย เพราะถ้าใส่ชื่อคอลัมน์ผิด ยอดเริ่มต้น 0 อาจทำให้กรณี B ผ่านโดยบังเอิญ การจับข้อผิดพลาดทั้งหมดแล้วคืนรายการว่างจะทำให้แยกฐานอ่านไม่ได้ออกจากชั้น C ไม่ได้
+
+ตรวจพฤติกรรมการจับคู่กับผลทดสอบ xUnit ในเครื่องและคำอธิบาย `DefaultTypeMap.FindConstructor` ใน Dapper 2.1.100 กับ `SqliteDataReader.GetFieldType` ใน Microsoft.Data.Sqlite 10.0.16 เมื่อ 30 ธันวาคม 2026 ตัวอย่างชั้นหนังสือแสดงผลที่คาดไว้ ยังไม่ได้รันโค้ดชุดนี้แยกต่างหาก
 
 ## จุดที่มักงง
 
@@ -369,18 +447,27 @@ Actual:   "down"
 - Integration test ผ่านไม่ได้แปลว่า production port, reverse proxy, TLS certificate หรือ deployment ผ่าน
 - test ที่ตรวจแค่ `200` ยังไม่รับประกันว่า JSON body ถูกต้อง
 
-## ลองทำเอง
+## วิธีตรวจผลในสำเนาฝึก {#ลองทําเอง}
 
 ในสำเนาฝึก เปลี่ยนเฉพาะ `Assert.Equal("ok", body.Status)` ให้คาดค่า `"down"` ถ้า endpoint ส่ง `"ok"` การตรวจ HTTP 200 ควรผ่านแต่การตรวจ body ควรล้มเหลว คืนค่าเดิมแล้วใช้ [คำสั่งสำหรับ test project](commands.md) ตรวจซ้ำ ถ้าผ่านทั้งสองรอบให้ตรวจว่าตัวรันพบ test นี้จริง
 
-## เช็กตัวเอง
+## คำถามจากหน้างาน {#เช็กตัวเอง}
 
-1. เพราะเหตุใด `ProjectReference` อย่างเดียวยังยิง HTTP test ไม่ได้
-2. `public partial class Program` ช่วย `WebApplicationFactory<Program>` อย่างไร
-3. fixture instance เข้า `_factory` ผ่านลำดับใด
-4. `CreateClient()` กับ `GetAsync()` เริ่มงานคนละส่วนอย่างไร
-5. `record HealthResponse` เป็น type หรือ instance และ instance ถูกสร้างตอนไหน
-6. เพราะเหตุใด `dotnet test` จึงไม่อ่าน `launchSettings.json` เพื่อเปิด port แบบ `dotnet run`
+**ลูกค้าถามว่าผลผ่านแปลว่าระบบห้องสมุดพร้อมให้ใช้แล้วหรือยัง**
+
+ผ่านเฉพาะการตอบของ API ในระบบทดสอบนี้ ทีมยังต้องตรวจทางเข้าเว็บจริงในสภาพแวดล้อมที่ได้รับอนุญาตและ [การเชื่อมต่อฐานข้อมูล](health-checks.md#health-flow) แยกกัน
+
+**ทีมมี ProjectReference แล้วทำไมยังต้องใช้ WebApplicationFactory**
+
+ตัวแรกทำให้ชุดทดสอบรู้จักชนิดข้อมูลใน API ส่วนตัวหลังใช้ข้อมูลอย่าง `Program` เพื่อประกอบแอปสำหรับทดสอบ การประกาศ `public partial class Program` เป็นวิธีหนึ่งที่ช่วยให้ชุดทดสอบมองเห็นชนิดนี้ได้
+
+**ถ้าชุดทดสอบเห็น 200 แล้วอ่านข้อมูลไม่ได้ ควรเริ่มดูตรงไหน**
+
+เทียบรูปแบบคำตอบกับ [ข้อตกลงของ API](../backend/concepts/api-contract.md) ก่อน ข้อความธรรมดาอย่าง `Healthy` เป็นคนละรูปแบบกับ JSON ที่ตัวอย่างคาดไว้ หากเจอกรณีนี้ให้ดูว่ากำลังทดสอบเส้นทางที่ถูกต้องหรือไม่
+
+**ทำไมสองเมธอดใช้ตัวเตรียมระบบเดียวกันได้**
+
+xUnit สร้างตัวเตรียมสภาพแวดล้อมหรือ Fixture ของคลาส ส่งผ่านตัวสร้างให้แต่ละเมธอดทดสอบเข้าถึงผ่าน `_factory` ได้ แต่ละรอบจึงควรเตรียมข้อมูลของตัวเองเพื่อไม่ต้องพึ่งลำดับการทำงาน
 
 ## สรุปจำสั้น ๆ
 
@@ -397,6 +484,25 @@ dotnet test       = SDK/project/build -> discovery -> fixture -> Program -> requ
 
 ## อ้างอิงทางการ
 
-- [Integration tests in ASP.NET Core](https://learn.microsoft.com/aspnet/core/test/integration-tests)
+ตรวจคำอธิบายการทดสอบ HTTP กับคู่มือ ASP.NET Core 10, xUnit และ VSTest เมื่อ 30 ธันวาคม 2026 ยังไม่ได้สร้างโครงการหรือรันชุดทดสอบ HTTP ตัวอย่างนี้แยกต่างหาก
+
+- [ขอบเขตการใช้ Fixture ร่วมกันใน xUnit](https://xunit.net/docs/shared-context)
+- [ตัวเลือกของ dotnet test เมื่อใช้ VSTest](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-test-vstest)
+- [Integration tests in ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests?view=aspnetcore-10.0)
 - [Unit testing C# with xUnit and dotnet test](https://learn.microsoft.com/dotnet/core/testing/unit-testing-csharp-with-xunit)
 - [dotnet test](https://learn.microsoft.com/dotnet/core/tools/dotnet-test)
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| การทดสอบ HTTP กับ xUnit | 2026-12-30 | 6 | 2027-06-30 |
+| Dapper กับ SQLite | 2026-12-30 | 6 | 2027-06-30 |
+
+<!-- /workdocs-review -->
+
+</details>

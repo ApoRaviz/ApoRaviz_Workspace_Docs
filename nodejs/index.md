@@ -1,56 +1,49 @@
-# Node.js Learning Hub
+---
+title: Node.js ทำอะไรเมื่อสั่งโปรแกรมนอกเบราว์เซอร์
+description: เริ่มจากไฟล์เดียวที่ต้องแยกให้สองสาขา เลือกอ่านตามอาการ เชื่อมไปถึงงานหลังบ้านของ NestJS
+pageClass: workdocs-lesson
+outline: 2
+---
 
-Node.js คือ runtime ที่ทำให้ JavaScript/TypeScript รันนอก browser ได้ เช่น รัน CLI, อ่านไฟล์, เขียนไฟล์, ทำ backend หรือเป็นฐานให้ NestJS/Fastify
+# Node.js ทำอะไรเมื่อสั่งโปรแกรมนอกเบราว์เซอร์ {#node-js-learning-hub}
 
-ภาพจำง่าย ๆ:
+> **สรุปใน 1 นาที**<br>
+> นิดมีไฟล์คำสั่งซื้อหนึ่งไฟล์และต้องส่งผลให้สาขา A กับ B เธอเรียกโปรแกรมด้วยข้อความสั้น ๆ แทนการคัดทีละบรรทัด **Node.js** คือโปรแกรมที่รัน JavaScript นอกเบราว์เซอร์ได้ จึงใช้ทั้งทำงานกับไฟล์ตามสิทธิ์ของบัญชีที่รันโปรแกรมและเปิดบริการตอบคำขอจากเว็บ
 
-```text
-JavaScript ใน browser = ทำงานบนหน้าจอ user
-Node.js              = ทำงานหลังบ้าน แตะไฟล์ รัน command และเปิด server ได้
-```
+## เลือกจากปัญหาที่เจอ {#เรียน-node-js-เพื่ออะไร}
 
-## เรียน Node.js เพื่ออะไร
+| อาการ | เริ่มตรวจ |
+|---|---|
+| เครื่องหนึ่งเปิดได้ แต่อีกเครื่องหา Node ไม่เจอ | [ใครเลือกเวอร์ชันที่ถูกเรียก](teach/06-node-npm-version-check.md#which-node) |
+| ชื่อไฟล์มีช่องว่างแล้วโปรแกรมบอกว่าอ่านไม่ได้ | [ดูค่าที่โปรแกรมได้รับ](teach/03-cli-arguments-and-errors.md#process-argv-คืออะไร) |
+| สาขา A ได้ผลแล้ว สาขา B ยังขาด | [ก่อนสั่งซ้ำต้องตรวจอะไร](teach/04-file-backup-safety.md#failed-run) |
+| เพิ่มไฟล์ .env แล้วค่ายังเหมือนเดิม | [ดูว่าโปรแกรมโหลดค่าจากไหน](concepts/dotenv-file.md#env-priority) |
 
-ใน `ApoRaviz_Tools/split-order-txt` เราใช้ Node.js เพราะต้องทำงานกับไฟล์จริง:
-
-- อ่านไฟล์ TXT จาก `input/`
-- parse ข้อมูลทีละบรรทัด
-- เขียน output หลายไฟล์
-- ย้ายไฟล์ต้นฉบับไป `backup/` เมื่อสำเร็จ
-- รันผ่าน terminal ด้วย `npm run start`
-- test logic ด้วย Node test runner
-
-สิ่งเหล่านี้ browser ทำตรง ๆ ไม่ได้ แต่ Node.js ทำได้
-
-## Technical Term
+## อ่านชื่อที่พบในงานเดียวกัน {#technical-term}
 
 ```text
-runtime = ตัวที่เอา code ไปรัน
-CLI = โปรแกรมที่ใช้ผ่าน terminal
-fs = file system API ของ Node.js
-stream = อ่าน/เขียนข้อมูลทีละส่วน ไม่ยกทั้งไฟล์เข้า memory
-process.argv = argument ที่ user ส่งมาจาก terminal
-node:test = test runner ที่มากับ Node.js
+นิดพิมพ์คำสั่ง → Node.js เริ่มโปรแกรม → โปรแกรมอ่านข้อมูล
+  → แยกรายการ → เขียนและตรวจไฟล์แต่ละสาขา → แจ้งผล
 ```
 
-## Recommended Order
+**Runtime** คือสภาพแวดล้อมที่รันโปรแกรม เช่น Node.js ส่วน **CLI** คือรูปแบบการใช้โปรแกรมผ่านข้อความ เมื่อเห็น `node:fs` ในโค้ด หมายถึงชุดคำสั่งทำงานกับไฟล์ที่มาพร้อม Node ส่วน `npm` ช่วยจัดการแพ็กเกจและเรียกชุดคำสั่งของโครงการ
 
-เริ่มจากเครื่องมือ แล้วค่อยตามงาน CLI ตั้งแต่รับคำสั่งจนตรวจผล:
+## ตามงานหนึ่งชุดตั้งแต่เตรียมเครื่องจนตรวจผล {#recommended-order}
 
 <!-- tutorial:start -->
 
-1. [Node And npm Version Check](teach/06-node-npm-version-check.md) — รู้จัก runtime, npm และตรวจเครื่องมือก่อนรัน
-2. [CLI File Processing](teach/01-cli-file-processing.md) — เห็นภาพ parser, flow และไฟล์ด้วยตัวอย่างที่รันได้
-3. [CLI Arguments And Errors](teach/03-cli-arguments-and-errors.md) — รับคำสั่งและบอกสาเหตุเมื่อทำงานไม่ได้
-4. [Node Stream And Backpressure](teach/02-node-stream-backpressure.md) — อ่านและเขียนข้อมูลทีละส่วน
-5. [File Backup Safety](teach/04-file-backup-safety.md) — ดูแลต้นฉบับและ output เมื่อสำเร็จหรือผิดพลาด
-6. [Node Test And Temp Files](teach/05-node-test-temp-files.md) — ตรวจผลซ้ำในพื้นที่ชั่วคราว
+1. [ตรวจเวอร์ชัน Node.js และ npm](teach/06-node-npm-version-check.md) — รู้จัก runtime, npm และตรวจเครื่องมือก่อนรัน
+2. [ประมวลผลไฟล์จากบรรทัดคำสั่ง](teach/01-cli-file-processing.md) — ดูวิธีแยกบรรทัดแล้วเขียนผลของสาขาที่เลือก
+3. [รับค่าและจัดการข้อผิดพลาดใน CLI](teach/03-cli-arguments-and-errors.md) — รับคำสั่งและบอกสาเหตุเมื่อทำงานไม่ได้
+4. [อ่านข้อมูลทีละส่วนด้วย Stream](teach/02-node-stream-backpressure.md) — อ่านและเขียนข้อมูลทีละส่วน
+5. [สำรองไฟล์อย่างปลอดภัย](teach/04-file-backup-safety.md) — ดูแลต้นฉบับและไฟล์ผลลัพธ์ เมื่อสำเร็จหรือผิดพลาด
+6. [ทดสอบด้วยไฟล์ชั่วคราว](teach/05-node-test-temp-files.md) — ตรวจผลซ้ำในพื้นที่ชั่วคราว
 
 <!-- tutorial:end -->
 
 ### Configuration และข้อมูลลับ
 
-อ่านกลุ่มนี้เมื่อโปรแกรมต้องรับค่าจาก environment:
+ถ้าโปรแกรมแยกรายการถูกเครื่องหนึ่งแต่ผิดอีกเครื่อง ให้ตรวจค่าที่รับจากสภาพแวดล้อมของโปรแกรมก่อนแก้โค้ด
 
 - [Environment Variable](concepts/environment-variable.md) → [.env File](concepts/dotenv-file.md) → [Secret](concepts/secret.md)
 
@@ -61,32 +54,33 @@ node:test = test runner ที่มากับ Node.js
 
 เลขใน URL ของบทเก่าเป็นชื่อเดิมของไฟล์ ให้ยึดลำดับอ่านในหน้านี้
 
-## Node.js กับ NestJS/Fastify ต่างกันยังไง
+## ถ้ามี Node.js แล้วทำไมยังใช้ NestJS หรือ Fastify {#node-js-กับ-nestjs-fastify-ต่างกันยังไง}
 
-```text
-Node.js = runtime
-NestJS  = backend framework ที่รันบน Node.js
-Fastify = backend web framework ที่รันบน Node.js
-```
+เมื่อสมชายกด [รายการยืมของฉัน](../angular/teach/http-client-and-http-testing.md#loan-request) ในเว็บห้องสมุด โปรแกรมฝั่งเซิร์ฟเวอร์อาจรันด้วย Node.js แล้วใช้ [NestJS จัดลำดับการรับคำขอ](../nestjs/concepts/middleware-and-request-pipeline.md#loan-pipeline) ให้แต่ละส่วนทำหน้าที่ชัดเจน ส่วน [Fastify](../backend/fastify.md) เป็นเครื่องมือรับส่งคำขอที่ใช้เองหรือเชื่อมกับ NestJS ได้
 
-ภาพจำ:
+## คำถามจากหน้างาน {#จุดที่มักงง}
 
-```text
-Node.js = ห้องครัว
-NestJS  = ระบบจัดครัวแบบมีแผนก controller/service/module
-Fastify = เคาน์เตอร์ API ที่เบาและตรง
-```
+**แก้ไฟล์ใน src แล้วทำไมผลยังเหมือนเดิม** ดูที่ `scripts` ใน `package.json` หากคำสั่งเริ่มงานใช้ไฟล์ที่สร้างไว้ใน `dist/` ต้องสร้างผลลัพธ์ใหม่ก่อน โครงการที่รันต้นฉบับโดยตรงอาจใช้ขั้นตอนต่างกัน
 
-## จุดที่มักงง
+**ทำไมหน้าเว็บอ่านไฟล์จากเครื่องเราแบบเดียวกันไม่ได้** เบราว์เซอร์มีขอบเขตของตัวเอง เช่น ให้ผู้ใช้เลือกไฟล์ก่อน โปรแกรม Node ที่รันบนเซิร์ฟเวอร์เห็นไฟล์ของฝั่งเซิร์ฟเวอร์ตามสิทธิ์ที่มี การพิมพ์ชื่อไฟล์เครื่องผู้ใช้ลงหน้าเว็บไม่ได้ส่งไฟล์นั้นไปด้วย
 
-- ไฟล์ใน `src/` เป็น TypeScript ที่เราเขียน
-- ไฟล์ใน `dist/` เป็น JavaScript หลัง build
-- `npm run build` แปลง `src/*.ts` เป็น `dist/*.js`
-- `npm run start` มักรันไฟล์ที่ build แล้ว หรือรันผ่าน script ที่ project ตั้งไว้
-- browser เรียก `fs`, `createReadStream`, `rename` ตรง ๆ ไม่ได้
+## จำสั้น ๆ {#สรุปจําสั้น-ๆ}
 
-## สรุปจำสั้น ๆ
+ตรวจว่าใครรันโปรแกรม รันที่เครื่องไหน และได้รับข้อมูลจากที่ใดก่อนตามหาผลลัพธ์
 
-```text
-Node.js = JavaScript/TypeScript หลังบ้านที่แตะไฟล์ รัน CLI และเป็นฐานให้ backend ได้
-```
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+ตรวจเส้นทางทั้งหกบทและเทียบกับ [คู่มือไฟล์ของ Node.js 24](https://nodejs.org/docs/latest-v24.x/api/fs.html) และ [คำสั่งใน npm 11](https://docs.npmjs.com/cli/v11/using-npm/scripts/) ทดลองโค้ดแยกรายการด้วย Node.js 24.16.0 ในโฟลเดอร์ชั่วคราว เมื่อเลือก A ได้ `apple` เปลี่ยนเฉพาะสาขาเป็น B ได้ `tea` เป็นการอ่านไฟล์ผลลัพธ์ในเครื่อง ยังไม่ได้ส่งข้อมูลให้สาขาจริง
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| การแยกไฟล์และเครื่องมือ Node.js 24 | 2026-12-30 | 6 | 2027-06-30 |
+| บทบาทของโปรแกรมและขอบเขตไฟล์ | 2026-12-30 | 12 | 2027-12-30 |
+
+<!-- /workdocs-review -->
+
+</details>

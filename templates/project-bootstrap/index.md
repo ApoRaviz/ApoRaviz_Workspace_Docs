@@ -1,28 +1,27 @@
 # Project Bootstrap Template
 
-ชุดไฟล์ default สำหรับ **สแตมป์ลง repo `ApoRaviz_*` ใหม่ทุกตัว** เพื่อไม่ต้องตั้งกฏ/อธิบายซ้ำทุกครั้ง
+ใช้ชุดนี้เริ่มโครงการ `ApoRaviz_*` และตรวจโครงการเดิมให้เชื่อม [กฎกลาง Phase 1](../../WORKSPACE_RULES.md#phase-1) [การตรวจงานเชิงรุก](../../WORKSPACE_RULES.md#proactive-review) และ [การตรวจความรู้ก่อนจบงาน](../../AI_UPDATE_RULE.md#knowledge-check) โดยคงเป้าหมายและข้อกำหนดเฉพาะของแต่ละระบบ
 
 ## ไฟล์ในชุดนี้
 
-```text
-AGENTS.template.md  -> stamp เป็น <repo>/AGENTS.md   (agent ทุกตัวอ่านก่อนทำงาน + ชี้ไป ../ApoRaviz_Workspace_Docs)
-CLAUDE.template.md  -> stamp เป็น <repo>/CLAUDE.md   (import @AGENTS.md ไม่ copy ซ้ำ)
-HANDOFF.template.md -> <repo>/docs/HANDOFF.md
-README.template.md  -> stamp เป็น <repo>/README.md   (ทำอะไร / รันยังไง / สถานะ)
-```
+| แม่แบบ | ปลายทางในโครงการ | หน้าที่ |
+| --- | --- | --- |
+| `AGENTS.template.md` | `AGENTS.md` | เป้าหมายของโครงการ ข้อกำหนดเฉพาะ และทางเข้ากฎร่วม |
+| `CLAUDE.template.md` | `CLAUDE.md` | ใช้ `@AGENTS.md` ให้ผู้ช่วยอ่านข้อตกลงเดียวกัน |
+| `HANDOFF.template.md` | `docs/HANDOFF.md` | หลักฐาน สถานะตรวจรับ ข้อจำกัด และงานที่ได้รับอนุญาต |
+| `README.template.md` | `README.md` | งานที่ผู้ใช้ทำได้ วิธีรัน และลิงก์รับช่วง |
 
-## วิธีใช้ตอนสร้าง repo ใหม่
+## วิธีใช้กับโครงการใหม่และโครงการเดิม
 
 1. สร้าง `docs/` แล้วคัดลอกไฟล์ไปยังตำแหน่งข้างต้น หากมีไฟล์อยู่แล้วให้เทียบและเติมส่วนที่ขาด เก็บคำสั่งเฉพาะโครงการไว้
-2. แทนที่ `[[placeholder]]` ทุกจุด (ชื่อโปรเจกต์, default working mode, snapshot, stack, status)
-3. เพิ่ม `.nvmrc` ที่ root ของ repo (ใส่แค่เลข major เช่น `24`) — เป็น **ความจริงเดียว** ของ Node version ใช้ได้ทั้ง PC และ Mac
-4. ถ้า Default Working Mode = `teach` ให้เติม Learning Protocol/role division ตาม `../../TEACHING_RULES.md` (ดูตัวอย่างเต็มใน `ApoRaviz_DevEng/AGENTS.md`)
+2. แทนที่ `[[placeholder]]` ทุกจุด ระบุผู้ใช้ ปัญหา ผลที่ต้องการและวิธีตรวจด้วยภาษาธรรมดา รักษาเงื่อนไขด้านข้อมูล ความปลอดภัยและการตรวจรับเดิม
+3. ปรับรายการเทคโนโลยีและคำสั่งให้ตรงกับงานจริง ตัดตัวอย่างที่ไม่ใช้ สำหรับ Node ให้เลือก `.nvmrc` ตาม [คู่มือเวอร์ชัน](../../baseline.md)
+4. ตรวจจากรากโครงการปลายทางว่า `CLAUDE.md` ใช้ `AGENTS.md` และลิงก์จาก `README.md` ไป `docs/HANDOFF.md` เปิดได้ เทียบกับ [คู่มือเริ่มโครงการ](../../NEW_PROJECT_GUIDE.md)
+5. เปิดลิงก์กฎจาก `AGENTS.md` ของโครงการจริง เมื่อไม่มี `../ApoRaviz_Workspace_Docs` ให้อ่านไฟล์ชื่อเดียวกันจาก [คลังกลาง](https://github.com/ApoRaviz/ApoRaviz_Workspace_Docs) ระบุสิ่งที่ตรวจไม่ได้หากรุ่นเผยแพร่ต่างจากในเครื่อง
 
-5. ตรวจคำสั่งเริ่มงานให้ตรงกับ stack แล้วเปิด [คู่มือเริ่มโครงการ](../../NEW_PROJECT_GUIDE.md) เทียบรายการบังคับและลองตามลิงก์จาก README ไปคู่มือรับช่วงใน repo ใหม่
+## ก่อนจบงาน
 
-## ทำไมเป็น pointer ไม่ใช่ copy กฏ
-
-AGENTS.md/CLAUDE.md เป็น **ตัวชี้ไป `../ApoRaviz_Workspace_Docs`** ไม่ใช่ที่เก็บกฏ — แก้กฏกลางที่ `ApoRaviz_Workspace_Docs` ที่เดียว ทุก repo ตามอัตโนมัติ ไม่ drift (หลักเดียวกับ W3Schools / single source)
+ให้ AI ในโครงการทดสอบทางเข้ากฎทั้งสามจากไฟล์ที่วางจริง ลองตามงานแรกของผู้ใช้และกรณีที่อาจพลาดตามเกณฑ์เฉพาะโครงการ แล้วตรวจความรู้ที่ใช้ซ้ำได้ตามกฎกลาง ใช้ [แนวทางการอธิบาย](../../TEACHING_RULES.md) เมื่อเขียนบทเรียน เชื่อมต้นฉบับที่ตอบครบอยู่แล้ว ปรับเฉพาะส่วนที่ขาดและเผยแพร่ได้ รักษาขอบเขตงานที่ให้อ่านอย่างเดียว แยกสถานะในเครื่อง การเผยแพร่ และสิ่งที่รอตรวจ
 
 ## เชื่อมกับ skill
 

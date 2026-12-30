@@ -1,87 +1,73 @@
-# Project Start Here
+# อ่านก่อนเริ่มงาน (Project Start Here) {#project-start-here}
 
-ไฟล์นี้คือ entry point เพียงจุดเดียวสำหรับเริ่มโปรเจกต์ใหม่ หรือกลับมาทำงานต่อใน workspace `ApoRaviz`
+เริ่มที่หน้านี้เมื่อสร้างโปรเจกต์ใหม่หรือกลับมารับช่วงงานของ ApoRaviz ดูลำดับการอ่านด้านล่าง แล้วเปิดเฉพาะคู่มือที่ตรงกับงาน
 
-## Read Order
+## ลำดับการอ่าน {#read-order}
 
-### อ่านทุกครั้ง
+### เมื่อเริ่มหรือรับช่วงงานในโครงการ
 
-1. [Workspace Rules](WORKSPACE_RULES.md) — เข้าใจบทบาทและขอบเขตของแต่ละ repo
-2. [New Project Guide](NEW_PROJECT_GUIDE.md) — กติกาตั้งต้นที่ทุก `ApoRaviz_*` ต้องใช้
-3. [Workspace Baseline](baseline.md) — เลือก version และ tooling เริ่มต้นให้ตรง workspace
+1. เปิด `AGENTS.md`, `README.md` และ `docs/HANDOFF.md` ของโครงการที่มีอยู่ ตรวจข้อจำกัดใน [กฎกลาง 24 ข้อ](WORKSPACE_RULES.md#phase-1) และ [ขั้นตรวจความรู้](AI_UPDATE_RULE.md#knowledge-check) หากกำลังคุยแผนหรือเจ้าของห้ามแก้ไฟล์ ให้ตอบในแชทอย่างเดียว
+2. [คู่มือสร้างโปรเจกต์](NEW_PROJECT_GUIDE.md) — กติกาตั้งต้นที่ทุก `ApoRaviz_*` ต้องใช้
+3. [เวอร์ชันเครื่องมือที่แนะนำ](baseline.md) — ตรวจรุ่นที่ใช้ร่วมกันก่อนตั้งค่า
 
-สามไฟล์นี้ตอบคนละคำถาม:
-
-```text
-Workspace Rules     = repo นี้มีหน้าที่อะไร และข้อมูลควรอยู่ที่ไหน
-New Project Guide   = จะเริ่ม ApoRaviz_* โปรเจกต์ใหม่อย่างไร
-Workspace Baseline  = โปรเจกต์ใหม่ควรเริ่มด้วย version อะไร
-```
+ก่อนเริ่มกำหนดผลที่ผู้ใช้ต้องเห็นและขอบเขตตรวจรับ ก่อนส่งมอบ ให้ AI ในโครงการ [ตรวจงานเชิงรุก](./WORKSPACE_RULES.md#proactive-review) เทียบกับเกณฑ์นั้น แล้วเลือกผลตาม [ตารางตรวจความรู้](AI_UPDATE_RULE.md#knowledge-check) แม้งานไม่ได้แก้โค้ด เก็บหลักฐานเฉพาะโครงการไว้ที่ต้นทางและส่งลิงก์บทที่เกี่ยวข้องในห้องงานเดิม งดเปิดห้องเรียนเพิ่ม
 
 ### เลือกอ่านตาม Stack
 
 #### Frontend — Angular และ Tailwind CSS
 
-1. [Angular Overview](angular/)
-2. [Angular Quick Recall](angular/memory-aids.md)
-3. [Tailwind CSS with Angular](angular/tailwind/)
+1. [ภาพรวม Angular](angular/)
+2. [ทบทวน Angular แบบเร็ว](angular/memory-aids.md)
+3. [Tailwind CSS ใน Angular](angular/tailwind/)
 
 #### Backend — Node.js และ NestJS
 
-1. [Backend Overview](backend/)
-2. [Backend Quick Recall](backend/memory-aids.md)
-3. [Node.js Overview](nodejs/)
-4. [NestJS Overview](nestjs/)
+1. [ภาพรวม Backend](backend/)
+2. [ทบทวน Backend แบบเร็ว](backend/memory-aids.md)
+3. [ภาพรวม Node.js](nodejs/)
+4. [ภาพรวม NestJS](nestjs/)
 
 #### Database — PostgreSQL หรือ Supabase
 
-1. [Database Overview](postgresql/)
-2. [Database Quick Recall](postgresql/memory-aids.md)
+1. [ภาพรวมฐานข้อมูล](postgresql/)
+2. [ทบทวนฐานข้อมูล แบบเร็ว](postgresql/memory-aids.md)
 
 #### Git
 
-1. [Git Overview](git/)
-2. [Git Quick Recall](git/memory-aids.md)
-3. [Git Commands](git/commands.md)
+1. [ภาพรวม Git](git/)
+2. [ทบทวน Git แบบเร็ว](git/memory-aids.md)
+3. [คำสั่ง Git](git/commands.md)
 
 `Core Concepts`, `Learning Guides` และ Commands อื่นไม่ต้องอ่านทั้งหมดก่อนเริ่ม ให้เปิดตามเรื่องที่กำลังทำหรือเมื่อต้องการทบทวน
 
-### อ่านเฉพาะตอนดูแล Workspace Docs
+### เมื่อเขียนหรือดูแลความรู้
 
-- [Teaching Rules](TEACHING_RULES.md) — รูปแบบการเขียนบทเรียน
-- [AI Update Rule](AI_UPDATE_RULE.md) — routing ความรู้ใหม่
-- [Workspace Plan](WORKSPACE_PLAN.md) — แผนระดับ workspace
-- [VitePress Guide](vitepress/) — วิธีดูแลเว็บเอกสาร
+- [มาตรฐานการเขียนบทเรียน](TEACHING_RULES.md) — รูปแบบการเขียนบทเรียน
+- [กฎการบันทึกความรู้ของ AI](AI_UPDATE_RULE.md) — ตัดสินใจว่าควรเก็บความรู้ที่ไหน
+- [แผนงานของ ApoRaviz](WORKSPACE_PLAN.md) — ดูภาพรวมทุกโครงการ
+- [คู่มือดูแลเว็บเอกสาร](vitepress/) — เขียนบทและตรวจเว็บด้วย VitePress
 
-## Current Roles
+## หน้าที่ของแต่ละโครงการ {#current-roles}
 
 บทบาทและขอบเขต repo อยู่ที่ [Workspace Rules — Project Roles](./WORKSPACE_RULES.md#project-roles) ส่วนสถานะล่าสุดของแต่ละโปรเจกต์ดู [Project Registry](./WORKSPACE_PLAN.md#project-registry)
 
-## Before Coding a New Project
+## ก่อนเขียนโค้ดของโปรเจกต์ใหม่ {#before-coding-a-new-project}
 
-- [ ] อ่านเอกสารในหัวข้อ “อ่านทุกครั้ง” ครบ
+- [ ] อ่านเอกสารตาม [ลำดับเริ่มงาน](#read-order) ครบ
 - [ ] อ่าน Overview และ Quick Recall ของ stack ที่โปรเจกต์ใช้
 - [ ] ระบุว่าโปรเจกต์นี้แก้ปัญหาอะไร
 - [ ] ระบุ user หลัก
 - [ ] ระบุ first usable flow
-- [ ] ใช้ [ชุดเริ่มต้น](templates/project-bootstrap/index.md) ตาม [New Project Guide](NEW_PROJECT_GUIDE.md) เปิด `AGENTS.md` และตามลิงก์จาก `README.md` ไป `docs/HANDOFF.md` ตรวจ `CLAUDE.md` และ `.nvmrc` ด้วย
+- [ ] ใช้ [ชุดเริ่มต้น](templates/project-bootstrap/index.md) ตาม [คู่มือสร้างโปรเจกต์](NEW_PROJECT_GUIDE.md) เปิด `AGENTS.md` และตามลิงก์จาก `README.md` ไป `docs/HANDOFF.md` ตรวจ `CLAUDE.md` และ `.nvmrc` ด้วย
 - [ ] docs อื่น (`progress.md`, `docs/product-spec.md`, `implementation-plan.md`, `commands.md`, `design-direction.md`, `architecture.md`) = optional เพิ่มเมื่อจำเป็น (ดู `NEW_PROJECT_GUIDE.md`)
-- [ ] ถ้ามีบทเรียน reusable จากงานจริง ให้ซึมเข้าหน้า topic ที่เกี่ยวข้องใน `ApoRaviz_Workspace_Docs` เป็นตัวอย่าง
+- [ ] เปิดลิงก์จาก `AGENTS.md` ที่วางจริงไปยังกฎกลาง ขั้นตรวจเชิงรุก และขั้นตรวจความรู้ ทดสอบว่าการขอแผนไม่ทำให้เขียนไฟล์ และบทเดิมที่ตอบครบแล้วใช้ลิงก์ได้
 
-## Do Not
+## สิ่งที่ควรหลีกเลี่ยง {#do-not}
 
 - ไม่สร้างบทเรียนกลางใน `ApoRaviz_Portfolio`
 - ไม่สร้าง `docs/teach/` ในโปรเจกต์ลูกเป็น default
-- ไม่ปล่อยความรู้ใหม่ค้างอยู่แค่ในแชท
+- ไม่เขียนเอกสารซ้ำเพียงเพราะเกิดงานใหม่
 - ไม่ copy Angular/Tailwind/Git concept ซ้ำหลาย repo
-
-## Remember
-
-```text
-คุยแล้วหาย = ความรู้หาย
-คุยแล้วจดเป็นระบบ = ความรู้กลายเป็น asset
-```
-
 
 ## รับช่วงโปรเจกต์ที่มีอยู่
 

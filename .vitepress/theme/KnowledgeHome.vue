@@ -1,15 +1,20 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
+import TopicArt from './TopicArt.vue';
+import { collections, labs } from '../home-entries.mts';
 import { useData, withBase } from 'vitepress';
 import type { TopicGroup } from '../topic-groups.mts';
 
 const { theme } = useData<{ topicGroups: TopicGroup[] }>();
 
-const paths = [
-  { number: '01', title: 'เพิ่งเริ่มเรียน', detail: 'เลือกเส้นทางและรู้ว่าควรอ่านอะไรก่อน', link: '/reading-guide' },
-  { number: '02', title: 'กำลังหาคำสั่ง', detail: 'เปิดอ้างอิง แล้วกลับไปทำงานต่อ', link: '/commands' },
-  { number: '03', title: 'จะเริ่มโปรเจกต์', detail: 'เตรียม stack และ checklist ให้พร้อม', link: '/project-start-here' },
-];
+const categories = [
+  { kind: 'git', title: 'Git' }, { kind: 'web', title: 'Backend' }, { kind: 'data', title: 'PostgreSQL' },
+] as const;
+const active = ref(0);
+
+function openSearch() {
+  document.querySelector<HTMLButtonElement>('.VPNavBarSearch .DocSearch-Button')?.click();
+}
 const cardDetails: Record<string, { title: string; description: string; mark: string }> = {
   Frontend: { title: 'จากหน้าจอ สู่การโต้ตอบ', description: 'Component, state และ styling ที่ประกอบเป็นแอป', mark: '</>' },
   Backend: { title: 'เข้าใจระบบเบื้องหลัง', description: 'Request, API และ logic ที่ทำให้ข้อมูลเดินทาง', mark: '{ }' },
@@ -33,31 +38,68 @@ const recall = [
   <div class="knowledge-home">
     <section class="library-hero" aria-labelledby="library-title">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="brand-dot" aria-hidden="true"></span> APORAVIZ / WORKSPACE LIBRARY</p>
-        <h1 id="library-title">เรียนให้เข้าใจ<br><span>กลับมาใช้ได้จริง.</span></h1>
-        <p class="hero-description">คลังความรู้ภาษาไทยจากการลงมือทำ<br class="desktop-break"> เชื่อมแนวคิด บทเรียน และเครื่องมือไว้ในที่เดียว</p>
-        <div class="hero-actions">
-          <a class="library-button primary" :href="withBase('/topics')">สำรวจหัวข้อทั้งหมด <span aria-hidden="true">↗</span></a>
-          <a class="library-button secondary" :href="withBase('/reading-guide')">เริ่มตรงไหนดี <span aria-hidden="true">→</span></a>
-        </div>
-        <p class="hero-note">อ่านตามเรื่องที่สนใจ · ไม่จำเป็นต้องเริ่มจากหน้าแรกทุกครั้ง</p>
+        <p class="eyebrow"><span aria-hidden="true"></span> คลังความรู้ภาษาไทย</p>
+        <h1 id="library-title">วันนี้อยากเข้าใจ<span>เรื่องอะไร?</span></h1>
+        <p class="hero-description">เริ่มจากงานที่ทำ ปัญหาที่เจอ หรือเหตุผลที่อยากรู้</p>
+        <button class="library-search" type="button" aria-label="ค้นหาบทเรียน คำสั่ง หรือปัญหาที่พบ" aria-haspopup="dialog" @click="openSearch">
+          <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+          ค้นหาบทเรียน คำสั่ง หรือปัญหาที่พบ
+          <kbd>Ctrl K</kbd>
+        </button>
+        <nav class="hero-links" aria-label="หัวข้อแนะนำ">
+          <a class="lab-shortcut" href="#labs">กดทดลอง ↓</a>
+          <a :href="withBase('/git/')">Git</a>
+          <a :href="withBase('/angular/')">Angular</a>
+          <a :href="withBase('/aspnet-core/')">ASP.NET Core</a>
+          <a :href="withBase('/docker/')">Docker</a>
+          <a :href="withBase('/postgresql/')">PostgreSQL</a>
+        </nav>
       </div>
-      <aside class="start-panel" aria-labelledby="start-title">
-        <div class="panel-heading"><span class="eyebrow">YOUR NEXT STEP</span><span class="panel-symbol" aria-hidden="true">↗</span></div>
-        <h2 id="start-title">วันนี้อยากทำอะไร?</h2>
-        <a v-for="path in paths" :key="path.link" class="start-path" :href="withBase(path.link)">
-          <span class="path-number">{{ path.number }}</span>
-          <span><strong>{{ path.title }}</strong><small>{{ path.detail }}</small></span>
-          <span class="path-arrow" aria-hidden="true">→</span>
+      <img class="library-art" alt="" :src="withBase('/workdocs-library.svg')" width="560" height="378" fetchpriority="high" />
+    </section>
+
+    <section id="start-title" class="picks" aria-label="เลือกบทอ่านตามสถานการณ์">
+      <div class="pick-nav">
+        <div class="pick-switch" role="group" aria-label="เลือกสิ่งที่สนใจ">
+          <button v-for="(group, i) of collections" :key="group.title" :aria-pressed="active === i"
+            :aria-controls="'collection-' + i" type="button" @click="active = i">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path :d="group.icon"/></svg>
+            {{ group.title }}
+          </button>
+        </div>
+        <a class="text-link" :href="withBase('/topics')">ดูทุกหมวดความรู้ <span aria-hidden="true">→</span></a>
+      </div>
+      <div v-for="(group, i) of collections" v-show="active === i" :id="'collection-' + i"
+        :key="group.title" class="pick-grid" :aria-label="group.title" role="group">
+        <a v-for="(article, j) of group.articles" :key="article.path" class="pick" :href="withBase(article.path)">
+          <TopicArt :kind="categories[j].kind" />
+          <div class="pick-info">
+            <div class="pick-tag">{{ categories[j].title }} <span aria-hidden="true">↗</span></div>
+            <h2>{{ article.title }}</h2>
+            <p>{{ article.detail }}</p>
+          </div>
         </a>
-        <div class="panel-foot"><span aria-hidden="true">A_</span> ความรู้กลางของทุกโปรเจกต์ ApoRaviz</div>
-      </aside>
+      </div>
+    </section>
+
+    <section id="labs" class="topic-section" aria-labelledby="labs-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">ตัวอย่างจำลอง</p><h2 id="labs-title">กดทดลองแล้วดูว่าเกิดอะไรขึ้น</h2></div>
+        <a class="text-link" :href="withBase('/reading-guide#labs')">ดูทั้ง 12 ตัวอย่าง <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="lab-entries">
+        <a v-for="lab of labs" :key="lab.path" :href="withBase(lab.path)">
+          <svg width="48" height="48" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path :d="lab.icon" /></svg>
+          <div><h3>{{ lab.title }}</h3><p>{{ lab.detail }}</p></div>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
     </section>
 
     <section class="topic-section" aria-labelledby="topic-title">
       <div class="section-heading">
-        <div><p class="eyebrow">EXPLORE THE LIBRARY</p><h2 id="topic-title">เลือกเรื่องที่กำลังสนใจ</h2></div>
-        <a class="text-link" :href="withBase('/topics')">ดูสารบัญทั้งหมด <span aria-hidden="true">↗</span></a>
+        <div><p class="eyebrow">หมวดความรู้</p><h2 id="topic-title">เลือกเรื่องที่กำลังสนใจ</h2></div>
+        <a class="text-link" :href="withBase('/topics')">ดูทุกหมวดความรู้ <span aria-hidden="true">↗</span></a>
       </div>
       <div class="topic-grid">
         <article v-for="topic in topics" :key="topic.name" class="topic-card">
@@ -74,15 +116,42 @@ const recall = [
     </section>
 
     <section class="recall-strip" aria-labelledby="recall-title">
-      <div><p class="eyebrow">QUICK RECALL</p><h2 id="recall-title">เคยเรียนแล้ว แค่อยากทบทวน</h2><p>ภาพจำสั้น ๆ พร้อมลิงก์กลับไปอ่านคำอธิบายเต็ม</p></div>
+      <div><p class="eyebrow">ทบทวนเร็ว</p><h2 id="recall-title">เคยเรียนแล้ว แค่อยากทบทวน</h2><p>ภาพจำสั้น ๆ พร้อมลิงก์กลับไปอ่านคำอธิบายเต็ม</p></div>
       <div class="recall-links"><a v-for="item in recall" :key="item.href" :href="withBase(item.href)">{{ item.name }} <span aria-hidden="true">→</span></a></div>
     </section>
 
+    <nav class="tool-row" aria-label="ทางลัด">
+      <a :href="withBase('/reading-guide')">เริ่มเรียน <span aria-hidden="true">→</span></a>
+      <a :href="withBase('/commands')">รวมคำสั่ง <span aria-hidden="true">→</span></a>
+      <a :href="withBase('/project-start-here')">อ่านก่อนเริ่มงาน <span aria-hidden="true">→</span></a>
+    </nav>
     <section class="library-resources" aria-label="เครื่องมือและกติกาเพิ่มเติม">
-      <a :href="withBase('/claude/')"><span class="eyebrow">AI TOOLS</span><strong>ใช้ Claude Code ให้คล่อง <span aria-hidden="true">↗</span></strong><span>คำสั่ง · Skill · Plugin · MCP</span></a>
-      <a :href="withBase('/vitepress/')"><span class="eyebrow">DOCUMENTATION</span><strong>ดูแลคลังความรู้นี้ <span aria-hidden="true">↗</span></strong><span>เขียนบทความและรันเว็บด้วย VitePress</span></a>
-      <a :href="withBase('/workspace-rules')"><span class="eyebrow">WORKSPACE</span><strong>ทำงานบนกติกาเดียวกัน <span aria-hidden="true">↗</span></strong><span>ขอบเขตโปรเจกต์และแหล่งอ้างอิงกลาง</span></a>
+      <a :href="withBase('/claude/')"><span class="eyebrow">เครื่องมือ AI</span><strong>ใช้ Claude Code ให้คล่อง <span aria-hidden="true">↗</span></strong><span>คำสั่ง · Skill · Plugin · MCP</span></a>
+      <a :href="withBase('/vitepress/')"><span class="eyebrow">การเขียนเอกสาร</span><strong>คู่มือดูแลเว็บเอกสาร <span aria-hidden="true">↗</span></strong><span>เขียนบทความและรันเว็บด้วย VitePress</span></a>
+      <a :href="withBase('/workspace-rules')"><span class="eyebrow">กฎและมาตรฐาน</span><strong>กฎกลางของ ApoRaviz <span aria-hidden="true">↗</span></strong><span>ขอบเขตโปรเจกต์และแหล่งอ้างอิงกลาง</span></a>
     </section>
-    <footer class="library-footer"><span>APORAVIZ DOCS</span><p>เรียนรู้จากงานจริง เก็บไว้ใช้ในงานถัดไป</p><a :href="withBase('/reading-guide')">คู่มือการอ่าน <span aria-hidden="true">↑</span></a></footer>
+    <footer class="library-footer"><span>APORAVIZ WORKDOCS</span><p>เรียนรู้จากงานจริง เก็บไว้ใช้ในงานถัดไป</p><a :href="withBase('/reading-guide')">เริ่มเรียน <span aria-hidden="true">↑</span></a></footer>
   </div>
 </template>
+
+<style scoped>
+.hero-links .lab-shortcut { color: var(--vp-c-brand-1); font-size: 14px; font-weight: 650; }
+.hero-links a { display: inline-flex; align-items: center; min-height: 44px; }
+@media (max-width: 460px) {
+  .hero-links { display: grid; grid-template-columns: repeat(3, auto); gap: 0 8px; justify-content: space-between; }
+  .hero-links a { font-size: 14px; }
+}
+#labs { scroll-margin-top: 75px; }
+.lab-entries { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 42px; }
+.lab-entries a { display: flex; align-items: center; gap: 18px; padding: 21px; border: 1px solid var(--vp-c-divider); border-radius: 14px; background: var(--vp-c-bg-elv); }
+.lab-entries a:hover { border-color: var(--vp-c-brand-1); }
+.lab-entries h3 { font-size: 18px; font-weight: 650; line-height: 1.55; }
+.lab-entries p { margin-top: 4px; font-size: 15px; color: var(--vp-c-text-2); }
+.lab-entries svg { flex: none; padding: 11px; border-radius: 12px; background: var(--vp-c-brand-soft); color: var(--vp-c-brand-1); }
+.lab-entries span { margin-left: auto; color: var(--vp-c-brand-1); font-size: 20px; }
+@media (max-width: 760px) {
+  .lab-entries { grid-template-columns: minmax(0,1fr); }
+  .lab-entries a { padding: 14px; gap: 12px; }
+  .lab-entries h3 { font-size: 17px; }
+}
+</style>

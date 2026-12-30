@@ -1,18 +1,27 @@
-# PostgreSQL Learning Hub
+---
+title: PostgreSQL เก็บรายการยืมของใครไว้ที่ไหน
+description: เริ่มจากหนังสือบนจอของสมชาย ตามเลขสมาชิก ใบยืม และทะเบียนเล่มไปถึงการอ่าน SQL การตรวจข้อมูล และการใช้ Docker
+pageClass: workdocs-lesson
+outline: 2
+---
 
-PostgreSQL คือ relational database ที่เก็บข้อมูลเป็น table และความสัมพันธ์ เหมาะกับระบบจริงที่ต้องการความถูกต้อง เช่น WMS, sales, reward, report, customer และ transaction
+# PostgreSQL เก็บรายการยืมของใครไว้ที่ไหน {#postgresql-learning-hub}
 
-ใน workspace นี้ PostgreSQL หรือ Supabase เป็น default database สำหรับ backend ระยะยาว
+> **สรุปใน 1 นาที**<br>
+> สมชายเปิดรายการยืมของฉันแล้วเห็น “สวนในขวดแก้ว” เบื้องหลังมีข้อมูลสมาชิก ใบยืม และทะเบียนหนังสือ **PostgreSQL** เป็นโปรแกรมดูแลฐานข้อมูลที่เก็บเรื่องเหล่านี้แยกเป็นตาราง แล้วใช้รหัสเชื่อมถึงกันได้
 
-```text
-Angular frontend
--> NestJS backend
--> PostgreSQL/Supabase database
-```
+## เลือกจากสิ่งที่อยากรู้ {#recommended-order}
 
-## Recommended Order
+| สิ่งที่พบ | เริ่มตรงนี้ |
+|---|---|
+| กดครั้งเดียว หน้าเว็บรู้ชื่อหนังสือได้อย่างไร | [จาก Angular ถึง SELECT และ JOIN](teach/orm-and-database-access.md#read-loans) |
+| ชื่อเรื่องซ้ำกันหลายเล่ม | [ระบุเล่มให้ถูกด้วย Primary Key](concepts/primary-key.md#ภาพจําง่าย-ๆ) |
+| คืนหนังสือแล้วแต่ลบทะเบียนไม่ได้ | [ตรวจใบที่อ้างถึงด้วย Foreign Key](concepts/foreign-key.md#on-delete-คืออะไร) |
+| หนังสือเล่มเดียว มีสองคนขอยืมพร้อมกัน | [กันใบยืมซ้อน](concepts/unique-constraint.md#one-open-loan) |
+| เปลี่ยนรหัสแล้วหน้าเว็บแจ้งข้อผิดพลาด | [กดทดลองว่าข้อมูลเปลี่ยนไปถึงขั้นไหน](concepts/database-transaction.md#transaction-lab) |
+| Docker เปิดอยู่ แต่เข้าไม่ได้ | [ตรวจพอร์ต ฐาน และบัญชี](teach/postgresql-first-run-with-docker.md#port-mapping) |
 
-ถ้าเคยเรียนแล้วให้เปิด [ทบทวนเร็ว](memory-aids.md) หรือ [สารบัญแนวคิด](concepts/) ได้โดยตรง
+### ถ้าอยากไล่พื้นฐานตามลำดับ
 
 <!-- tutorial:start -->
 
@@ -23,149 +32,57 @@ Angular frontend
 
 <!-- tutorial:end -->
 
-## ภาพจำง่าย ๆ
+## ตามเลขสามชุดในห้องสมุด {#ภาพจําง่าย-ๆ}
 
-PostgreSQL เหมือนสมุดบัญชีที่มีหลายตาราง:
+สมชายเข้าสู่ระบบด้วยบัญชีสมาชิกของตัวเอง โปรแกรมหลังบ้านตรวจสิทธิ์แล้วจึงขอข้อมูลจากฐาน ตัวอย่างตัวเลขเป็นข้อมูลสมมติ
 
-```text
-customers     = สมุดรายชื่อลูกค้า
-transactions  = สมุดรายการซื้อ
-rewards       = สมุดสิทธิ์ของแถม
-reward_claims = สมุดประวัติการใช้สิทธิ์
-```
+| ตาราง | ตัวอย่างหนึ่งแถว | เรื่องที่ตอบ |
+|---|---|---|
+| `members` สมาชิก | `id = 7` สมชาย | ใครยืม |
+| `loans` ใบยืม | `id = 301` สมาชิก 7 เล่ม 51 ยังไม่คืน | ยืมอะไรอยู่ |
+| `book_copies` ทะเบียนเล่ม | `id = 51` สวนในขวดแก้ว | เล่มนี้ชื่ออะไร |
 
-แต่ละ table มีแถวข้อมูล และเชื่อมกันด้วย id
+สมชายคืนหนังสือแล้ว รายการอาจหายจากหน้า “กำลังยืม” แต่ใบ 301 ยังอยู่ในประวัติ เพราะระบบเติมเวลาคืนแล้วเลือกแสดงเฉพาะใบที่ยังไม่มีเวลาคืน
 
-## Technical Term
+## ภาษาเดียวกับที่ทีมพัฒนาใช้ {#technical-term}
 
-```text
-table = ตารางข้อมูล เช่น customers
-row = แถวข้อมูลหนึ่งรายการ
-column = ช่องข้อมูล เช่น name, phone
-primary key = id หลักของ row
-foreign key = id ที่อ้างไป table อื่น
-index = ตัวช่วยค้นหาเร็วขึ้น
-unique constraint = กติกาห้ามค่าซ้ำ
-check constraint = กติกาว่าค่าต้องอยู่ในเงื่อนไขที่กำหนด
-transaction = ชุดคำสั่ง database ที่ต้องสำเร็จหรือ fail พร้อมกัน
-migration = ไฟล์เปลี่ยน schema แบบมีประวัติ
-schema = โครงสร้าง table/column/relationship
-```
+- **Table** คือตาราง เช่น `loans` ส่วน **Row** คือแถวหนึ่งรายการ และ **Column** คือช่องข้อมูล เช่น `member_id`
+- **SQL** เป็นภาษาที่ใช้อ่านหรือเปลี่ยนข้อมูลในฐาน ดู [คำสั่งอ่านของสมชาย](teach/orm-and-database-access.md#loan-sql)
+- **Constraint** คือกฎที่ฐานตรวจเมื่อบันทึก เช่น [ห้ามวันคืนอยู่ก่อนวันยืม](concepts/check-constraint.md)
+- **Index** ช่วยให้ฐานมีทางเลือกค้นข้อมูล เช่น [ประวัติ 20 รายการล่าสุด](concepts/database-index.md)
 
-## ตัวอย่างจาก MooPing Reward
+## ตัวอย่างเพิ่มเติมจากร้านสะสมแต้ม {#ตัวอย่างจาก-mooping-reward}
 
-ระบบสะสมสิทธิ์หมูปิ้งควรมีข้อมูลประมาณนี้:
+ร้านสมมติให้ของแถมหนึ่งสิทธิ์ต่อสินค้าสิบชิ้น ลูกค้าหนึ่งรายอาจมีใบเสร็จหลายใบและสิทธิ์หลายครั้ง แต่ละรายการจึงมีเลขของตัวเองและรหัสเชื่อมกลับไปหาลูกค้า
 
 ```text
-customers
-- id
-- name
-- phone
-- line_user_id
-- stamp_count
-- total_stamps_lifetime
-
-transactions
-- id
-- customer_id
-- stick_count
-- reward_earned
-- created_at
-
-rewards
-- id
-- customer_id
-- reward_type
-- status
-- created_at
-- claimed_at
+ลูกค้า customers.id
+   ├─ ใบเสร็จ transactions.customer_id
+   └─ สิทธิ์ rewards.customer_id
 ```
 
-ความสัมพันธ์:
+## ทำไมต้องมี Transaction
 
-```text
-customers.id
--> transactions.customer_id
--> rewards.customer_id
-```
+สมมติลูกค้าเริ่มจากศูนย์แล้วซื้อ 20 ชิ้น ต้องบันทึกยอดซื้อ ปรับยอดสะสม และสร้างสิทธิ์สองรายการให้ครบ ถ้าส่วนใดผิดพลาดก่อนยืนยันควรย้อนทั้งชุด [Transaction](concepts/database-transaction.md) คือขอบเขตคำสั่งในฐานที่ต้องสำเร็จร่วมกัน
 
-แปลว่า customer หนึ่งคนมี transaction ได้หลายรายการ และมี reward ได้หลายสิทธิ์
-
-## ทำไมต้องมี transaction
-
-สมมติลูกค้าซื้อ 20 ไม้ ระบบต้อง:
-
-```text
-1. บันทึก transaction
-2. เพิ่มยอดสะสม
-3. สร้าง reward 2 สิทธิ์
-```
-
-ถ้าขั้นตอนหนึ่ง fail กลางทาง ข้อมูลอาจเพี้ยน เช่น transaction ถูกบันทึกแล้วแต่ reward ไม่ถูกสร้าง
-
-database transaction ช่วยให้:
-
-```text
-คำสั่งฐานข้อมูลสำเร็จครบ -> commit
-คำสั่งฐานข้อมูลล้มเหลว -> rollback
-หลัง commit -> ส่ง LINE message แยกจาก transaction
-```
-
-Transaction ครอบการเปลี่ยนแปลงในฐานข้อมูล ไม่ได้ครอบการส่งข้อความไปบริการภายนอก ถ้า LINE ส่งไม่สำเร็จหลัง commit ยอดซื้อและ reward ที่บันทึกแล้วจะยังอยู่ และ `ROLLBACK` ไม่สามารถเรียกข้อความที่ส่งไปแล้วกลับคืนได้ การแจ้งเตือนจึงต้องตรวจผลและจัดการการลองส่งใหม่แยกจากการบันทึกยอดซื้อ
-
-ขอบเขตของ `BEGIN`, `COMMIT` และ `ROLLBACK` อ้างอิง [PostgreSQL — Transactions](https://www.postgresql.org/docs/current/tutorial-transactions.html)
-
-อ่านรายละเอียดเรื่อง `BEGIN`, `COMMIT`, `ROLLBACK` และการใช้ร่วมกับ conditional update ที่ [Database Transaction](concepts/database-transaction.md)
+ถ้า [แจ้งเตือนผ่าน LINE](../backend/line-oa-webhook.md) ไม่สำเร็จหลังยืนยัน ยอดซื้อและสิทธิ์ยังอยู่ ให้ตรวจและลองส่งเฉพาะการแจ้งเตือนโดยไม่เพิ่มยอดซื้อซ้ำ
 
 ## Supabase คืออะไร
 
-Supabase ใช้ PostgreSQL เป็นแกน แล้วเพิ่มเครื่องมือให้เริ่มเร็ว:
+[Supabase](https://supabase.com/docs/guides/database/overview) ให้บริการ PostgreSQL พร้อมเครื่องมือ เช่น หน้าจอจัดการฐาน ระบบยืนยันตัวตน พื้นที่เก็บไฟล์ และ API ทีมยังต้องออกแบบตารางและกำหนดสิทธิ์ให้เหมาะกับข้อมูลที่จะเปิดให้ใช้
 
-```text
-PostgreSQL database
-+ dashboard
-+ auth
-+ storage
-+ generated API
-+ edge functions บางกรณี
-```
+## เมื่อไรยังไม่จำเป็นต้องเพิ่มฐานข้อมูล {#ใช้กับ-aporaviz-tools-อย่างไร}
 
-จำง่าย ๆ:
+ถ้าโปรแกรมแยกไฟล์บนเครื่องประมวลผลครั้งเดียวแล้วจบ การเก็บไฟล์ผลลัพธ์อาจเพียงพอ แต่ถ้าหลายคนต้องติดตามงานเดิม ค้นประวัติการประมวลผล หรือดูสถานะที่ผิดพลาดร่วมกัน การเก็บรหัสงาน สถานะ และเวลาลงตารางจะเริ่มมีประโยชน์
 
-```text
-PostgreSQL = database engine
-Supabase   = service ที่ให้ PostgreSQL พร้อมเครื่องมือรอบตัว
-```
+## กติกาออกแบบ Schema เบื้องต้น
 
-## ใช้กับ ApoRaviz_Tools อย่างไร
+1. ระบุว่าหนึ่งแถวหมายถึงอะไร แล้วเลือกกุญแจหลักที่แยกแถวได้ ตัวอย่างใช้ `id` แต่บางตารางเหมาะกับคีย์หลายคอลัมน์
+2. ระบุว่าค่าใดต้องมี ห้ามซ้ำ หรือต้องอ้างอิงตารางอื่น ตรวจทั้งกรณีผ่านและถูกปฏิเสธในฐานฝึก
+3. ตกลงหน่วยเงิน จำนวน และเวลาให้ชัด เลือกชนิดข้อมูลให้ตรงงาน วางแผนการเปลี่ยนโครงสร้างและการกู้คืนแยกกัน
+4. วัดผลจากคำสั่งที่ใช้จริงก่อนเพิ่มดัชนี แยกบัญชีของโปรแกรมจากผู้ดูแล และเก็บข้อมูลเชื่อมต่อที่มีสิทธิ์สูงไว้ฝั่งบริการที่ควบคุมได้
 
-ตอนนี้ `split-order-txt` เป็น Node.js CLI ที่อ่านไฟล์และเขียน output ในเครื่อง
-
-ถ้าอนาคตทำเป็น web/backend อาจใช้ database เพื่อเก็บ:
-
-- upload job metadata
-- file name
-- status เช่น pending, success, failed
-- output download path
-- error message
-- created_at
-
-แต่ไม่ควรรีบใส่ database ถ้า CLI local ยังพอ และ user ไม่ต้องมี history/report
-
-## กติกาออกแบบ schema เบื้องต้น
-
-- table name ใช้รูปพหูพจน์ เช่น `customers`, `transactions`
-- ทุก table ควรมี `id`
-- ข้อมูลเวลาใช้ `created_at`, `updated_at`
-- ความสัมพันธ์ใช้ foreign key เช่น `customer_id`
-- ค่าที่ห้ามซ้ำใช้ unique constraint เช่น email ที่ normalize แล้ว
-- query ที่ใช้บ่อยค่อยออกแบบ index ตาม query นั้น
-- ค่าที่ต้องอยู่ในกติกาชัดเจนใช้ check constraint เช่น role ที่มีได้เฉพาะบางค่า
-- field ที่เป็นเงิน/จำนวนต้องระวัง type
-- business rule สำคัญควร test ทั้ง backend และ database transaction
-- secret และ service role key ต้องอยู่ฝั่ง backend เท่านั้น
-
-## Concepts
+## เลือกแนวคิด {#concepts}
 
 - [Primary Key](concepts/primary-key.md)
 - [Foreign Key](concepts/foreign-key.md)
@@ -175,7 +92,7 @@ Supabase   = service ที่ให้ PostgreSQL พร้อมเครื�
 - [Database Transaction](concepts/database-transaction.md)
 - [Advisory Lock](concepts/advisory-lock.md)
 
-## Learning Guides
+## บทเรียนและคู่มือ {#learning-guides}
 
 - [ORM และการเข้าถึงฐานข้อมูล](teach/orm-and-database-access.md)
 - [PostgreSQL ครั้งแรกผ่าน Docker](teach/postgresql-first-run-with-docker.md)
@@ -183,30 +100,30 @@ Supabase   = service ที่ให้ PostgreSQL พร้อมเครื�
 - [Docker Commands](../docker/commands.md)
 - [Docker Desktop UI](../docker/docker-desktop-ui.md)
 
-## จุดที่มักงง
+<span id="จุดที่มักงง"></span>
 
-- PostgreSQL ไม่ใช่ backend API ต้องมี backend เช่น NestJS คุยกับ database
-- Supabase ไม่ได้แปลว่าไม่ต้องเข้าใจ SQL เพราะแกนยังเป็น PostgreSQL
-- foreign key คือการบอกว่า row นี้อ้างถึง row ในอีก table
-- unique constraint กันค่าซ้ำ ส่วน primary key คือ identity หลักของ row
-- index ช่วยค้นหา/เรียงข้อมูล แต่ไม่ฟรี ต้องสร้างตาม query ที่ใช้จริง
-- check constraint กันค่าที่ผิดกติกา ไม่ได้ช่วยให้ query เร็วขึ้น
-- transaction ใน database ไม่ใช่ transaction รายการขาย แต่ชื่อ concept ซ้ำกัน
-- migration คือประวัติการเปลี่ยน schema ไม่ใช่ไฟล์ backup ข้อมูล
+## คำถามจากหน้างาน {#self-check}
 
-## Self-check
+**หน้าเว็บว่าง แปลว่าข้อมูลหายแล้วไหม** ให้ตรวจว่าคำขอสำเร็จหรือยัง ต่อถูกฐานไหม และกำลังดูเฉพาะเล่มที่ยังไม่คืนหรือดูประวัติทั้งหมด [แยกอาการจากคำตอบของ API](../backend/concepts/api-contract.md#loan-contract)
 
-ลองตอบเอง:
+**มีไฟล์เปลี่ยนโครงสร้างแล้วต้องมีสำเนาสำรองอีกไหม** ต้องมี ถ้าไฟล์บันทึกแค่วิธีเพิ่มคอลัมน์ ไฟล์นั้นจะสร้างข้อมูลใบยืมเดิมที่สูญหายกลับมาไม่ได้
 
-1. table กับ row ต่างกันอย่างไร
-2. primary key กับ foreign key ทำหน้าที่อะไร
-3. ทำไมการบันทึกยอดขายและ reward ควรคิดเรื่อง transaction
-4. Supabase ต่างจาก PostgreSQL อย่างไร
-5. MooPing Reward ควรเก็บ transaction history เพราะอะไร
+<span id="สรุปจําสั้น-ๆ"></span>
 
-## สรุปจำสั้น ๆ
+**อ่านต่อ** [ทบทวนเร็ว](memory-aids.md) · [สารบัญแนวคิด](concepts/index.md) · [ย้อนดูคำขอจากหน้าเว็บ](../angular/teach/http-client-and-http-testing.md#loan-request)
 
-```text
-PostgreSQL = ตารางข้อมูลจริงและความสัมพันธ์
-Supabase = PostgreSQL แบบ managed พร้อมเครื่องมือช่วยเริ่มเร็ว
-```
+เทียบกับ [PostgreSQL 18 · การเชื่อมตาราง](https://www.postgresql.org/docs/18/tutorial-join.html) เมื่อ 30 ธันวาคม 2026 · [ขอบเขต Transaction](https://www.postgresql.org/docs/18/tutorial-transactions.html)
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| หลักการ | 2026-12-30 | 12 | 2027-12-30 |
+
+<!-- /workdocs-review -->
+
+</details>

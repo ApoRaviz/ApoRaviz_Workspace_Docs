@@ -1,958 +1,312 @@
-# Git Commands
+---
+title: คำสั่ง Git ที่ใช้เมื่องานค้าง รวมงาน และกู้คืน
+description: เริ่มจาก git status และ diff อ่าน MM กับ UU ตรวจสิ่งที่จะบันทึก เปรียบเทียบสาขา และเลือกวิธีย้อนงาน
+pageClass: workdocs-lesson
+outline: 2
+---
 
-ไฟล์นี้รวม command Git กลางที่ใช้ได้ทุก repo ใน workspace
+<div class="lesson-path">
 
-รายละเอียด remote URL หรือ commit message จริงให้ดูใน repo นั้น
+[Git](index.md) <span> / </span> คำสั่ง
 
-## Init and First Status
+</div>
 
-เริ่ม Git repository ในโฟลเดอร์ปัจจุบัน:
+# คำสั่ง Git ที่ใช้เมื่องานค้าง รวมงาน และกู้คืน {#git-commands}
+
+> **สรุปใน 1 นาที**<br>
+> นิดกำลังแก้ปุ่มจองห้อง แต่เห็นไฟล์สีติดมาด้วย ก่อนเปลี่ยนอะไร ให้ใช้ `git status --short --branch` ดูสาขาและไฟล์ จากนั้นอ่าน `git diff` กับ `git diff --cached` แยกสิ่งที่เพิ่งแก้ออกจากสิ่งที่เลือกไว้
+
+## เลือกคำสั่งจากอาการ {#start-here}
+
+| อาการ | เริ่มจาก |
+|---|---|
+| เปิดโฟลเดอร์แล้ว Git หาประวัติไม่เจอ | [ตรวจตำแหน่งก่อนเริ่มใหม่](#init-and-first-status) |
+| เห็นไฟล์เดียวทั้งสองกลุ่ม | [อ่านรหัส MM สองช่อง](#working-tree-stage-commit) |
+| เลือกไฟล์ผิด แต่ต้องเก็บงานไว้ | [ถอนออกจากชุดเตรียมบันทึก](#restore-and-unstage) |
+| เพื่อนส่งงานแล้วเครื่องเรายังไม่เห็น | [อัปเดตข้อมูลและดูว่าฝั่งไหนนำ](#fetch-and-compare) |
+| มีงานด่วนตอนแก้ปุ่มยังไม่เสร็จ | [พักงานชั่วคราว](#stash) |
+| ขึ้น UU หรือยังอยู่ระหว่างการรวม | [ตรวจ Merge Conflict](#merge-conflict) |
+| บันทึกผิดหรือเพิ่งนึกได้ว่าส่งให้ทีมแล้ว | [เลือกวิธีย้อน](#undo) |
+| Commit ที่เคยบันทึกไว้หายจากประวัติ | [ดู Reflog ในเครื่องเดิม](#reflog) |
+
+เปิดเทอร์มินัลจากโฟลเดอร์บนสุดของคลังที่ตั้งใจตรวจ ยกเว้นขั้นเริ่มคลังหรือโคลน ตัวอย่างใช้ Git ที่ติดตั้งแล้ว ไฟล์ `button.txt` แทนข้อความปุ่ม `main` คือสาขาหลัก และ `origin` คือชื่อปลายทางของทีม
+
+**อ่านเป็นกรณีแยกกัน** คำสั่งที่เปลี่ยนไฟล์หรือประวัติใช้กับคลังทดลองของตนที่ตรงเงื่อนไขเท่านั้น อ่านผลแต่ละขั้นก่อนดำเนินการ ถ้าไม่แน่ใจว่ามีงานผู้อื่นปนหรือไม่มีสำเนาสิ่งสำคัญ ให้หยุดก่อนเขียนทับ การส่งข้อมูลออกต้องมีสิทธิ์และตั้งใจส่งไปยังปลายทางนั้น
+
+## เริ่มคลังหรือเปิดผิดโฟลเดอร์ {#init-and-first-status}
 
 ```bash
-git init
-git status
-git status --short
+git --version
+git rev-parse --show-toplevel
 ```
 
-ถ้าเห็น:
+คำสั่งแรกดูรุ่น คำสั่งที่สองหาโฟลเดอร์บนสุดของชุดไฟล์ปัจจุบัน ถ้าขึ้น `fatal: not a git repository` ให้ตรวจว่าอยู่ถูกโฟลเดอร์และได้ประวัติมาด้วยหรือไม่ ดู [Repository](concepts/git-repository.md)
 
-```text
-fatal: not a git repository (or any of the parent directories): .git
-```
+ถ้าเป็นโครงการใหม่จริง ให้เปิดโฟลเดอร์ที่ตั้งใจสร้างคลังแล้วใช้ `git init -b main` เพื่อเริ่มประวัติโดยกำหนดชื่อสาขาเริ่มต้นเป็น `main` การใช้ `git init` โดยไม่ระบุชื่อจะอิงค่าเริ่มต้น ตรวจ `git status` ถ้าเห็น `No commits yet` แปลว่ายังไม่มีจุดบันทึกแรก
 
-แปลว่า Git หา `.git/` ไม่เจอ โฟลเดอร์นี้จึงยังไม่เป็น repository
-
-หลัง `git init` ถ้าเห็น:
-
-```text
-No commits yet
-?? README.md
-```
-
-แปลว่า repository ถูกสร้างแล้ว แต่ยังไม่มี commit แรก และไฟล์ `README.md` ยังเป็น untracked file
-
-บทเรียน:
-
-- `.git/` คือ database ประวัติของ Git repository
-- `.gitignore` คือรายการไฟล์ที่ Git ควรเมิน ไม่ใช่ตัวสร้าง repository
-- `??` ใน `git status --short` แปลว่า untracked
-- VS Code Source Control แสดงสถานะเดียวกับ `git status` ในรูปแบบ UI
-
-อ่าน concept: [Git Repository](concepts/git-repository.md)
-
-## Ignore Files
-
-ดู ignored files:
+## ไฟล์ไหนถูกข้าม {#ignore-files}
 
 ```bash
 git status --ignored --short
+git check-ignore -v -- node_modules/
+git ls-files -- dist/index.html
 ```
 
-ผลลัพธ์เช่น:
+- `--ignored` ให้แสดงไฟล์ที่ถูกข้ามด้วย รหัส `!!` หมายถึงถูกข้าม ส่วน `??` หมายถึงไฟล์ใหม่ที่ยังไม่ถูกติดตาม
+- `check-ignore -v` แสดงแหล่งกฎ บรรทัด และรูปแบบที่ตรงกัน ดูว่ามี `!` ยกเว้นไว้หรือไม่
+- `ls-files` ใช้ดูว่า Git ติดตามเส้นทางนั้นอยู่หรือไม่ ถ้าติดตามอยู่แล้ว กฎใหม่ไม่ถอนให้อัตโนมัติ ดู [ข้อยกเว้นใน .gitignore](concepts/gitignore.md)
 
-```text
-!! node_modules/
-!! dist/
-```
-
-แปลว่าไฟล์หรือโฟลเดอร์นั้นถูก ignore ด้วย `.gitignore`
-
-ดูว่า path หนึ่งถูก ignore เพราะ rule ไหน:
-
-```bash
-git check-ignore -v node_modules
-git check-ignore -v dist
-```
-
-ผลลัพธ์เช่น:
-
-```text
-.gitignore:10:/node_modules     node_modules
-```
-
-แปลว่า `node_modules` ถูก ignore เพราะ `.gitignore` บรรทัดที่ 10
-
-บทเรียน:
-
-- `.gitignore` บอก Git ว่าอะไรไม่ต้อง track เข้า history
-- `!!` ใน `git status --ignored --short` แปลว่า ignored
-- `!` หน้า pattern ใน `.gitignore` แปลว่ายกเลิก ignore สำหรับ path นั้น
-- ของที่สร้างใหม่ได้ เช่น `node_modules/`, `dist/`, cache ไม่ควร commit
-
-อ่าน concept: [.gitignore](concepts/gitignore.md)
-
-## Daily Status
+## เริ่มวันด้วยการอ่านสถานะ {#daily-status}
 
 ```bash
 git status --short --branch
 git branch --show-current
-git log --oneline -5
+git log --oneline --decorate -5
 ```
 
-ใช้ดู:
+`--short` ย่อแต่ละรายการ `--branch` แสดงสาขาพร้อมข้อมูลการติดตามถ้ามี คำสั่งถัดมาดูชื่อสาขาปัจจุบัน ถ้าชื่อว่างให้ตรวจ [HEAD](concepts/head.md) คำสั่งสุดท้ายใช้เมื่อมีประวัติแล้ว ดูห้า Commit ล่าสุดแบบบรรทัดเดียวพร้อมชื่อสาขาและป้ายกำกับที่เกี่ยวข้อง
 
-- branch ปัจจุบัน
-- ahead/behind จาก remote
-- ไฟล์ที่แก้
-- ไฟล์ที่ staged แล้ว
-- commit ล่าสุด 5 อัน
+ถ้าผลลัพธ์เปิดในหน้าดูข้อความและเห็น `END` กด `q` เพื่อออกได้เมื่อใช้โปรแกรมดูแบบ Less
 
-## Clone and First Setup
+## โคลนงานทีมและตรวจข้อมูลผู้บันทึก {#clone-and-first-setup}
 
-```bash
-git clone https://github.com/ApoRaviz/Repo_Name.git
-cd Repo_Name
-git status --short --branch
-```
-
-ตั้งชื่อ user ในเครื่อง:
-
-```bash
-git config --global user.name "Your Name"
-git config --global user.email "you@example.com"
-```
-
-ดู config ที่ Git ใช้อยู่:
-
-```bash
-git config --list
-```
-
-บทเรียน:
-
-- `clone` คือดึง repo จาก GitHub ลงเครื่อง
-- `config --global` ตั้งค่าทั้งเครื่อง
-- ถ้าใช้หลาย GitHub account ต้องเช็ก user/email ก่อน commit
-
-## Review Changes
-
-```bash
-git diff
-git diff --stat
-git diff --name-only
-git diff --cached
-git diff --cached --stat
-git diff --cached --name-only
-```
-
-ใช้ก่อน commit เพื่อดูว่ามีไฟล์แปลกปนหรือไม่
-
-```bash
-git diff --check
-```
-
-ใช้จับ whitespace error ก่อน commit
-
-ดูว่าไฟล์หนึ่งเปลี่ยนอะไร:
-
-```bash
-git diff -- path/to/file.md
-```
-
-ดู staged diff ของไฟล์เดียว:
-
-```bash
-git diff --cached -- path/to/file.md
-```
-
-อ่าน concept:
-
-- [Working Tree](concepts/working-tree.md)
-- [Staging Area](concepts/staging-area.md)
-
-## Working Tree, Stage, Commit
-
-ดูสถานะพร้อม branch:
+จากโฟลเดอร์แม่ที่ต้องการวางชุดใหม่ ใช้ `git clone` ตามด้วยที่อยู่คลังที่ตรวจแล้วและชื่อโฟลเดอร์ใหม่ คำสั่งนี้ติดต่อปลายทางและเขียนสำเนาลงเครื่อง ห้ามฝังรหัสผ่านหรือโทเคนในที่อยู่ เมื่อโคลนสำเร็จเปิดเทอร์มินัลในโฟลเดอร์ใหม่แล้วตรวจ
 
 ```bash
 git status --short --branch
+git config --get user.name
+git config --get user.email
 ```
 
-อ่านรหัสสองคอลัมน์:
+ชื่อและอีเมลจะปรากฏในจุดบันทึก อย่าส่งผลลัพธ์ที่มีข้อมูลส่วนตัวลงที่สาธารณะ หากต้องการตั้งเฉพาะโครงการ ใช้ `git config --local user.name` หรือ `git config --local user.email` ตามด้วยค่าที่อนุมัติให้ใช้ในประวัติ การใช้ `--global` มีผลต่อคลังอื่นของบัญชีผู้ใช้ด้วย สิทธิ์เข้าถึงปลายทางเป็นการตั้งค่าอีกส่วนหนึ่ง
+
+## ตรวจทีละบรรทัดก่อนบันทึก {#review-changes}
+
+| ดูอะไร | งานในไฟล์ที่ยังไม่ได้เลือก | งานที่เลือกไว้สำหรับบันทึก |
+|---|---|---|
+| ทุกบรรทัดที่ต่าง | `git diff` | `git diff --cached` |
+| เฉพาะชื่อไฟล์ | `git diff --name-only` | `git diff --cached --name-only` |
+| จำนวนบรรทัดที่เปลี่ยน | `git diff --stat` | `git diff --cached --stat` |
+| ช่องว่างผิดปกติหรือเครื่องหมายขัดแย้งที่เพิ่มมา | `git diff --check` | `git diff --cached --check` |
+
+ดูไฟล์เดียวโดยเติม `-- button.txt` หลังคำสั่ง เครื่องหมาย `--` แยกตัวเลือกจากเส้นทางไฟล์ ทั้งสองฝั่งไม่แสดงเนื้อหาไฟล์ใหม่ที่ยังขึ้น `??` ตามปกติ
+
+อ่าน [Working Tree](concepts/working-tree.md) และ [Staging Area](concepts/staging-area.md) เพื่อแยกสิ่งที่อยู่บนเครื่องกับสิ่งที่กำลังจะบันทึก
+
+## อ่านรหัสสองช่องจาก git status {#working-tree-stage-commit}
 
 ```text
-?? README.md = untracked file ยังไม่เคยถูก track
- M README.md = modified ใน working tree แต่ยังไม่ staged
-M  README.md = modified และ staged แล้ว
+?? ideas.txt
+ M theme.css
+M  help.md
+MM button.txt
 ```
 
-ถ้า untracked folder ถูกย่อ เช่น `?? src/` แต่ VS Code แสดงไฟล์ลูกหลายไฟล์ ให้ใช้:
+เมื่อไม่มีงานขัดแย้ง ช่องแรกเทียบชุดที่เลือกกับประวัติ ช่องสองเทียบไฟล์กับชุดที่เลือก
 
-```bash
-git status --short --untracked-files=all
-```
+- `ideas.txt` เป็นไฟล์ใหม่ที่ยังไม่ได้ติดตาม ถ้าเห็นชื่อเฉพาะโฟลเดอร์ ให้ใช้ `git status --short --untracked-files=all` ดูรายการย่อย
+- `theme.css` แก้แล้วแต่ยังไม่ได้เลือก
+- `help.md` เลือกแล้วและยังไม่ได้แก้เพิ่มเติม
+- `button.txt` เลือกแล้วแต่แก้ซ้ำ ดู [ตัวอย่างปุ่มสามข้อความ](concepts/staging-area.md)
 
-ดู change ที่ยังไม่ staged:
+ถ้าเห็น `UU` หรือ Git รายงานว่ามีไฟล์ที่ยังรวมไม่ได้ ให้ดู [การแก้ข้อขัดแย้ง](#merge-conflict) แทนตารางนี้
 
-```bash
-git diff -- README.md
-```
+## เพื่อนส่งงานแล้ว ทำไมเรายังไม่เห็น {#fetch-and-compare}
 
-stage ไฟล์เดียว:
-
-```bash
-git add README.md
-```
-
-stage ทุก change ใต้โฟลเดอร์ปัจจุบัน:
-
-```bash
-git add .
-```
-
-ควรใช้ `git add .` เมื่อมั่นใจว่า change ทั้งหมดตั้งใจจะ commit รอบเดียวกัน
-
-ดู change ที่ staged แล้ว:
-
-```bash
-git diff --cached -- README.md
-git diff --cached --stat
-```
-
-เอาไฟล์ออกจาก staging area หลังมี commit แรกแล้ว:
-
-```bash
-git restore --staged README.md
-```
-
-ถ้ายังไม่มี commit แรกและเจอ `fatal: could not resolve HEAD` ให้ใช้:
-
-```bash
-git rm --cached README.md
-```
-
-commit สิ่งที่ staged แล้ว:
-
-```bash
-git commit -m "Describe the change"
-```
-
-ดูประวัติ commit แบบสั้น:
-
-```bash
-git log --oneline
-```
-
-ถ้า output เปิดใน pager แล้วเห็น `END` ให้กด `q` เพื่อออก
-
-อ่าน concept:
-
-- [Working Tree](concepts/working-tree.md)
-- [Staging Area](concepts/staging-area.md)
-- [Commit](concepts/commit.md)
-- [HEAD](concepts/head.md)
-
-## Fetch and Compare
+สมมติว่าตรวจ [ปลายทาง](#remote) และสิทธิ์แล้ว สาขาปัจจุบันคือ `main` และติดตาม `origin/main` คำสั่งแรกติดต่อปลายทางและอัปเดตข้อมูล Git ที่เครื่องรู้โดยยังไม่รวมเข้าไฟล์งาน
 
 ```bash
 git fetch origin
+```
+
+เมื่อสำเร็จจึงอ่านความต่าง
+
+```bash
 git rev-list --left-right --count HEAD...origin/main
 git log --oneline --left-right HEAD...origin/main
 ```
 
-ผลลัพธ์เช่น:
+`HEAD` คือจุดปัจจุบัน `...` เลือกส่วนที่แต่ละฝั่งมีต่างกัน `--left-right` แยกฝั่งซ้ายขวา ส่วน `--count` แสดงจำนวนแทนรายชื่อ
 
-```text
-0 0
-```
+| ตัวเลขสมมติ | ความหมาย | ต่อไปควรทำอะไร |
+|---|---|---|
+| `0 0` | ทั้งคู่มีประวัติถึงจุดเดียวกันตามข้อมูลที่รับมา | ตรวจไฟล์ค้างแยกด้วย |
+| `1 0` | เรามีเพิ่มหนึ่งจุด | ตรวจสิ่งที่ต้องการส่ง |
+| `0 1` | ฝั่งทีมมีเพิ่มหนึ่งจุด | ตรวจแล้วพิจารณาเลื่อนงานตาม |
+| `1 1` | ต่างฝ่ายต่างมีงานใหม่ | ดูกราฟและตกลงวิธีรวม ห้ามบังคับส่งทับ |
 
-แปลว่า local กับ remote เท่ากัน
+## เมื่อจะรับงานหรือส่งงาน {#daily-pull-push-workflow}
 
-ถ้าเลขซ้ายมากกว่า 0 แปลว่า local ahead  
-ถ้าเลขขวามากกว่า 0 แปลว่า remote ahead
+ตัวอย่างสถานะ `## main...origin/main [ahead 1]` หมายถึงเครื่องนี้มีงานเพิ่มหนึ่งจุดเมื่อเทียบกับข้อมูลที่มี หากยังไม่ได้ Fetch ข้อมูลปลายทางอาจเก่า
 
-## Daily Pull/Push Workflow
+- **รับงาน** เมื่ออยู่ `main` ถูกสาขา ไม่มีงานค้าง ตรวจที่มาแล้ว และต้องการรับเฉพาะกรณีที่เลื่อนตามได้ ให้ใช้ `git pull --ff-only origin main` คำสั่งนี้รับข้อมูลจากปลายทางอีกครั้งและอาจเปลี่ยนไฟล์บนเครื่อง หากสองสายแยกกันจะหยุด ให้ตรวจ [กราฟประวัติ](concepts/merge.md)
+- **ส่งงาน** ตรวจสิ่งที่ทีมต้องได้รับและสิทธิ์ก่อน ดู [ข้อควรตรวจเมื่อ Push](#push) บางทีมกำหนดให้ส่งสาขาทดลองเพื่อขอรวมแทนส่งเข้า `main`
 
-เริ่มงานด้วยการเช็กว่า local กับ remote sync กันไหม:
-
-```bash
-git status --short --branch
-```
-
-ถ้าเห็นแบบนี้:
-
-```text
-## main...origin/main
-```
-
-แปลว่า local branch `main` รู้จัก upstream เป็น `origin/main` และตอนนี้ยังไม่มี commit ที่ ahead/behind กัน
-
-อัปเดตภาพของ remote ลงมาในเครื่องก่อนอ่าน `origin/main`:
-
-```bash
-git fetch origin
-```
-
-ดูภาพรวม local/remote หลัง fetch:
-
-```bash
-git log --oneline --decorate --graph --all -8
-```
-
-ถ้าแก้ไฟล์แล้ว commit ใน local:
-
-```bash
-git add README.md
-git commit -m "docs(git): add daily workflow sync note"
-```
-
-เช็กอีกครั้ง:
-
-```bash
-git status --short --branch
-```
-
-ถ้าเห็นแบบนี้:
-
-```text
-## main...origin/main [ahead 1]
-```
-
-แปลว่า local มี commit ใหม่ 1 อันที่ `origin/main` ยังไม่มี
-
-push ขึ้น remote:
-
-```bash
-git push
-```
-
-ถ้าเคยตั้ง upstream แล้วด้วยคำสั่งนี้:
-
-```bash
-git push -u origin main
-```
-
-ครั้งถัดไปจึงใช้ `git push` เฉย ๆ ได้ เพราะ Git รู้แล้วว่า local `main` ต้อง push ไปหา `origin/main`
-
-ตรวจหลัง push:
-
-```bash
-git status --short --branch
-git log --oneline --decorate -3
-```
-
-ถ้าเห็น commit เดียวกันมีทั้ง `HEAD -> main`, `origin/main`, และ `origin/HEAD` เช่น:
-
-```text
-0dfe8eb (HEAD -> main, origin/main, origin/HEAD) docs(git): add daily workflow sync note
-```
-
-แปลว่า local กับ remote sync กันแล้ว
-
-อ่าน concept:
-
-- [Remote](concepts/remote.md)
-
-## Branch
-
-ดู branch ทั้งหมด:
+## แยกและรวมงานปุ่มจอง {#branch}
 
 ```bash
 git branch
 git branch -a
+git log --oneline --graph --decorate --all -8
 ```
 
-สร้าง branch ใหม่:
+บรรทัดแรกดูสาขาในเครื่อง `-a` รวมสาขาที่ติดตามปลายทาง ส่วนกราฟแสดงแนวเส้นประวัติจากชื่ออ้างอิงต่าง ๆ จำกัดแปดจุด
+
+ในคลังตัวอย่างที่เริ่มบน `main` มี Commit แล้วและไม่มีงานค้าง แต่ละแถวต้องตรวจผลก่อนดำเนินการต่อ
+
+| เจตนา | คำสั่งที่เปลี่ยนสถานะ | สิ่งที่คาด |
+|---|---|---|
+| สร้างและสลับไปสาขาใหม่ | `git switch -c feature/button-label` | ชื่อสาขาเปลี่ยน เนื้อหาเริ่มต้นเหมือนเดิม |
+| หลังแก้และบันทึก [งานปุ่ม](concepts/branch.md) เรียบร้อย กลับสู่สาขาหลัก | `git switch main` | เห็นงานของสาขาหลัก |
+| รวมแบบเลื่อนไปข้างหน้าเท่านั้น | `git merge --ff-only feature/button-label` | รับงานเมื่อประวัติอนุญาต หยุดถ้าแยกกัน |
+
+หากต้องการรวมประวัติที่แยกกัน คำสั่ง `git merge feature/button-label` จะพยายามรับสาขาที่ระบุเข้าหาสาขาปัจจุบัน อาจสร้าง Commit หรือเกิด [ข้อขัดแย้ง](concepts/merge-conflict.md) ได้ ควรตรวจแผนกับทีมก่อนทำบนสาขาร่วม
+
+**ก่อนลบชื่อสาขา** ตรวจ `git branch --merged main` ว่าชื่อนั้นรวมเข้า `main` แล้วจริงและไม่ต้องใช้ต่อ หากเลือกใช้ `git branch -d` ตามชื่อ ต้องรู้ว่า Git ตรวจการรวมกับสาขาที่ติดตามถ้ามี หรือกับ HEAD เมื่อไม่ได้ตั้งไว้ จึงไม่ควรถือว่าอนุญาตให้ลบได้หมายถึงรวมเข้า `main` เสมอ
+
+## เมื่อ Git แจ้งว่า Merge ยังไม่จบ {#merge-conflict}
+
+เริ่มจาก `git status` ถ้าไฟล์ขึ้น `UU` ให้ดู [ตัดสินข้อความปุ่มร่วมกัน](concepts/merge-conflict.md#conflict-button) ก่อน จากนั้นบันทึกผลที่เลือกในไฟล์
 
 ```bash
-git switch -c feature/name
-```
-
-สลับ branch:
-
-```bash
-git switch main
-git switch feature/name
-```
-
-สร้าง branch เอกสารสำหรับงานเล็ก:
-
-```bash
-git switch -c docs/branching-practice
-```
-
-ดู history แบบเห็น branch graph:
-
-```bash
-git log --oneline --graph --decorate --all
-```
-
-merge branch งานกลับเข้า `main`:
-
-```bash
-git switch main
-git merge docs/branching-practice
-```
-
-ลบ branch local ที่ merge แล้ว:
-
-```bash
-git branch -d docs/branching-practice
-```
-
-`-d` เป็น delete แบบปลอดภัย ถ้า branch ยังไม่ถูก merge Git จะเตือนและไม่ลบง่าย ๆ
-
-อัปเดต `main` จาก remote:
-
-```bash
-git fetch origin
-git switch main
-git pull --ff-only origin main
-```
-
-บทเรียน:
-
-- `switch -c` = สร้าง branch ใหม่แล้วเข้า branch นั้น
-- `git merge X` = เอา `X` เข้ามาหา branch ที่เรายืนอยู่ตอนนี้
-- ก่อน merge ให้ `git switch` ไป branch ปลายทางก่อน
-- `Fast-forward` = branch ปลายทางไม่มี commit ใหม่ขวาง Git จึงเลื่อน pointer ไปข้างหน้าได้ตรง ๆ
-- ใน VS Code Source Control เมนู `...` -> `Merge Branch...` ใช้ได้เหมือน command
-- ใน VS Code คำว่า `Select a branch or tag to merge from` ให้เลือก branch ต้นทาง ไม่ใช่ปลายทาง
-- `pull --ff-only` = รับเฉพาะกรณีที่เลื่อน commit ไปข้างหน้าได้ตรง ๆ
-- ถ้า pull แล้วมี conflict ให้หยุดอ่าน message ก่อน ไม่แก้มั่ว
-
-อ่าน concept:
-
-- [Branch](concepts/branch.md)
-- [Merge](concepts/merge.md)
-- [Merge Conflict](concepts/merge-conflict.md)
-
-## Merge Conflict
-
-ตั้งใจ merge branch เข้าหา branch ปัจจุบัน:
-
-```bash
-git switch main
-git merge docs/conflict-practice
-```
-
-ถ้า Git รวมให้เองไม่ได้ อาจเห็น:
-
-```text
-CONFLICT (content): Merge conflict in README.md
-Automatic merge failed; fix conflicts and then commit the result.
-```
-
-ดูสถานะ:
-
-```bash
-git status --short --branch
-```
-
-ผลลัพธ์เช่น:
-
-```text
-## main
-UU README.md
-```
-
-`UU` แปลว่าไฟล์นั้นยัง unresolved conflict
-
-หลังแก้ marker ในไฟล์และ save แล้ว:
-
-```bash
-git add README.md
+git add -- button.txt
 git status
-```
-
-ถ้าเห็น:
-
-```text
-All conflicts fixed but you are still merging.
-```
-
-ให้ commit เพื่อปิด merge:
-
-```bash
-git commit -m "Merge conflict practice branch"
-```
-
-ดู graph หลัง merge:
-
-```bash
-git log --oneline --graph --decorate --all -5
-```
-
-ลบ branch local ที่ merge แล้ว:
-
-```bash
-git branch -d docs/conflict-practice
-```
-
-ถ้าติด Vim ตอน Git เปิด commit message:
-
-```text
-:wq   = save แล้วออก
-:qa!  = ออกแบบทิ้ง buffer
-```
-
-VS Code Source Control:
-
-```text
-Accept Current Change  = ฝั่ง branch ที่เรายืนอยู่
-Accept Incoming Change = ฝั่ง branch ที่ merge เข้ามา
-Accept Both Changes    = เก็บทั้งสองฝั่ง
-```
-
-อ่าน concept: [Merge Conflict](concepts/merge-conflict.md)
-
-## Undo
-
-ดูสถานะก่อนย้อนทุกครั้ง:
-
-```bash
-git status --short --branch
-```
-
-ทิ้ง change ที่ยังไม่ staged:
-
-```bash
-git restore README.md
-```
-
-VS Code Source Control:
-
-```text
-README.md ใน Changes -> Discard Changes
-```
-
-เอาไฟล์ออกจาก staging แต่เก็บเนื้อหาที่แก้ไว้:
-
-```bash
-git restore --staged README.md
-```
-
-VS Code Source Control:
-
-```text
-README.md ใน Staged Changes -> Unstage
-```
-
-แก้ commit ล่าสุด ถ้ายังไม่ได้ push:
-
-```bash
-git commit --amend -m "Better commit message"
-```
-
-ย้อน commit แบบเก็บ history เดิม:
-
-```bash
-git revert <commit>
-```
-
-ย้อน commit เก่าที่ไม่ใช่ `HEAD`:
-
-```bash
-git revert 5a5e3fc
-```
-
-คำสั่งนี้ไม่ได้พา branch กลับไป `5a5e3fc` แต่สร้าง commit ใหม่ที่ย้อนผลของ `5a5e3fc`
-
-ดู commit ก่อนตัดสินใจ revert:
-
-```bash
-git log --oneline -5
-git show --stat <commit>
-```
-
-ถ้า revert แล้ว conflict:
-
-```bash
-git status --short --branch
-cat path/to/conflicted-file
-```
-
-แก้ไฟล์ให้เหลือ final content ที่ต้องการ ลบ marker เหล่านี้ออกให้หมด:
-
-```text
-[[conflict start: HEAD]]
-[[conflict separator]]
-[[conflict end: incoming/commit]]
-```
-
-จากนั้น mark resolved และให้ revert ทำต่อ:
-
-```bash
-git add path/to/conflicted-file
-git revert --continue
-```
-
-ถ้ารู้ว่าต้องการยกเลิก revert operation:
-
-```bash
-git revert --abort
-```
-
-ระวัง merge commit:
-
-```text
-revert merge commit ต้องรู้ mainline/parent ก่อน เช่น -m 1
-อย่าสุ่ม revert merge commit
-```
-
-สร้าง branch สำรองก่อน reset:
-
-```bash
-git branch backup/revert-a-practice-before-reset
-git branch -v
-```
-
-รู้จัก reset แบบภาพรวม:
-
-```bash
-git reset --soft <commit>
-git reset --mixed <commit>
-git reset --hard <commit>
-```
-
-ใช้ `--hard` ด้วยความระวังมาก เพราะทิ้ง change ใน working tree ได้จริง
-
-reset branch ปัจจุบันกลับไป commit ที่เลือก:
-
-```bash
-git reset --hard 5a5e3fc
-```
-
-VS Code Graph บางเครื่องไม่มีเมนู reset โดยตรง ให้ใช้เมนู `Copy Commit Hash` จาก commit ที่เลือก แล้วนำ hash มาใช้กับ terminal:
-
-```bash
-git reset --hard <copied-commit-hash>
-```
-
-เช็กหลัง reset:
-
-```bash
-git branch -v
-cat path/to/file
-```
-
-อ่าน concept: [Undo In Git](concepts/undo-in-git.md)
-
-## Stage and Commit
-
-ขั้นตอนเลือกไฟล์ ตรวจ staged diff และ commit อยู่ที่ [Working Tree, Stage, Commit](#working-tree-stage-commit)
-
-ถ้าต้องการ stage ทุก change ใน repository ใช้ `git add -A` โดย `-A` รวมทั้งไฟล์เพิ่ม แก้ และลบ ใช้เมื่อทุก change เป็นของงานเดียวกันเท่านั้น ถ้าเลือกเฉพาะไฟล์ ให้ใช้ `git add path/to/file.md`
-
-ก่อน commit ตรวจรายการและ whitespace ของสิ่งที่ staged:
-
-```bash
-git diff --cached --stat
+git diff --cached
 git diff --cached --check
 ```
 
-`--cached` ดู staging area, `--stat` สรุปไฟล์และจำนวนบรรทัดที่เปลี่ยน และ `--check` ตรวจ whitespace error
+คำสั่งแรกเปลี่ยนชุดเตรียมบันทึก เมื่อแก้ทุกไฟล์และทดสอบผลแล้ว หากพบ `All conflicts fixed but you are still merging` ใช้ `git merge --continue` เพื่อปิดการรวม ปกติจะมีขั้นบันทึกข้อความ Commit
 
-ดู commit ล่าสุด:
+หากต้องการยกเลิกและยังอยู่ระหว่าง Merge จริง ให้เก็บสำเนาส่วนที่ต้องรักษาก่อน `git merge --abort` จะพยายามกลับสภาพเดิม แต่อาจคืนงานค้างก่อนเริ่มรวมได้ไม่ครบ หากใช้ Vim บันทึกข้อความและออกด้วย `:wq` การออกจากตัวแก้ไขไม่ได้ยืนยันว่าการรวมถูกยกเลิก ให้ตรวจสถานะอีกครั้ง
 
-```bash
-git show --stat
-git show --name-only
-```
+## ต้องการย้อนผลที่บันทึกแล้ว {#undo}
 
-`--name-only` แสดงเฉพาะชื่อไฟล์ การแก้ commit ล่าสุดด้วย `--amend` อยู่ใน [Undo](#undo) และไม่ควร amend commit ที่ push แล้วโดยไม่ได้ตกลงกับทีม ส่วนรูปแบบ `type(scope): summary` และตัวอย่างอ่านที่ [Commit Message Convention](concepts/commit-message-convention.md)
+[ตารางเลือกวิธีย้อนตามสิ่งที่ต้องเก็บ](concepts/undo-in-git.md#choose-undo) แยก Restore, Amend, Revert และ Reset
 
-## Push
+1. ดู `git log --oneline -5` และ `git show --stat HEAD` เพื่อยืนยันจุดล่าสุด หากจะย้อนจุดเก่า ให้ดู `git show` ตามด้วยรหัสที่ตรวจจากประวัติ
+2. หากต้องการแก้เฉพาะข้อความล่าสุดที่ยังไม่ได้ส่งและไม่มีใครใช้งาน ให้ตรวจว่าไม่มีเนื้อหาที่เลือกค้างด้วย `git diff --cached` ก่อนใช้ `git commit --amend` ซึ่งสร้าง Commit ทดแทน
+3. หากทีมใช้งานไปแล้ว ให้เตรียมสาขาแก้ตามขั้นตอนของทีม เริ่มจากไฟล์ที่ไม่มีงานค้าง ใช้ `git revert` ตามด้วยรหัสของ Commit ปกติที่ยืนยันแล้ว คำสั่งพยายามเพิ่มจุดใหม่เพื่อลบผลของจุดที่เลือก หากเป็น Commit รวม ต้องระบุฝั่งประวัติหลักให้ถูก ให้หยุดและตรวจร่วมกับทีมก่อน
+4. ถ้า Revert เกิดข้อขัดแย้ง ให้ตรวจ `git status` ตกลงผลและแก้แต่ละไฟล์ เลือกเฉพาะไฟล์ที่แก้ด้วย `git add` ตรวจผลแล้วใช้ `git revert --continue` หากต้องการยกเลิกขั้น Revert ที่ยังค้างให้เก็บสำเนาที่ต้องการก่อนใช้ `git revert --abort`
 
-```bash
-git push origin main
-git push -u origin feature/name
-```
+**ระวังการย้ายสาขาย้อนหลัง** [ข้อแตกต่างของ Reset](concepts/undo-in-git.md#reset-แต่ละแบบ) อธิบายว่าเมื่อไรไฟล์อาจถูกเขียนทับ การสร้างชื่อสาขาสำรองไม่เก็บเนื้อหาที่ยังไม่ได้ Commit
 
-หลัง push ให้เช็ก:
+## เลือกไฟล์ ตรวจ และบันทึก {#stage-and-commit}
 
-```bash
-git status --short --branch
-```
-
-ถ้าขึ้น:
-
-```text
-## main...origin/main
-```
-
-และไม่มีไฟล์ต่อท้าย แปลว่า clean และ sync แล้ว
-
-## Restore and Unstage
-
-เลือกคำสั่งตามสิ่งที่ต้องการย้อนใน [Undo](#undo): `git restore --staged` เอาออกจาก staging แต่เก็บเนื้อหา ส่วน `git restore` ทิ้งการแก้ใน working tree ของไฟล์นั้น
-
-ถ้าต้องการทิ้งการแก้ที่ยังไม่ staged ของ tracked files ทั้งหมดใต้โฟลเดอร์ปัจจุบัน:
+ตัวอย่างใช้สาขาทดลองของนิดซึ่งมีไฟล์ `button.txt` ที่แก้ข้อความแล้ว หากต้องการเก็บข้อความที่เลือกไว้ก่อนหน้าให้อ่านชุดนั้นก่อน เพราะการเลือกใหม่จะแทนชุดเดิมของไฟล์นี้
 
 ```bash
-git restore .
+git add -- button.txt
+git diff --cached --stat
+git diff --cached
+git diff --cached --check
 ```
 
-`.` หมายถึงโฟลเดอร์ปัจจุบันและไฟล์ข้างใต้ ตรวจ `git diff` ก่อนเสมอ และเลือกคืนทีละไฟล์หากยังมีงานที่ต้องเก็บ อ่านความแตกต่างกับ reset/revert ที่ [Undo In Git](concepts/undo-in-git.md)
+- `git add -p -- button.txt` ใช้แทนบรรทัดแรกเมื่อต้องการเลือกทีละช่วงในไฟล์ที่ติดตามแล้ว
+- `git add .` ครอบคลุมการเปลี่ยนแปลงใต้ตำแหน่งปัจจุบัน ส่วน `git add -A` ที่ไม่ระบุเส้นทางครอบคลุมทั้งคลัง รวมไฟล์ที่ลบด้วย ถ้างานหลายเรื่องปนกันให้ใช้แบบระบุไฟล์
+- หากพบไฟล์อื่นหรือข้อมูลที่ไม่ควรเก็บ ให้หยุดก่อนและ [ถอนสิ่งที่เลือก](#restore-and-unstage)
 
-ใน workspace นี้ห้ามใช้คำสั่งทำลายงาน เช่น `git reset --hard` ถ้าไม่ได้ตั้งใจจริงและตรวจแล้วว่าไม่มีงานของคนอื่นปน
-
-## Stash
-
-เก็บงานชั่วคราว:
+เมื่อยืนยันงานทั้งชุดแล้ว บันทึกลงเครื่องด้วย `git commit -m "Clarify the booking button"` โดย `-m` ระบุข้อความ จากนั้นตรวจ
 
 ```bash
-git stash push -m "Describe temporary work"
+git show --stat HEAD
+git show --name-only HEAD
+git show HEAD:button.txt
 ```
 
-ดู stash:
+สองบรรทัดแรกดูภาพรวมและรายชื่อไฟล์ที่เปลี่ยน บรรทัดสุดท้ายควรเห็น “ยืนยันการจอง” ตามตัวอย่าง อ่าน [Commit](concepts/commit.md) · [วิธีตั้งชื่อ](concepts/commit-message-convention.md) · [HEAD](concepts/head.md)
+
+## ตรวจปลายทางก่อน Push {#push}
+
+การ Push ส่งประวัติไปยังคลังอื่น อาจเริ่มงานสร้างหรือเผยแพร่อัตโนมัติได้ตามการตั้งค่าของโครงการ ตรวจชื่อคลัง สาขา และงานทั้งหมดที่จะส่งก่อนเสมอ
+
+- เมื่อได้รับอนุญาตให้ส่งสาขาทดลอง ตัวอย่าง `git push -u origin feature/button-label` ส่งสาขาชื่อนี้พร้อมตั้งให้ติดตามปลายทางเมื่อสำเร็จ
+- ครั้งต่อไป `git push` แบบย่ออิงการตั้งค่าการส่งของเครื่อง ให้ตรวจ `git branch -vv` และปลายทางจริง อย่าเดาว่าจะส่งไปที่ใด
+- หลังส่ง ตรวจสถานะ แล้ว Fetch และ [เปรียบเทียบ](#fetch-and-compare) กับสาขาที่ส่งจริง เช่น ใช้ `HEAD...origin/feature/button-label` เมื่ออยู่บนสาขาปุ่ม การเห็นตัวเลขตรงกันไม่ยืนยันว่าทีมรวมงานหรือเว็บเผยแพร่แล้ว
+
+## ถอนจาก Staging หรือคืนไฟล์ {#restore-and-unstage}
+
+| เงื่อนไข | สิ่งที่ทำ | ผลและความเสี่ยง |
+|---|---|---|
+| มี Commit แล้ว ไม่มีงานรวมค้าง | `git restore --staged -- button.txt` | คืนชุดเตรียมบันทึกตาม HEAD แต่คงไฟล์ล่าสุดบนเครื่อง ถ้าชุดที่เลือกมีข้อมูลเฉพาะให้เก็บไว้ก่อน |
+| ยังไม่มี Commit แรกและเลือกไฟล์ใหม่ผิด | `git rm --cached -- button.txt` | เอาออกจากชุดที่เลือกและคงไฟล์ เมื่อ Git ปฏิเสธให้หยุด ห้ามบังคับ |
+| ยืนยันแล้วว่าจะทิ้งส่วนที่ยังไม่เลือกของไฟล์ที่ติดตาม | `git restore -- button.txt` | เขียนทับไฟล์บนเครื่องด้วยฉบับที่เลือกอยู่ ควรมีสำเนาก่อน |
+
+ถ้าใช้ `rm --cached` กับไฟล์ที่มีประวัติอยู่แล้ว จะเตรียมบันทึกการเอาไฟล์ออกจากคลัง อาจทำให้สำเนาของเพื่อนถูกเอาออกเมื่อรับการเปลี่ยนแปลงนี้ ไม่ใช่วิธีถอนการเลือกทั่วไป
+
+## พักงานชั่วคราว {#stash}
+
+ตรวจ `git status --short` ก่อน [พักงาน](concepts/stash.md) ในคลังตัวอย่างที่มี Commit แล้วและมีเฉพาะงานของนิด `git stash push -m "Booking button draft"` เก็บงานที่ติดตามอยู่โดยใส่คำอธิบาย แล้วเอาการแก้ที่เก็บไว้ออกจากไฟล์ปัจจุบัน
 
 ```bash
 git stash list
+git stash show -p 'stash@{0}'
+git status --short --branch
 ```
 
-ดูว่า stash เก็บ diff อะไร:
+เลขศูนย์คือชุดบนสุด `-p` แสดงบรรทัดที่เปลี่ยน หากมีไฟล์ใหม่ในชุดพัก ให้เติม `--include-untracked` ตอนดูด้วย ใช้อัญประกาศเดี่ยวใน PowerShell และ Bash เพื่อส่งชื่อทั้งชุดให้ Git ตรวจว่ามีรายการใหม่จริงและชื่อถูกต้องก่อนใช้
 
-```bash
-git stash show -p stash@{0}
-```
+เมื่องานด่วนจบ กลับสาขาที่ต้องการ ตรวจว่าไม่มีงานค้างและตรวจเลขชุดอีกครั้ง ใช้ `git stash apply 'stash@{0}'` เพื่อคืนเนื้อหาโดยเก็บรายการไว้ หากเลือก `git stash pop 'stash@{0}'` แทน Git จะเอาชุดนั้นออกจากรายชื่อเมื่อสำเร็จ ไม่ควรใช้ทั้งสองคำสั่งต่อกัน
 
-เอา stash ล่าสุดกลับมา:
-
-```bash
-git stash pop
-```
-
-เอา stash กลับมาแต่ยังเก็บ stash ไว้:
-
-```bash
-git stash apply stash@{0}
-```
-
-เอา stash กลับมาและลบ stash ออกจาก list ถ้าสำเร็จ:
-
-```bash
-git stash pop stash@{0}
-```
-
-บทเรียน:
-
-- stash เหมาะเมื่ออยากสลับ branch แต่ยังไม่พร้อม commit
-- `apply` เอากลับมาแต่ stash ยังอยู่
-- `pop` เอากลับมาแล้วลบ stash ถ้าสำเร็จ
-- ก่อน `stash pop` ควรเช็ก `git status --short --branch`
-- ถ้ามี conflict หลัง pop ให้แก้เหมือน conflict ปกติ
-
-อ่าน concept: [Stash](concepts/stash.md)
-
-## Reflog
-
-ดูประวัติการขยับของ `HEAD` ในเครื่องนี้:
+## หาจุดบันทึกที่หายและเก็บทางกลับ {#reflog}
 
 ```bash
 git reflog --oneline -10
 ```
 
-สร้าง branch ใหม่กลับไปชี้ commit ที่เจอใน reflog:
+เปิดดู [Reflog](concepts/reflog.md) สิบรายการล่าสุดในเครื่องเดิม สมมติว่าพบรหัส `a10b2c3` ตรวจด้วย `git show --stat a10b2c3` และ `git show a10b2c3:button.txt` โดยเปลี่ยนเป็นรหัสจริงก่อนทุกครั้ง
 
-```bash
-git branch recovered/from-reflog 78019fa
-```
+ถ้าใช่งานที่หาและยังไม่มีสาขาชื่อนี้ ให้สร้างชื่อใหม่ด้วย `git branch recovered/button a10b2c3` โดยใช้รหัสที่ตรวจแล้ว คำสั่งนี้เพิ่มชื่อโดยไม่สลับไฟล์ ตรวจด้วย `git show recovered/button:button.txt` เก็บชื่อนี้ไว้จนแน่ใจว่างานสำคัญอยู่ครบ
 
-switch ไปดู branch ที่กู้:
+## นำเฉพาะ Commit ที่เลือกเข้ามา {#cherry-pick}
 
-```bash
-git switch recovered/from-reflog
-```
+ดู [Cherry-pick](concepts/cherry-pick.md) และสิ่งที่งานนั้นต้องพึ่งพาก่อน บนสาขาปลายทางที่ไม่มีงานค้าง ใช้ `git cherry-pick` ตามด้วยรหัสที่ตรวจแล้ว ปกติจะเกิดจุดบันทึกใหม่ ตรวจด้วย `git log --oneline -4` และ `git show HEAD`
 
-กลับ main แล้วลบ branch กู้คืนเมื่อไม่ต้องใช้:
+การเลือกหลายจุดทำได้โดยระบุรหัสตามลำดับ ส่วนช่วง `B^..D` บนประวัติเส้นเดียวเลือกตั้งแต่ B ถึง D เมื่อ B มีจุดก่อนหน้า อักษรเหล่านี้เป็นชื่อสมมติ หากมีการรวมสาขา ช่วงอาจรวมงานอื่นด้วย ให้ตรวจกราฟก่อน
 
-```bash
-git switch main
-git branch -d recovered/from-reflog
-```
+หากเกิดข้อขัดแย้ง ตรวจสถานะและแก้ไฟล์ก่อนเลือกผลด้วย `git add` แล้วดูสิ่งที่เลือก ใช้ `git cherry-pick --continue` เมื่อพร้อม ถ้าต้องยกเลิกช่วงที่ยังค้าง ให้เก็บงานที่ต้องการแยกไว้ก่อนใช้ `git cherry-pick --abort`
 
-ถ้าเป็น branch lab ที่ไม่ต้องเก็บและ Git บอก not fully merged:
+## ป้ายกำกับรุ่น {#tag}
 
-```bash
-git branch -D recovered/from-reflog
-```
+ใช้ `git tag` เพื่อดูชื่อรุ่นในเครื่อง และ `git show --stat v1.0.0` เพื่อตรวจจุดที่ป้ายสมมตินี้อ้างถึง
 
-อ่าน concept: [Reflog](concepts/reflog.md)
+เมื่อทีมตกลงแล้ว การใช้ `git tag v1.0.0` จะเพิ่มป้ายแบบเบาที่จุดปัจจุบันในเครื่อง ส่วน `git push origin refs/tags/v1.0.0` ส่งป้ายออกไปและอาจเริ่มเผยแพร่ ห้ามส่ง แก้ หรือลบป้ายที่ทีมอ้างอยู่โดยไม่ได้ตกลงกัน
 
-## Cherry-pick
+## ตรวจชื่อและที่อยู่ปลายทาง {#remote}
 
-หยิบ commit เฉพาะอันมาใส่ branch ปัจจุบัน:
+`git remote` แสดงรายชื่อ ส่วน `git remote -v` แสดงที่อยู่รับส่งด้วย ดูในเครื่องเท่านั้นและอย่านำค่าที่อาจมีข้อมูลเข้าถึงไปวางในที่สาธารณะ
 
-```bash
-git cherry-pick <commit>
-```
+- หากยังไม่มีปลายทางและทีมยืนยันที่อยู่แล้ว ใช้ `git remote add origin` ตามด้วยที่อยู่คลังที่ไม่ฝังข้อมูลลับ
+- ถ้าย้ายปลายทาง ให้บันทึกค่าเดิมไว้ในที่เหมาะสมก่อนใช้ `git remote set-url origin` ตามด้วยที่อยู่ใหม่ ตรวจทั้งที่อยู่รับและส่งซ้ำ
+- `git ls-remote origin refs/heads/main` ติดต่อปลายทางเพื่อถามสาขานี้โดยตรง ต่างจาก `git log --oneline origin/main -5` ที่อ่านข้อมูลที่มีในเครื่อง
+- ถ้าประวัติไม่มีจุดร่วม ให้ตรวจ [Unrelated Histories](concepts/remote.md#unrelated-histories-คืออะไร) ก่อนรวม
 
-ตัวอย่าง:
+## คำถามจากหน้างาน {#troubleshooting}
 
-```bash
-git cherry-pick 2666935
-```
+**อยากรู้ว่าใครแก้ปุ่มครั้งล่าสุด** ใช้ `git log --oneline -- button.txt` ดูประวัติไฟล์ และ `git blame -- button.txt` เพื่อดูที่มาของแต่ละบรรทัดในเครื่อง การย้ายไฟล์หรือจัดรูปแบบอาจทำให้จุดที่เห็นเป็นงานภายหลัง ควรอ่านเหตุผลใน Commit ด้วย
 
-ดูผลหลัง cherry-pick:
+**บอกว่าไม่มีงานค้าง ทำไมลูกค้ายังเห็นคำเดิม** สถานะสะอาดเพียงบอกเรื่องชุดไฟล์ที่ Git รายงาน ตรวจแยกว่าบันทึกบนสาขาไหน ส่งไปที่ไหน รวมเข้ารุ่นใด และเผยแพร่รุ่นนั้นจริงแล้วหรือยัง
 
-```bash
-git log --oneline -4
-cat cherry-pick-practice.txt
-```
+[กลับภาพรวม Git](index.md) · [ค้นคำศัพท์](concepts/index.md) · [ทบทวนสั้น ๆ](memory-aids.md)
 
-เลือกหลาย commit ทีละตัว:
+<details>
+<summary>แหล่งอ้างอิงและขอบเขตที่ตรวจ</summary>
 
-```bash
-git cherry-pick <commit-a>
-git cherry-pick <commit-c>
-git cherry-pick <commit-e>
-```
+ตรวจคำสั่งและข้อจำกัดกับคู่มือต้นทางเมื่อ 30 ธันวาคม 2026 ตัวอย่างเป็นสถานการณ์สมมติ อ้างอิง Git 2.48.1 บน Windows ไม่ได้รันทุกคำสั่ง
 
-เลือก range ที่ต่อเนื่องกัน:
+[git-status](https://git-scm.com/docs/git-status) · [git-diff](https://git-scm.com/docs/git-diff) · [git-init](https://git-scm.com/docs/git-init) · [git-clone](https://git-scm.com/docs/git-clone) · [git-config](https://git-scm.com/docs/git-config) · [git-add](https://git-scm.com/docs/git-add) · [git-commit](https://git-scm.com/docs/git-commit) · [git-branch](https://git-scm.com/docs/git-branch) · [git-switch](https://git-scm.com/docs/git-switch) · [git-merge](https://git-scm.com/docs/git-merge) · [git-log](https://git-scm.com/docs/git-log) · [git-blame](https://git-scm.com/docs/git-blame) · [git-show](https://git-scm.com/docs/git-show) · [git-remote](https://git-scm.com/docs/git-remote) · [git-ls-remote](https://git-scm.com/docs/git-ls-remote) · [git-fetch](https://git-scm.com/docs/git-fetch) · [git-rev-list](https://git-scm.com/docs/git-rev-list) · [git-pull](https://git-scm.com/docs/git-pull) · [git-push](https://git-scm.com/docs/git-push) · [git-tag](https://git-scm.com/docs/git-tag) · [git-restore](https://git-scm.com/docs/git-restore) · [git-rm](https://git-scm.com/docs/git-rm) · [git-revert](https://git-scm.com/docs/git-revert) · [git-reset](https://git-scm.com/docs/git-reset) · [git-stash](https://git-scm.com/docs/git-stash) · [git-reflog](https://git-scm.com/docs/git-reflog) · [git-cherry-pick](https://git-scm.com/docs/git-cherry-pick) · [gitrevisions](https://git-scm.com/docs/gitrevisions)
 
-```bash
-git cherry-pick <first-commit>^..<last-commit>
-```
+</details>
 
-อ่าน concept: [Cherry-pick](concepts/cherry-pick.md)
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
 
-## Tag
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
 
-สร้าง tag สำหรับจุดสำคัญ:
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| อ้างอิง Git 2.48.1 | 2026-12-30 | 6 | 2027-06-30 |
 
-```bash
-git tag v0.1.0
-git push origin v0.1.0
-```
+<!-- /workdocs-review -->
 
-ดู tags:
-
-```bash
-git tag
-```
-
-ลบ tag ใน local:
-
-```bash
-git tag -d v0.1.0
-```
-
-ลบ tag บน remote:
-
-```bash
-git push origin --delete v0.1.0
-```
-
-บทเรียน:
-
-- tag เหมาะกับ release หรือจุด deploy สำคัญ
-- ถ้ายังเป็นงานทดลอง ใช้ commit ธรรมดาก่อนก็พอ
-
-## Remote
-
-ดู remote:
-
-```bash
-git remote -v
-```
-
-เพิ่ม remote หลักชื่อ `origin`:
-
-```bash
-git remote add origin https://github.com/ApoRaviz/ApoRaviz_DevEng.git
-```
-
-เปลี่ยน remote:
-
-```bash
-git remote set-url origin https://github.com/ApoRaviz/Repo_Name.git
-```
-
-ใช้เมื่อ rename repo หรือย้าย repo ปลายทาง
-
-เช็กว่า GitHub repo มี branch/commit อยู่แล้วไหม โดยถาม remote ตรง ๆ:
-
-```bash
-git ls-remote --heads https://github.com/ApoRaviz/ApoRaviz_DevEng.git
-```
-
-ดึงข้อมูล remote มาอัปเดต `origin/main` ในเครื่อง:
-
-```bash
-git fetch origin
-```
-
-ดู local `main`:
-
-```bash
-git log --oneline --decorate main -5
-```
-
-ดู remote-tracking branch หลัง fetch:
-
-```bash
-git log --oneline --decorate origin/main -5
-```
-
-ดูว่า remote commit มีไฟล์อะไร:
-
-```bash
-git show --stat --oneline origin/main
-git show --name-only --oneline origin/main
-```
-
-merge remote history ที่ถูกสร้างคนละต้นกับ local:
-
-```bash
-git merge origin/main --allow-unrelated-histories
-```
-
-ใช้เฉพาะเมื่อเข้าใจแล้วว่า local repo กับ remote repo มี history คนละต้นจริง และต้องการรวมกัน
-
-push ครั้งแรกพร้อมตั้ง upstream:
-
-```bash
-git push -u origin main
-```
-
-หลัง push สำเร็จ:
-
-```bash
-git status --short --branch
-```
-
-ควรเห็น:
-
-```text
-## main...origin/main
-```
-
-อ่าน concept: [Remote](concepts/remote.md)
-
-## Troubleshooting
-
-ดูว่าไฟล์หนึ่งถูก track ไหม:
-
-```bash
-git ls-files path/to/file.md
-```
-
-ดูว่า `.gitignore` rule ไหน ignore ไฟล์:
-
-```bash
-git check-ignore -v path/to/file
-```
-
-ดูประวัติของไฟล์:
-
-```bash
-git log --oneline -- path/to/file.md
-```
-
-ดูว่าใครแก้บรรทัดไหน:
-
-```bash
-git blame path/to/file.md
-```
-
-จำสั้น ๆ:
-
-```text
-status = ตอนนี้เกิดอะไรขึ้น
-diff = เปลี่ยนอะไร
-add = เลือกสิ่งที่จะ commit
-commit = บันทึกใน local
-push = ส่งขึ้น remote
-fetch = ไปดู remote โดยยังไม่รวมเข้า local
-```
+</details>

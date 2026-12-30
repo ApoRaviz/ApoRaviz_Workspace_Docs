@@ -1,58 +1,68 @@
-# Angular Learning Hub
+---
+title: จากปุ่มบนเว็บถึงข้อมูลที่ Angular แสดง
+description: เลือกอ่าน Angular จากเหตุการณ์ที่พบ ตั้งแต่กดปุ่ม ขอข้อมูลจาก API จนถึงการแสดงผลและทดสอบ
+pageClass: workdocs-lesson
+outline: 2
+---
 
-โฟลเดอร์นี้คือบทเรียน Angular กลางของ workspace `ApoRaviz`
+# จากปุ่มบนเว็บถึงข้อมูลที่ Angular แสดง {#angular-learning-hub}
 
-ใช้กับทุกโปรเจกต์ Angular เช่น `ApoRaviz_Portfolio`, `ApoRaviz_Mooping` และโปรเจกต์ใหม่ในอนาคต
+> **สรุปใน 1 นาที**<br>
+> **Angular** เป็นชุดเครื่องมือสร้างเว็บ เมื่อสมชายเปิดรายการยืม Angular รับการกดปุ่ม แสดงสถานะรอ และนำคำตอบมาวาดบนจอ ส่วนการตรวจว่าเป็นหนังสือของใครและค้นจากฐานข้อมูลเป็นงานของระบบหลังบ้าน
 
-## Current Learning Structure
+## เดินตามหนังสือหนึ่งเล่ม {#loan-path}
 
-```text
-concepts/   = ศัพท์และแนวคิดทีละเรื่อง
-teach/      = บทเรียนแบบ flow ทีละขั้น
-tailwind/   = Tailwind CSS ที่ใช้คู่กับ Angular
-commands.md = command กลางของ Angular
-```
+สมชายยืม “สวนในขวดแก้ว” ไว้ เขาเปิดหน้าเว็บของห้องสมุดที่บ้าน เข้าสู่ระบบด้วยบัญชีของตัวเองและกด “รายการยืมของฉัน” ใครทำงานตรงไหนบ้าง
 
-## Recommended Order
+| สิ่งที่เกิดขึ้น | เปิดดูตรงจุดที่สงสัย |
+|---|---|
+| 1. ปุ่มรับการกดแล้วขึ้น “กำลังโหลด” | [หน้าจอรู้ได้อย่างไรว่าต้องเปลี่ยนข้อความ](teach/data-binding-ui-state-and-component-testing.md#loan-screen) |
+| 2. เว็บขอข้อมูลจากโปรแกรมหลังบ้าน | [ดูภาพการเดินทางของคำขอ](teach/http-client-and-http-testing.md#loan-request) |
+| 3. เซิร์ฟเวอร์ตรวจว่าเป็นสมชายและมีสิทธิ์ดูรายการนี้ | [ตามคำขอใน NestJS](../nestjs/concepts/middleware-and-request-pipeline.md#loan-pipeline) · [ใครมีสิทธิ์อ่านรายการไหน](../backend/concepts/privilege-escalation.md) |
+| 4. ฐานเลือกหนังสือที่เขายังไม่ได้คืน | [ดูข้อมูลของสมชายและเมย์ทีละแถว](../postgresql/teach/orm-and-database-access.md#read-loans) |
+| 5. ชื่อหนังสือปรากฏบนจอ | [วิธีตรวจว่ามีข้อความจริงในหน้า](teach/data-binding-ui-state-and-component-testing.md#component-test-ของ-success-และ-error) |
 
-1. [Quick Recall](memory-aids.md) — เปิดทบทวนเร็วเมื่อจำศัพท์หรือ flow ไม่ได้
-2. [Angular Concepts](concepts/) — อ่านศัพท์และตัวอย่างขนาดเล็กเป็นเรื่อง ๆ
-3. [Angular Teach Index](teach/) — อ่านบทเรียนแบบ flow ทีละขั้น (ลำดับเต็ม 1–14 อยู่ที่นี่ที่เดียว)
-4. [Angular Commands](commands.md) — เปิดใช้ตอนตั้งต้นหรือดูแลโปรเจกต์
+[ลองกดดูรายการแบบทีละขั้น](teach/http-client-and-http-testing.md#request-lab) แล้วเปลี่ยนจาก “ยืมอยู่หนึ่งเล่ม” เป็น “คืนครบแล้ว” จะเห็นว่าเซิร์ฟเวอร์ตอบสำเร็จได้ทั้งสองกรณี สิ่งที่ต่างกันคือรายการที่ส่งกลับมา
 
-> ลำดับบทเรียนเต็มเก็บไว้ที่ [Angular Teach Index](teach/) ที่เดียว เพื่อไม่ให้เลขบทเรียนซ้ำซ้อนและ drift กันหลายหน้า
+## เลือกจากอาการที่เจอ {#current-learning-structure}
 
-เอกสารชุดนี้เน้นการอ่านและใช้อ้างอิงตอนเริ่มหรือดูแลโปรเจกต์ `ApoRaviz_*` ตัวอย่าง code จึงอยู่ใน Concept/Lesson ที่เกี่ยวข้องโดยตรง ไม่แยกเป็นแบบฝึกหัดอีกต่อไป
+- **ปุ่มสองจุดบอกคนละหน้า** ดู [ใครควรเก็บเลขหน้า](teach/component-structure-data-flow.md#rapid-key-events)
+- **จำนวนเล่มไม่เปลี่ยนตามรายการ** ดู [ค่าที่คำนวณจากข้อมูลเดิม](teach/reactive-signals.md#loan-count)
+- **เปิดเครื่องใหม่แล้วเว็บไม่ขึ้น** ดู [คำสั่ง Angular](commands.md) แล้วตามไปที่ [ขั้นตอนเริ่มแอป](teach/angular-run-flow-and-angular-json.md)
+- **เปิดจากลิงก์แล้วเจอปัญหาเฉพาะตอนสร้างหน้า** ดู [การทำงานบนเซิร์ฟเวอร์](teach/app-config-ssr-hydration.md) และ [การเรียกเครื่องมือของเบราว์เซอร์](teach/browser-apis-ssr-safety.md)
+- **แก้แล้วอาการเก่ากลับมา** ดู [วิธีทำให้ชุดทดสอบจับปัญหาเดิมได้](teach/unit-test-regression.md)
 
-## What Belongs Here
+## ถ้าอยากเรียนจากพื้นฐาน {#recommended-order}
 
-- Angular modern concept เช่น `signal`, `computed`, `inject`, `input`, `output`
-- Angular run/build flow เช่น `package.json`, `angular.json`, `main.ts`, `app.config.ts`
-- Angular project config เช่น `tsconfig.app.json`, `tsconfig.spec.json`, `.prettierrc`, `.postcssrc.json`, `.vscode/settings.json`
-- Angular latest stable + Node LTS + TypeScript compatibility rules (เลข version ดู `baseline.md`)
-- Tailwind CSS setup และ style ownership
-- SSR/prerender/hydration rule
-- Browser API safety เช่น `window`, `document`, `IntersectionObserver`, `localStorage`
-- Component ownership และ one-way data flow
-- Unit test concept เช่น `.spec.ts`, `TestBed`, fake timers, mock browser APIs
-- HttpClient, Observable และ HTTP testing flow
-- Data Binding, UI state, change detection และ Component DOM testing
-- CI/CD concept เช่น `npm ci`, GitHub Actions, artifact, GitHub Pages `base-href`
-- Command pattern ที่ใช้ได้หลายโปรเจกต์
+[บทเรียนตามลำดับ](teach/index.md) พาตั้งแต่เปิดโครงการ อ่านโค้ด ทดสอบ จนถึงนำเว็บขึ้นใช้งาน ระหว่างทางเปิด [ศัพท์ทีละเรื่อง](concepts/index.md) หรือ [สรุปสำหรับทบทวนเร็ว](memory-aids.md) ได้ตามต้องการ
 
-## What Stays in Project Docs
+## เมื่อเปิดโครงการจริง {#what-belongs-here}
 
-- business rule เฉพาะโปรเจกต์ เช่น loyalty reward, POS, saved rewards
-- design direction เฉพาะเว็บ
-- URL, port, base href, output path เฉพาะ repo
-- product spec และ implementation plan ของ app นั้น
-- bug/decision ที่เกิดจากโปรเจกต์นั้นโดยตรง
+ดู [ชุดเครื่องมือของ Angular](teach/angular-22-baseline.md) และ [ภาษา TypeScript](teach/typescript-in-angular.md) ก่อนเทียบตัวอย่าง เพราะรุ่นและตัวเลือกของแต่ละระบบอาจต่างกัน ส่วนเรื่องรูปแบบหน้าจอเริ่มที่ [Tailwind CSS](tailwind/index.md)
 
-## Update Rule
+<span id="what-stays-in-project-docs"></span>
+<span id="update-rule"></span>
 
-```text
-เฉพาะโปรเจกต์เดียว -> README/docs ของ repo นั้น
-ใช้ได้ทุก Angular app -> angular/ (ซึมบทเรียนจากงานจริงเป็นตัวอย่างในหน้า topic)
-เป็น command เฉพาะ repo -> Project/docs/commands.md
-เป็น command pattern กลาง -> angular/commands.md
-```
+คำอธิบายกลางใช้ข้อมูลสมมติ เมื่อต้องการที่อยู่ API จริง วิธีเปิดระบบของทีม หรือเหตุผลในการตัดสินใจเฉพาะผลิตภัณฑ์ ให้ดูเอกสารประจำโครงการนั้น
+
+<details>
+<summary>หลักฐานและขอบเขตที่ตรวจ</summary>
+
+เทียบลำดับการกดปุ่มกับบท HttpClient, ขั้นตรวจสิทธิ์ใน NestJS และข้อมูลในบท PostgreSQL โดยใช้ตัวอย่างห้องสมุดชุดเดียวกัน ตรวจการส่งคำขอจำลองด้วย Angular 22.1.6 ตาม [คู่มือการขอข้อมูล](https://angular.dev/guide/http/making-requests) ยังไม่ได้เชื่อมระบบห้องสมุดหรือฐานจริง
+
+</details>
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| การขอข้อมูลและการแสดงผลด้วย Angular 22 | 2026-12-30 | 6 | 2027-06-30 |
+| การแบ่งหน้าที่ระหว่างหน้าเว็บกับระบบหลังบ้าน | 2026-12-30 | 12 | 2027-12-30 |
+
+<!-- /workdocs-review -->
+
+</details>

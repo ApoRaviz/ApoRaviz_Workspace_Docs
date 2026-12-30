@@ -1,155 +1,99 @@
-# .gitignore คืออะไร
+---
+title: เพิ่ม .gitignore แล้ว ทำไม Git ยังเห็นไฟล์เดิม
+description: อ่านรหัส !! กับ ?? ตรวจข้อยกเว้น และแยกไฟล์ที่ติดตามแล้วออกจากไฟล์ใหม่
+pageClass: workdocs-lesson
+outline: 2
+---
 
-## ภาพจำง่าย ๆ
+<div class="lesson-path">
 
-ให้นึกว่า Git เป็นคนจดประวัติโปรเจกต์ และ `.gitignore` เป็นกระดาษโน้ตบอกว่า:
+[Git](../index.md) <span> / </span> [แนวคิด](index.md) <span> / </span> .gitignore
 
-```text
-ของพวกนี้ไม่ต้องจดนะ
-```
+</div>
 
-เช่น:
+# เพิ่ม .gitignore แล้ว ทำไม Git ยังเห็นไฟล์เดิม {#gitignore-คืออะไร}
 
-```text
-node_modules/ = dependency ที่ติดตั้งใหม่ได้
-dist/         = output หลัง build
-.angular/     = cache ของ Angular
-.DS_Store     = ไฟล์ระบบของ macOS
-```
+> **สรุปใน 1 นาที**<br>
+> นิดสร้างเว็บจองห้องแล้วพบไฟล์ที่โปรแกรมสร้างอัตโนมัติ เธออยากเก็บเฉพาะต้นฉบับใน Git ไฟล์ `.gitignore` บอกว่าควรข้ามไฟล์ใหม่ใดบ้าง ส่วนไฟล์ที่ Git ติดตามอยู่แล้วจะยังถูกติดตามต่อ
 
-## แปลเป็นภาษาคนธรรมดา
+## สองโฟลเดอร์ ทำไมผลต่างกัน {#ภาพจําง่าย-ๆ}
 
-`.gitignore` คือไฟล์ที่บอก Git ว่าไฟล์หรือโฟลเดอร์ไหนควรถูกเมิน ไม่ต้องเอาเข้า Git history
+นิดเพิ่มกฎสำหรับ `node_modules/` และ `dist/` ในโครงการสมมติ ทั้งสองโฟลเดอร์สร้างใหม่ได้ แต่มีคนเคยบันทึก `dist/index.html` เข้าประวัติไว้แล้ว Git จึงยังรายงานเมื่อแก้ไฟล์นั้น
 
-มันไม่ได้ลบไฟล์ออกจากเครื่อง และไม่ได้สร้าง repository เอง
+## เลือกสิ่งที่ควรเก็บ {#แปลเป็นภาษาคนธรรมดา}
 
-## แปลเป็น Git
+เก็บไฟล์ต้นฉบับและข้อมูลที่ใช้สร้างซ้ำได้ เช่น รายการแพ็กเกจและไฟล์ล็อกของแอป ส่วนผลลัพธ์อย่าง `dist/` ให้ดูวิธีเผยแพร่ของโครงการก่อนตัดสินใจ เพราะบางทีมต้องการเก็บผลที่สร้างไว้ด้วย
 
-```text
-.gitignore = ignore pattern list
-```
+## ตำแหน่งกฎมีผลอย่างไร {#แปลเป็น-git}
 
-Git ใช้ pattern ในไฟล์นี้ตอนคำนวณ `git status`
+เมื่อเก็บ `.gitignore` ไว้บนสุดของคลัง เครื่องหมาย `/` นำหน้าหมายถึงเริ่มเทียบจากตำแหน่งนั้น ส่วน `/` ท้ายชื่อระบุว่าใช้กับโฟลเดอร์ ตัวอย่าง `.DS_Store` ที่ไม่มีเครื่องหมายแบ่งทางใช้ได้ในโฟลเดอร์ย่อยด้วย
 
-ถ้า path ตรงกับ rule ใน `.gitignore` ไฟล์นั้นจะไม่โผล่เป็น untracked file ปกติ
-
-## ตัวอย่างสั้นที่สุด
+## ตัวอย่างรูปแบบที่ใช้บ่อย {#ตัวอย่างสั้นที่สุด}
 
 ```text
-/node_modules
-/dist
-/.angular/cache
+/node_modules/
+/dist/
+/.angular/cache/
 .DS_Store
-```
-
-ความหมาย:
-
-```text
-/node_modules = ignore node_modules ที่ root ของ repo
-/dist         = ignore dist ที่ root ของ repo
-.DS_Store     = ignore ไฟล์ .DS_Store
-```
-
-เครื่องหมาย `!` แปลว่า "ยกเลิก ignore" หรืออนุญาตไฟล์นั้นกลับมา:
-
-```text
 .vscode/*
 !.vscode/settings.json
-```
-
-แปลว่า:
-
-```text
-เมินทุกอย่างใน .vscode/
-แต่ไม่เมิน .vscode/settings.json
-```
-
-จุดสำคัญ: ถ้า ignore parent directory ทั้งก้อน เช่น `.vscode/` Git อาจไม่เดินเข้าไปดูไฟล์ลูกให้ unignore ดังนั้น scaffold มักใช้ `.vscode/*` แล้วค่อย `!.vscode/settings.json`
-
-อีกตัวอย่างที่เจอบ่อยกับไฟล์ environment:
-
-```text
 .env
 .env.*
 !.env.example
 ```
 
-แปลว่า:
+เครื่องหมาย `!` ใช้ยกเว้นกฎก่อนหน้า ในตัวอย่างนี้เลือกเก็บไฟล์ตั้งค่าร่วมของตัวแก้ไขได้ เพราะข้ามสิ่งที่อยู่ข้างในด้วย `.vscode/*` หากข้ามโฟลเดอร์แม่ทั้งหมดด้วย `.vscode/` จะยกเว้นไฟล์ข้างในโดยกฎลูกอย่างเดียวไม่ได้
 
-```text
-เมิน .env และ .env.* เพราะอาจมี secret จริง
-แต่ไม่เมิน .env.example เพราะเป็น template ที่ไม่มีค่าจริงและควร commit ได้
-```
+ตรวจว่า [ไฟล์ตัวอย่างสภาพแวดล้อม](../../nodejs/concepts/dotenv-file.md) มีแต่ชื่อค่าหรือข้อมูลสมมติก่อนนำเข้า Git ชื่อไฟล์ `.env.example` เพียงอย่างเดียวไม่ทำให้เนื้อหาปลอดภัย
 
-## Flow ทีละขั้น
+## ไฟล์ยังปรากฏอยู่ ตรวจอย่างไร {#flow-ทีละขั้น}
 
-1. Git อ่านไฟล์ใน working tree
-2. Git อ่าน `.gitignore`
-3. ถ้าไฟล์ตรงกับ ignore rule Git จะเมิน
-4. `git status` จึงไม่แสดงไฟล์นั้นเป็น untracked
-5. ถ้าอยากดู ignored files ใช้ `git status --ignored --short`
+จากโฟลเดอร์บนสุดของโครงการ อ่านชื่อไฟล์ที่ Git ติดตามอยู่ด้วย `git ls-files -- dist/index.html` ถ้ามีชื่อแสดง แปลว่าการเพิ่มกฎอย่างเดียวไม่พอ การหยุดติดตามไฟล์อาจทำให้สำเนาของคนอื่นถูกเอาออกเมื่อรับงานใหม่ ให้ตกลงและสำรองก่อน [อ่านข้อจำกัดของการถอนจากชุดบันทึก](../commands.md#restore-and-unstage)
 
-## คำสั่งตรวจ
-
-ดู ignored files:
+## ดูว่ากฎข้อไหนทำงาน {#คําสั่งตรวจ}
 
 ```bash
 git status --ignored --short
+git check-ignore -v -- node_modules/
 ```
 
-ถ้าเห็น:
+ถ้าเห็น `!! node_modules/` หมายถึงข้ามโฟลเดอร์นี้ ส่วน `??` หมายถึงไฟล์ใหม่ที่ยังไม่ถูกติดตาม คำสั่งที่สองใช้ `-v` บอกชื่อไฟล์กฎ เลขบรรทัดและรูปแบบที่ตรงกัน ตรวจเครื่องหมาย `!` ด้วย เพราะอาจเป็นกฎยกเว้น
 
-```text
-!! node_modules/
-```
+## ถ้าไฟล์มีข้อมูลลับ {#จุดที่มักงง}
 
-แปลว่า `node_modules/` ถูก ignore
+หยุดเผยแพร่และอย่าวางเนื้อหาในแชท หากข้อมูลลับออกไปแล้ว ให้แจ้งผู้รับผิดชอบเพื่อเปลี่ยนหรือเพิกถอนค่าที่เปิดเผยและตรวจขอบเขตผลกระทบ การแก้ `.gitignore` วันนี้ไม่ลบข้อมูลจากประวัติก่อนหน้า
 
-ดูว่า path หนึ่งถูก ignore เพราะ rule ไหน:
+## อ่านต่อ {#ศัพท์ที่เกี่ยวข้อง}
 
-```bash
-git check-ignore -v node_modules
-```
+[Repository](git-repository.md) · [Secret](../../nodejs/concepts/secret.md) · [คำสั่งตรวจ](../commands.md#ignore-files)
 
-ตัวอย่างผลลัพธ์:
+## คำถามจากหน้างาน {#เช็กตัวเอง}
 
-```text
-.gitignore:10:/node_modules     node_modules
-```
+**ทำไมเพื่อนเห็นไฟล์ใหม่ แต่เครื่องเราไม่เห็น** อาจมีข้อยกเว้นเฉพาะเครื่องหรือกฎในโฟลเดอร์ย่อย ตรวจที่มาด้วย `git check-ignore -v` กับเส้นทางเดียวกันบนแต่ละเครื่อง
 
-แปลว่า:
+## จำสั้น ๆ {#จําสั้น-ๆ}
 
-```text
-node_modules ถูก ignore เพราะ .gitignore บรรทัดที่ 10
-```
+ตรวจว่าไฟล์ถูกติดตามแล้วหรือยัง ก่อนเปลี่ยนกฎเลือกไฟล์ใหม่
 
-## จุดที่มักงง
+<details>
+<summary>แหล่งอ้างอิงและขอบเขตที่ตรวจ</summary>
 
-- `.gitignore` ไม่ได้แปลว่า "ไม่ push" อย่างเดียว แต่คือ "ไม่ track เข้า Git history"
-- ไฟล์ที่ถูก track ไปแล้วก่อนเพิ่ม `.gitignore` จะไม่หลุดออกเอง ต้อง untrack แยก
-- ยกเลิก ignore ไฟล์ลูกไม่ได้ง่าย ๆ ถ้า parent directory ถูก ignore ทั้งก้อน จึงควร ignore แบบ `folder/*` เมื่อต้อง unignore บางไฟล์ข้างใน
-- `!!` ใน `git status --ignored --short` แปลว่า ignored
-- `??` แปลว่า untracked ไม่ใช่ ignored
-- ของที่สร้างใหม่ได้ เช่น `node_modules/`, `dist/`, cache ไม่ควร commit
+ตรวจคำสั่งและข้อจำกัดกับคู่มือต้นทางเมื่อ 30 ธันวาคม 2026 ตัวอย่างเป็นสถานการณ์สมมติ อ้างอิง Git 2.48.1 บน Windows ไม่ได้รันทุกคำสั่ง
 
-## ศัพท์ที่เกี่ยวข้อง
+[gitignore](https://git-scm.com/docs/gitignore) · [git-check-ignore](https://git-scm.com/docs/git-check-ignore) · [git-ls-files](https://git-scm.com/docs/git-ls-files) · [GitHub เมื่อข้อมูลลับถูกเปิดเผย](https://docs.github.com/en/code-security/secret-scanning/working-with-secret-scanning-and-push-protection/remediating-a-leaked-secret)
 
-- [Git Repository](git-repository.md)
-- [Node.js .env File](../../nodejs/concepts/dotenv-file.md)
-- คำสั่ง Git: [Git Commands](../commands.md)
+</details>
 
-## เช็กตัวเอง
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
 
-- `.gitignore` มีหน้าที่อะไร
-- `!!` กับ `??` ต่างกันยังไง
-- `git check-ignore -v` ใช้ตรวจอะไร
-- ทำไม `node_modules/` และ `dist/` ไม่ควร commit
-- `!` หน้า pattern ใน `.gitignore` แปลว่าอะไร
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
 
-## จำสั้น ๆ
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| อ้างอิง Git 2.48.1 | 2026-12-30 | 6 | 2027-06-30 |
 
-```text
-.gitignore = บอก Git ว่าอะไรไม่ต้อง track
-!! = ignored
-git check-ignore -v = ดูว่าโดน ignore จาก rule ไหน
-```
+<!-- /workdocs-review -->
+
+</details>

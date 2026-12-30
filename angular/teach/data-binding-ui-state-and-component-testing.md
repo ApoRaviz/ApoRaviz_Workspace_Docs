@@ -1,10 +1,41 @@
-# Data Binding, UI State และ Component Test
+---
+title: กำลังโหลด ไม่มีรายการ หรือโหลดไม่สำเร็จ
+description: ดูว่า Angular แยกผลที่ผู้ใช้เห็นด้วย Signal, Data Binding และ Component Test อย่างไร แม้คำตอบได้ 200 เหมือนกัน
+pageClass: workdocs-lesson
+outline: 2
+---
 
-บทนี้อธิบายการนำข้อมูลจาก HTTP Service มาเก็บใน Component แล้วแสดงบนหน้าจอ พร้อมทดสอบสิ่งที่ผู้ใช้เห็นทั้งเส้นทางสำเร็จและล้มเหลว
+<div class="lesson-path">
+
+[Angular](../index.md) <span> / </span> [บทเรียน](index.md) <span> / </span> Data Binding และ Component Test
+
+</div>
+
+# กำลังโหลด ไม่มีรายการ หรือโหลดไม่สำเร็จ {#data-binding-ui-state-และ-component-test}
+
+> **สรุปใน 1 นาที**<br>
+> สมชายเห็นหน้าว่างได้ทั้งตอนที่ระบบยังค้นอยู่ ตอนคืนหนังสือครบแล้ว และตอนที่ระบบขัดข้อง หน้าจอจึงต้องบอกทั้ง **กำลังทำอะไร** และ **รู้ผลแล้วหรือยัง** การแสดงว่าไม่มีรายการเร็วไปอาจทำให้สมชายคิดว่าไม่ต้องคืนหนังสือ
+
+## จากคำตอบของ API ไปถึงสิ่งที่สมชายเห็น {#loan-screen}
+
+สมชายเข้าสู่ระบบแล้วกด “รายการยืมของฉัน” หน้านี้ใช้ [บริการขอข้อมูลรายการยืม](http-client-and-http-testing.md#loan-request) ของห้องสมุดเดียวกัน แต่ละแถวด้านล่างเป็นคนละเหตุการณ์สมมติ
+
+| เหตุการณ์ | สิ่งที่ควรเห็น | กดปุ่มได้ไหม |
+|---|---|---|
+| เพิ่งเปิดหน้า ยังไม่ได้ขอข้อมูล | กดเพื่อดูรายการยืม | ได้ |
+| ส่งคำขอไปแล้ว กำลังรอ | กำลังโหลด | รอให้จบก่อน |
+| ระบบพบหนังสือหนึ่งเล่ม | สวนในขวดแก้ว | ได้ |
+| ระบบส่งรายการว่าง `{"items":[]}` | ไม่มีรายการยืม | ได้ |
+| ตอบ 200 แต่ส่ง `books` แทน `items` | โหลดไม่สำเร็จ กรุณาลองอีกครั้ง | ได้ |
+| เซิร์ฟเวอร์ตอบ 500 | โหลดไม่สำเร็จ กรุณาลองอีกครั้ง | ได้ |
+
+### รูปแบบข้อมูลผิด แต่ทำไม API ตอบ 200 {#invalid-response}
+
+รหัส 200 บอกว่า API ส่งคำตอบสำเร็จ แต่หน้าเว็บอาจอ่านรายการไม่ได้หากชื่อช่องไม่ตรงกัน สองแถวสุดท้ายจึงแสดงข้อความเหมือนกัน ทั้งสองกรณียังสรุปไม่ได้ว่าสมชายคืนครบหรือยัง นิดซึ่งดูแลระบบแยกสาเหตุได้จากรหัสและโครงสร้างข้อมูล ถ้าเห็น 200 ให้ตรวจ [ข้อตกลง API](../../backend/concepts/api-contract.md#loan-contract) ก่อน ถ้าเห็น 500 ให้ตามงานที่ฝั่งเซิร์ฟเวอร์ทำไม่สำเร็จ
 
 ## ทำไม Service อย่างเดียวไม่พอ
 
-Service รู้วิธีขอข้อมูล แต่ไม่ควรเป็นผู้ควบคุมข้อความ ปุ่ม และสถานะบนหน้าจอโดยตรง
+Service หรือตัวช่วยเรียก API รู้วิธีขอข้อมูล แต่ไม่ควรเป็นผู้ควบคุมข้อความ ปุ่ม และสถานะบนหน้าจอโดยตรง
 
 ```text
 HTTP Service
@@ -14,7 +45,7 @@ HTTP Service
 → ผู้ใช้เห็นผล
 ```
 
-แบ่งหน้าที่แบบนี้ทำให้:
+แต่ละส่วนมีงานของตัวเอง
 
 - Service รับผิดชอบ API
 - Component รับผิดชอบ flow ของหน้าจอ
@@ -35,198 +66,168 @@ HTTP Service
 
 ## แยก UI State ออกจาก Response
 
-สถานะของหน้าจอกับข้อมูลที่ API ส่งกลับมาเป็นคนละเรื่อง:
+**UI State** คือสถานะหน้าจอ ส่วน **Response** คือคำตอบที่ได้รับ ตัวอย่างนี้เก็บทั้งคู่ใน [Signal](../concepts/signal.md) หรือค่าที่ Angular ติดตามการเปลี่ยนแปลงได้
 
-```ts
-type ViewState = 'idle' | 'loading' | 'success' | 'error';
-
-protected readonly viewState = signal<ViewState>('idle');
-protected readonly response = signal<StatusResponse | null>(null);
-```
-
-```text
-viewState = ตอนนี้หน้าจออยู่ขั้นตอนไหน
-response  = API ส่งข้อมูลอะไรกลับมา
-```
-
-`null` หมายถึงยังไม่มี response การล้าง response ก่อนเริ่ม request รอบใหม่ช่วยไม่ให้หน้าจอแสดงข้อมูลเก่าระหว่างรอ
+- `idle` ยังไม่ส่งคำขอ มีค่าเริ่มต้นของคำตอบเป็น `null` หมายถึงยังไม่มีข้อมูลที่ใช้แสดง
+- `loading` รอคำตอบ ระหว่างนี้ล้างข้อมูลเก่าก่อน เพื่อไม่ให้สับสนกับผลรอบใหม่
+- `success` รับรายการที่ผ่านการตรวจแล้ว แม้ในรายการจะมีศูนย์เล่ม
+- `error` รับผลที่ใช้แสดงไม่ได้ ทีมอาจเพิ่มข้อความเฉพาะกรณี เช่น ให้เข้าสู่ระบบใหม่เมื่อหมดเวลา
 
 ## เริ่ม request และรับผลสองทาง
 
-```ts
-protected reload(): void {
-  this.viewState.set('loading');
-  this.response.set(null);
+การกดปุ่มเรียก `reload()` ใน **Component** หรือส่วนควบคุมหน้าจอ เมื่อได้ผลปกติจะเข้า `next` เพื่อเก็บรายการ ถ้าการส่งหรือการตรวจข้อมูลมีปัญหาจะเข้า `error` แทน
 
-  this.statusApi.getStatus().subscribe({
-    next: (response) => {
-      this.response.set(response);
-      this.viewState.set('success');
-    },
-    error: () => {
-      this.viewState.set('error');
-    },
-  });
+<details>
+<summary>เปิดดู my-loans.ts ทั้งส่วนควบคุมและหน้าจอ</summary>
+
+ใช้คู่กับ [loan-api.ts](http-client-and-http-testing.md#service-จริง) และลงทะเบียน `provideHttpClient()` ที่แอป ตัวอย่างสั้นจึงวางส่วนแสดงผลไว้ด้วยกัน งานที่หน้าจอมีรายละเอียดมากขึ้นแยกไฟล์ HTML ได้
+
+```ts
+import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { LoanApi, type LoanList } from './loan-api';
+
+type ViewState = 'idle' | 'loading' | 'success' | 'error';
+
+@Component({
+  selector: 'app-my-loans',
+  template: `
+    <button type="button" (click)="reload()"
+            [disabled]="viewState() === 'loading'">รายการยืมของฉัน</button>
+    <div aria-live="polite">
+      @switch (viewState()) {
+        @case ('idle') { <p>กดเพื่อดูรายการยืม</p> }
+        @case ('loading') { <p>กำลังโหลด</p> }
+        @case ('success') {
+          <ul>
+            @for (item of response()?.items; track $index) {
+              <li>{{ item.title }}</li>
+            } @empty {
+              <li>ไม่มีรายการยืม</li>
+            }
+          </ul>
+        }
+        @case ('error') { <p>โหลดไม่สำเร็จ กรุณาลองอีกครั้ง</p> }
+      }
+    </div>
+  `
+})
+export class MyLoans {
+  private readonly api = inject(LoanApi);
+  private readonly destroyRef = inject(DestroyRef);
+  protected readonly viewState = signal<ViewState>('idle');
+  protected readonly response = signal<LoanList | null>(null);
+
+  protected reload(): void {
+    if (this.viewState() === 'loading') return;
+    this.viewState.set('loading');
+    this.response.set(null);
+    this.api.getMine().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (data) => {
+        this.response.set(data);
+        this.viewState.set('success');
+      },
+      error: () => this.viewState.set('error'),
+    });
+  }
 }
 ```
 
-ลำดับสำเร็จ:
+`takeUntilDestroyed` หยุดรับผลเมื่อส่วนแสดงผลถูกทำลาย เช่น สมชายออกจากหน้านี้ระหว่างรอ ตัวอย่างแสดงผลจากชุดข้อมูลที่เปลี่ยนทั้งชุดและไม่มีปุ่มประจำแถวจึงใช้ตำแหน่ง `$index` ถ้ามีการเรียง แทรก หรือแก้ไขรายเล่ม ให้ใช้รหัสคงที่ของรายการยืมอ้างอิงแต่ละแถวแทนชื่อที่อาจซ้ำ
 
-```text
-reload()
-→ loading
-→ subscribe() เริ่ม HTTP request
-→ next(response)
-→ เก็บ response
-→ success
-```
-
-ลำดับล้มเหลว:
-
-```text
-reload()
-→ loading
-→ HTTP/network error
-→ error callback
-→ error
-```
-
-Response มี body ไม่ได้แปลว่าสำเร็จเสมอ เช่น HTTP 500 อาจมี JSON body แต่ `HttpClient` ยังส่ง flow เข้า error callback เพราะ status เป็น error
+</details>
 
 ## Data Binding สามทิศทางที่ต้องแยกให้ออก
+
+[Data Binding](../concepts/data-binding.md) คือการเชื่อมข้อมูลกับสิ่งที่แสดงหรือเหตุการณ์ที่ผู้ใช้ทำ บรรทัดต่อไปนี้มาจากตัวอย่างด้านบน
 
 ### Interpolation
 
 ```html
-<p>Status: {{ response()?.status }}</p>
+<li>{{ item.title }}</li>
 ```
 
-นำค่าจาก Component ไปแสดงเป็นข้อความ `?.` ป้องกันการอ่าน `.status` ขณะที่ response ยังเป็น `null`
+วงเล็บปีกกาสองชั้นบอกให้นำชื่อหนังสือจากข้อมูลไปแสดงเป็นข้อความในแต่ละแถว
 
 ### Event binding
 
-```html
-<button type="button" (click)="reload()">Reload</button>
-```
-
-เหตุการณ์จาก Template วิ่งกลับไปเรียก method ของ Component
+`(click)="reload()"` เมื่อผู้ใช้กดปุ่ม ให้เรียกฟังก์ชันของหน้าจอ
 
 ### Property binding
 
-```html
-<button [disabled]="viewState() === 'loading'">Reload</button>
-```
-
-Component ส่ง boolean ไปกำหนด DOM property `disabled` เพื่อกันการกดซ้ำระหว่างรอ
-
-```text
-(click)     = Template → Component
-[disabled]  = Component → DOM property
-{{ value }} = Component → ข้อความ
-```
+`[disabled]="viewState() === 'loading'"` ส่งค่าจริงหรือเท็จไปกำหนดว่าปุ่มใช้งานได้ไหม ระหว่างรอยังมีเงื่อนไขในฟังก์ชันกันการส่งซ้ำอีกชั้น
 
 ## เลือก HTML ด้วย `@switch`
 
-เมื่อ UI มีหลายสถานะที่แยกจากกันชัด `@switch` ช่วยให้แต่ละ branch อ่านง่าย:
+`@switch` อ่านสถานะแล้วเลือกส่วนที่ตรงกับ `@case` ด้วยการเทียบแบบ `===` เมื่อเจอแล้วไม่ไหลไปทำกรณีถัดไป ในตัวอย่างนี้ `@for` แสดงหนังสือแต่ละเล่มและ `@empty` บอกว่าไม่มีรายการ ทั้งสองอยู่ในกรณี **สำเร็จเท่านั้น**
 
-```html
-<div aria-live="polite">
-  @switch (viewState()) {
-    @case ('idle') {
-      <p>Not checked yet.</p>
-    }
-    @case ('loading') {
-      <p>Checking...</p>
-    }
-    @case ('success') {
-      <p>Status: {{ response()?.status }}</p>
-    }
-    @case ('error') {
-      <p>Unable to connect.</p>
-    }
-  }
-</div>
-```
-
-`@switch` เปรียบเทียบค่ากับแต่ละ `@case` แบบ strict equality (`===`) และไม่มี fallthrough
-
-ข้อควรจำ: ถ้า `@switch` อ่าน Signal ด้วย function call โดยตรง เช่น `@switch (viewState())` Angular ยังไม่สามารถใช้ exhaustive type checking แบบ `@default never` ได้โดยตรง ถ้าต้องการการตรวจแบบนั้น ให้เก็บค่า Signal ในตัวแปร Template ก่อนตามคู่มือ Angular
+ถ้าต้องการให้ตัวตรวจของ Angular ช่วยเตือนเมื่อเพิ่มสถานะใหม่แต่แสดงผลไม่ครบ ให้เก็บค่าไว้ด้วย `@let state = viewState();` แล้วใช้ `@switch (state)` กับ `@default never;` ตาม [คู่มือการเลือกเส้นทาง](https://angular.dev/guide/templates/control-flow)
 
 ## Render กับ DOM ไม่ใช่ state ตัวเดียวกัน
 
-ใน browser Angular จัดรอบ update ให้ตาม event และงาน asynchronous แต่ใน Component Test เรามักสั่งจังหวะ render เอง:
+**DOM** คือโครงสร้างของปุ่มและข้อความที่เบราว์เซอร์จัดไว้ให้โปรแกรมอ่านได้ การนำค่ามาสร้างหรือปรับโครงสร้างนี้เรียกว่า **Render** ในการทดสอบเราสั่งให้ Angular ปรับหน้าจอด้วย `fixture.detectChanges()` ก่อนอ่านสิ่งที่เกิดขึ้น
 
 ```text
-action
-→ state เปลี่ยน
-→ fixture.detectChanges()
-→ Angular ประเมิน binding และ @switch
-→ DOM ถูก update
-→ expect() อ่าน DOM ปัจจุบัน
+กดปุ่ม → ค่าเปลี่ยน → ตรวจการเปลี่ยนแปลง → อ่านปุ่มกับข้อความ
+ตอบกลับ → ค่าเปลี่ยนอีกรอบ → ตรวจอีกครั้ง → อ่านรายการ
 ```
-
-ตัวอย่าง:
-
-```ts
-button.click();
-fixture.detectChanges();
-
-expect(button.disabled).toBe(true);
-expect(compiled.textContent).toContain('Checking...');
-```
-
-หลังส่ง response จำลอง ต้อง render อีกครั้ง:
-
-```ts
-request.flush({ status: 'ok' });
-fixture.detectChanges();
-
-expect(compiled.textContent).toContain('Status: ok');
-```
-
-ตัวแปรที่อ้างถึง root DOM เดิมยังอ่านเนื้อหาล่าสุดได้ เพราะ Angular update DOM object ชุดนั้น ไม่จำเป็นต้องเรียก `fixture.nativeElement` ใหม่ทุกครั้ง
 
 ## Component Test ของ success และ error
 
-ตั้ง Testing Backend ตามลำดับ:
+การทดสอบนี้ใช้หน้าจอและบริการขอข้อมูลของตัวอย่าง จับคำขอไว้ในตัวทดสอบแล้วตอบกลับเอง ถ้าตรวจเฉพาะตัวแปร อาจพลาดกรณีที่ข้อมูลถูกแต่หน้าแสดงผิด
+
+<details>
+<summary>ดูวิธีตรวจปุ่ม ข้อความ และการลองใหม่ใน Vitest</summary>
 
 ```ts
-providers: [provideHttpClient(), provideHttpClientTesting()]
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { it, expect } from 'vitest';
+import { MyLoans } from './my-loans';
+
+it('shows an error and allows another request', () => {
+  TestBed.configureTestingModule({
+    imports: [MyLoans],
+    providers: [provideHttpClient(), provideHttpClientTesting()],
+  });
+  const fixture = TestBed.createComponent(MyLoans);
+  const http = TestBed.inject(HttpTestingController);
+  fixture.detectChanges();
+  const root: HTMLElement = fixture.nativeElement;
+  const button = root.querySelector('button')!;
+
+  button.click();
+  fixture.detectChanges();
+  expect(button.disabled).toBe(true);
+  expect(root.textContent).toContain('กำลังโหลด');
+
+  http.expectOne('/me/loans').flush({}, { status: 500, statusText: 'Error' });
+  fixture.detectChanges();
+  expect(root.textContent).toContain('โหลดไม่สำเร็จ');
+  expect(root.textContent).not.toContain('ไม่มีรายการยืม');
+  expect(button.disabled).toBe(false);
+
+  button.click();
+  http.expectOne('/me/loans').flush({ items: [{ title: 'สวนในขวดแก้ว' }] });
+  fixture.detectChanges();
+  expect(root.textContent).toContain('สวนในขวดแก้ว');
+  expect(root.textContent).not.toContain('โหลดไม่สำเร็จ');
+  http.verify();
+});
 ```
 
-เส้นทางสำเร็จ:
+`flush` ส่งคำตอบจำลอง รหัส 500 ทำให้ไปทางผิดพลาดแม้จะมีข้อมูลในคำตอบ ปุ่มอยู่ตำแหน่งเดิมตลอดการทดสอบ ถ้าปุ่มอยู่ในส่วนที่ถูกสร้างใหม่ต้องค้นหาปุ่มอีกครั้ง
 
-```ts
-const request = httpTestingController.expectOne('/api/status');
-request.flush({ status: 'ok' });
-fixture.detectChanges();
-
-expect(compiled.textContent).toContain('Status: ok');
-```
-
-เส้นทาง error:
-
-```ts
-const request = httpTestingController.expectOne('/api/status');
-
-request.flush(
-  { message: 'Internal server error' },
-  { status: 500, statusText: 'Internal Server Error' },
-);
-fixture.detectChanges();
-
-expect(compiled.textContent).toContain('Unable to connect.');
-```
-
-`flush(body, options)` ส่งทั้ง body และ HTTP metadata จำลอง Status 500 ทำให้ Observable เข้า error callback แม้ body จะมีข้อมูล
+</details>
 
 ## Testing Backend เทียบกับ Browser Runtime
 
 | หลักฐาน | พิสูจน์ได้ | ยังไม่พิสูจน์ |
 |---|---|---|
 | Component Unit Test | click, state, request shape, success/error DOM | server เปิดจริง, network, CORS |
-| Angular Build | TypeScript/Template/Tailwind/SSR compile | endpoint ใช้งานได้จริง |
-| Browser runtime success | frontend → network → backend → response → UI | production deployment |
+| Angular Build | ส่วนที่ตั้งค่าให้สร้างคอมไพล์ได้ | endpoint ใช้งานได้จริง |
+| Browser runtime success | เห็นผลบนเว็บในสภาพที่เปิดทดสอบ | production deployment |
 | Browser runtime เมื่อ backend ปิด | network error เข้า error UI จริง | HTTP error body จาก server |
 
 Testing Backend ไม่ใช้ port และไม่ติดต่อ backend จริง:
@@ -237,6 +238,23 @@ provideHttpClientTesting()
 → expectOne() ตรวจ request
 → flush() ส่ง response จำลอง
 ```
+
+## กด “เมื่อวาน” ทำไมปุ่ม “ย้อนหลัง 24 ชั่วโมง” สว่างด้วย {#date-filter-state}
+
+ถ้าหน้าจอตัดสินจากจำนวนชั่วโมงอย่างเดียว ทั้งสองปุ่มอาจดูเหมือนถูกเลือกพร้อมกัน ให้เก็บ **ตัวเลือกที่กด** แยกจาก **เวลาเริ่มและสิ้นสุด** แล้วใช้สถานะชุดเดียวกันกำหนดปุ่มที่เลือก ข้อความบอกช่วง และเวลาที่ส่งไปขอข้อมูล
+
+สมมติว่าสมชายเปิดประวัติการยืมวันที่ 12 มีนาคม 2026 เวลา 10:00 น. ตามเวลาไทย (UTC+7) มีใบยืมสองใบในชุดทดสอบ ใช้กติกา [นับตั้งแต่ต้นช่วงจนถึงก่อนปลายช่วง](../../backend/concepts/health-check.md#health-time-buckets)
+
+| กดปุ่ม | ช่วงที่ส่งไปขอข้อมูล | ใบที่ควรเห็น |
+| --- | --- | --- |
+| เมื่อวาน | 11 มี.ค. 00:00 ถึงก่อน 12 มี.ค. 00:00 | 11 มี.ค. 09:30 |
+| ย้อนหลัง 24 ชั่วโมง | 11 มี.ค. 10:00 ถึงก่อน 12 มี.ค. 10:00 | 12 มี.ค. 00:00 |
+
+ทั้งสองช่วงยาว 24 ชั่วโมงและได้ **หนึ่งใบเท่ากัน** ถ้าทดสอบแค่จำนวนแถวจะไม่เห็นว่าหยิบผิดใบ คำว่า “เมื่อวาน” ใช้ขอบวันตามปฏิทินในเขตเวลาของรายงาน ส่วน “ย้อนหลัง 24 ชั่วโมง” นับถอยจากเวลาที่เปิดดู
+
+**วิธีลองในเบราว์เซอร์** ตรึงนาฬิกาจำลองไว้ตามตัวอย่าง กด “เมื่อวาน” แล้วกด “ย้อนหลัง 24 ชั่วโมง” ในหน้าที่เก็บตัวเลือกแต่ละครั้งไว้ในประวัติ กด **Back** เพื่อย้อนกลับ ตรวจว่ามีปุ่ม “เมื่อวาน” ที่แสดงว่าเลือกอยู่เพียงปุ่มเดียว ขอบเวลาในคำขอตรงกับแถวแรก และเห็นใบเวลา 09:30 อีกครั้ง ถ้าใช้ข้อมูลที่เก็บไว้โดยไม่ส่งคำขอใหม่ ให้ตรวจว่าคืนผลของช่วงเดิม
+
+*ตรวจปุ่ม คำขอจำลอง และการย้อนกลับใน Edge 159 แบบออฟไลน์เมื่อ 30 ธันวาคม 2026 ใช้หน้าจำลองแยกจากคอมโพเนนต์ด้านบน*
 
 ## UI/UX ขั้นพื้นฐานที่ใช้กับสถานะ
 
@@ -283,7 +301,7 @@ disabled:       = เมื่อ element ถูกปิดการใช้�
 ### Accessibility ของ feedback
 
 - ใช้ `aria-live="polite"` เพื่อให้ assistive technology รับรู้ข้อความสถานะที่เปลี่ยน
-- อย่าใช้สีเป็นหลักฐานเพียงอย่างเดียว ต้องมีข้อความ เช่น `Checking`, `Status: ok`, `Unable to connect`
+- อย่าใช้สีเป็นหลักฐานเพียงอย่างเดียว ต้องมีข้อความ เช่น “กำลังโหลด” หรือ “โหลดไม่สำเร็จ”
 - ปุ่มควรมี focus indicator สำหรับผู้ใช้ keyboard
 - สีข้อความกับพื้นหลังต้องมี contrast เพียงพอ
 
@@ -305,13 +323,15 @@ disabled:       = เมื่อ element ถูกปิดการใช้�
 
 ไม่จำเป็น Card เป็น visual pattern จะสร้างด้วย semantic element ที่เหมาะสมแล้วตกแต่งให้เป็น card surface ก็ได้
 
-## ลองทำเอง
+## วิธีตรวจโดยไม่แตะข้อมูลจริง {#ลองทําเอง}
 
-ออกแบบ test ให้ request จบด้วย error หลังจากแสดง loading ตรวจ DOM หลังอัปเดต view ควรเห็นข้อความผิดพลาดและไม่เห็นข้อความกำลังโหลด
+ใช้ตัวตอบจำลองข้างต้น เมื่อลองครั้งแรกให้ตอบ 500 ยืนยันว่าปุ่มกลับมากดได้ ครั้งถัดไปส่งหนังสือหนึ่งเล่มแล้วดูว่าข้อความเก่าหายไป จากนั้นทดสอบรายการว่างกับข้อมูลผิดรูปแบบแยกกันตามตารางแรก
 
-## เช็กตัวเอง
+## คำถามจากหน้างาน {#เช็กตัวเอง}
 
-ตรวจแค่ค่า state พิสูจน์ได้ไหมว่าผู้ใช้เห็นข้อความ ต้องตรวจข้อความหรือ element ที่ render ด้วย
+**กดแล้วปุ่มค้างทั้งที่เห็นคำตอบใน Network** ตรวจว่าตอนผิดพลาดเปลี่ยนสถานะออกจาก `loading` หรือยัง โดยเฉพาะกรณีที่อ่านคำตอบไม่ได้
+
+**ถ้ากดซ้ำเร็วมากจะเห็นข้อมูลเก่าทับใหม่ไหม** ตัวอย่างนี้รับทีละคำขอ ถ้าออกแบบให้ค้นหาไปพร้อมการพิมพ์ ควรกำหนดเพิ่มว่าจะยกเลิกคำขอก่อนหน้าหรือรับเฉพาะผลล่าสุด
 
 ## จำสั้น ๆ
 
@@ -340,3 +360,21 @@ Browser runtime    = พิสูจน์เส้นทางจริง
 - [Angular — Basics of testing components](https://angular.dev/guide/testing/components-basics)
 - [Angular — Testing HTTP requests](https://angular.dev/guide/http/testing)
 - [Tailwind CSS — Hover, focus, and other states](https://tailwindcss.com/docs/hover-focus-and-other-states)
+- [Angular — takeUntilDestroyed](https://angular.dev/api/core/rxjs-interop/takeUntilDestroyed)
+
+ตรวจโค้ดหน้านี้กับ LoanApi ด้วย Angular 22.1.6 ใน TestBed และหน้าจอจำลอง jsdom เมื่อ 30 ธันวาคม 2026 ครอบคลุมมีรายการ รายการว่าง รูปแบบผิด รหัส 500 ลองใหม่ และออกระหว่างรอ ใช้คำตอบจำลองโดยไม่เปิดเซิร์ฟเวอร์ห้องสมุด
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| อ้างอิง Angular 22.1.6 | 2026-12-30 | 6 | 2027-06-30 |
+| ตัวอย่างปุ่มเลือกช่วงเวลาและ Back | 2026-12-30 | 6 | 2027-06-30 |
+
+<!-- /workdocs-review -->
+
+</details>

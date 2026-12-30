@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 344" role="img" aria-labelledby="title desc">
+  <title id="title">หนังสือหนึ่งเล่มกับสองคำขอ</title>
+  <desc id="desc">ทั้งสองคนเห็นว่าว่าง ฐานข้อมูลตรวจเงื่อนไขขณะบันทึก สมชายจองก่อนและยืนยันสำเร็จ คำขอของเมย์จึงไม่ได้สิทธิ์</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10Z" fill="#63409e"/>
+    </marker>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="1" fill="#e4daef"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="344" rx="16" fill="#f6f2fc"/>
+  <rect width="640" height="344" rx="16" fill="url(#dots)"/>
+  <g font-family="Segoe UI, Leelawadee UI, Tahoma, sans-serif" text-anchor="middle" fill="#30254c" font-size="21">
+    <g stroke="#bba8df" stroke-width="2" stroke-dasharray="5 6"><path d="M150 68V279M490 68V279"/></g>
+    <g fill="#fff" stroke="#c6b0e2"><rect x="28" y="20" width="244" height="73" rx="12"/><rect x="368" y="20" width="244" height="73" rx="12"/></g>
+    <g font-size="21" font-weight="650"><text x="150" y="51">สมชาย · เครื่อง A</text><text x="490" y="51">เมย์ · เครื่อง B</text></g>
+    <text x="150" y="79">เห็นว่าว่าง</text><text x="490" y="79">เห็นว่าว่าง</text>
+    <g stroke="#63409e" stroke-width="3" marker-end="url(#arrow)"><path d="M150 94v37"/><path d="M490 94v37"/><path d="M150 190v53"/><path d="M490 190v53"/></g>
+    <rect x="27" y="135" width="586" height="58" rx="12" fill="#624096"/>
+    <text x="320" y="172" font-weight="650" font-size="23" fill="white">บันทึกได้เฉพาะตอนที่เล่มนี้ยังว่าง</text>
+    <text x="216" y="226" font-size="19">ยืนยันก่อน</text><text x="404" y="226" font-size="19">รอแล้วตรวจซ้ำ</text>
+    <rect x="28" y="248" width="244" height="75" rx="12" fill="#d8f3e8" stroke="#80beaa"/>
+    <rect x="368" y="248" width="244" height="75" rx="12" fill="#fce5ed" stroke="#db98b2"/>
+    <g font-weight="700"><text x="150" y="280" fill="#145c49">จองสำเร็จ</text><text x="490" y="280" fill="#89354c">มีคนจองแล้ว</text></g>
+    <text x="150" y="307">แก้ไข 1 แถว</text><text x="490" y="307">แก้ไข 0 แถว</text>
+  </g>
+</svg>

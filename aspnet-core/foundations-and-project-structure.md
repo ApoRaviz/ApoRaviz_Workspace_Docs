@@ -1,46 +1,75 @@
-# C#, .NET และ ASP.NET Core: Foundations & Project Structure
+---
+title: จากหน้าสถานะถึงโค้ด C# และโครงสร้าง ASP.NET Core
+description: ตามคำขอ GET /health ไปที่ Program.cs และ Controller ก่อนดูว่า SDK, Runtime และไฟล์ต่าง ๆ เกี่ยวข้องกันอย่างไร
+pageClass: workdocs-lesson
+outline: 2
+---
+
+<div class="lesson-path">
+
+[ASP.NET Core](index.md) <span> / </span> พื้นฐานและโครงสร้าง API
+
+</div>
+
+# เปิดหน้าสถานะแล้วโค้ด C# ส่วนไหนทำงาน {#c-net-และ-asp-net-core-foundations-project-structure}
+
+> **สรุปใน 1 นาที**<br>
+> `Program.cs` เตรียมโปรแกรมและกำหนดว่าจะรับคำขอที่ไหน เมื่อเบราว์เซอร์ขอสถานะที่ `/health` โปรแกรมจึงเรียกโค้ดที่รับผิดชอบเส้นทางนี้ แล้วแปลงคำตอบเป็นข้อมูลที่เบราว์เซอร์อ่านได้
+
+## จากหน้าจอของนิดไปถึงคำตอบ {#follow-health}
+
+นิดดูแลเว็บห้องสมุด ทีมส่งที่อยู่สำหรับตรวจว่าโปรแกรมทดสอบเปิดอยู่ให้เธอ เมื่อเปิดที่อยู่นั้น เธอเห็นข้อความ `{"status":"ok"}` แทนหน้าหนังสือ ที่อยู่ที่เธอเปิดคือ [API](../backend/concepts/web-service-and-web-api.md) ช่องทางที่โปรแกรมใช้รับคำขอและตอบข้อมูลโดยตรง
+
+```text
+นิดเปิดที่อยู่ที่ลงท้ายด้วย /health
+  ↓
+เบราว์เซอร์ขออ่านสถานะด้วย GET /health
+  ↓
+ASP.NET Core หาเส้นทางที่ลงทะเบียนไว้
+  ↓
+HealthController เรียก Get() แล้วคืนข้อมูลสถานะ
+  ↓
+เบราว์เซอร์ได้รับรหัส 200 และข้อความ {"status":"ok"}
+```
+
+ตัวอย่างนี้กำหนดให้โปรแกรมตอบคำว่า `ok` เอง ยังไม่มีการเปิดฐานข้อมูล ถ้านิดอยากรู้ว่าจะยืมหนังสือได้หรือยัง ต้องดู [การตรวจที่เรียกฐานข้อมูลด้วย](health-checks.md#health-flow) และตรวจงานยืมตามสิทธิ์ของบัญชีอีกขั้น
+
+**เปิดแค่สองจุดก็พอตามคำขอนี้ได้** ดู [การเตรียมระบบใน Program.cs](#อ่าน-program-cs) แล้วเปิด [โค้ด HealthController](#controller-และ-attributes) ถ้ามีข้อสงสัยเรื่องชื่อไฟล์หรือเวอร์ชันค่อยกลับมาอ่านส่วนต่อไป
 
 ## ภาพจำก่อน
 
-นึกถึงการเปิดร้านอาหาร:
+นึกถึงสามจังหวะของการทำงาน
 
-```text
-C#                 = ภาษาที่ทีมครัวใช้สื่อสารและเขียนสูตร
-.NET SDK            = ชุดเครื่องมือสร้างร้านและประกอบเมนู
-.NET Runtime        = เครื่องจักรที่ใช้เปิดร้านและรันงานที่สร้างแล้ว
-ASP.NET Core        = ระบบหน้าร้านสำหรับรับ request และส่ง response
-Controller          = จุดรับ order ตาม route
-Model               = รูปร่างข้อมูลที่ส่งต่อหรือส่งกลับ
-```
-
-สิ่งเหล่านี้เกี่ยวกัน แต่ไม่ใช่สิ่งเดียวกัน
+| จังหวะ | ใครทำอะไร |
+| --- | --- |
+| ทีมเตรียมโปรแกรม | เขียนด้วยภาษา C# แล้วใช้เครื่องมือ .NET สร้างโปรแกรมจากไฟล์ที่เขียน |
+| เปิดโปรแกรมทดสอบ | ส่วนที่ใช้รันโปรแกรมเริ่มทำงาน โค้ดใน `Program.cs` เตรียมทางรับคำขอ |
+| นิดเปิดหน้าสถานะ | ASP.NET Core ส่งคำขอให้ตัวรับที่ชื่อ Controller เลือกโค้ดตามเส้นทางและวิธีขอ จากนั้นจัดรูปคำตอบ |
 
 ## C#, .NET และ ASP.NET Core ต่างกันอย่างไร
 
-| คำ | คืออะไร | ตัวอย่างหน้าที่ |
-|---|---|---|
-| C# | programming language | เขียน class, method, property และเงื่อนไข |
-| .NET | development platform | ให้ runtime, base libraries, SDK และ tooling |
-| ASP.NET Core | web framework บน .NET | routing, middleware, controller, model binding และ HTTP response |
-| `dotnet` | CLI ของ .NET | `new`, `restore`, `build`, `test`, `run` |
+| คำ | ความหมาย | ตัวอย่างที่เห็น |
+| --- | --- | --- |
+| C# | ภาษาที่ใช้เขียนโปรแกรม | คำสั่งในไฟล์ `.cs` เช่น `return` |
+| .NET | แพลตฟอร์มสำหรับพัฒนาและรันโปรแกรม | ชุดเครื่องมือสำหรับสร้างโปรแกรมและไลบรารีที่นำมาใช้ได้ |
+| ASP.NET Core | ชุดเครื่องมือบน .NET สำหรับเว็บและ API | เลือกโค้ดรับคำขอและจัดรูปคำตอบ |
+| `dotnet` | เครื่องมือรับคำสั่งผ่านข้อความ หรือ CLI | `new`, `restore`, `build`, `test` และ `run` |
 
-การเลือก `.NET 10.0` ในหน้า Framework ของ Visual Studio หมายถึง project จะ target `net10.0` โดย Visual Studio ต้องมี SDK ที่รองรับติดตั้งอยู่จึงสร้างและ build ได้
+การเลือก `.NET 10.0` ในช่อง Framework ของ Visual Studio กำหนดให้โครงการใช้ `net10.0` เป็นรุ่นเป้าหมาย เครื่องพัฒนาต้องมีเครื่องมือที่รองรับรุ่นนั้นด้วย
 
 ## SDK, Runtime และ Target Framework
 
-สามคำนี้ตอบคนละคำถาม:
+| คำ | ใช้ตอบคำถาม | เปิดดูจากที่ไหน |
+| --- | --- | --- |
+| SDK | เครื่องมือที่เลือกใช้สร้างและทดสอบโปรแกรมคือรุ่นไหน | `dotnet --version` จากโฟลเดอร์งาน |
+| Runtime | เครื่องนี้มีส่วนที่ใช้รันโปรแกรมรุ่นไหนบ้าง | `dotnet --list-runtimes` |
+| Target Framework | โครงการเลือกใช้ความสามารถของรุ่นไหน | ค่า `<TargetFramework>` ในไฟล์โครงการ `.csproj` |
 
-```text
-SDK              = เครื่องนี้ใช้อะไรสร้าง/build/test project
-Runtime          = เครื่องนี้มีอะไรสำหรับรัน application
-Target Framework = project ถูกออกแบบให้ใช้ API/runtime contract รุ่นใด
-```
-
-project ที่ target `net10.0` ต้องใช้ SDK ที่รองรับ `net10.0` เพื่อ build แต่เลข patch ไม่จำเป็นต้องตรงกันทุกหลัก เช่น SDK `10.0.302` สามารถ build target `net10.0` ได้ ส่วนเครื่อง production ต้องมี runtime ที่เข้ากันได้ หรือ publish แบบ self-contained ซึ่งรวม runtime ไปกับ application
+ตัวอย่างเช่น SDK `10.0.302` ใช้สร้างโครงการที่ตั้งเป้า `net10.0` ได้ ตัวเลขสองชุดนี้ระบุคนละสิ่ง เครื่องปลายทางต้องมี Runtime ที่เข้ากันได้หากทีมส่งเฉพาะแอป หรือทีมอาจเลือกส่งแอปพร้อม Runtime ซึ่งเรียกว่า self-contained
 
 ## `global.json` ทำหน้าที่อะไร
 
-`global.json` ช่วยเลือก .NET SDK สำหรับ directory tree หนึ่ง:
+`global.json` เป็นไฟล์ที่ทีมใช้กำหนดกติกาเลือกรุ่น SDK ให้โฟลเดอร์งานนี้และโฟลเดอร์ย่อย ตัวอย่างไฟล์
 
 ```json
 {
@@ -51,15 +80,15 @@ project ที่ target `net10.0` ต้องใช้ SDK ที่รอง�
 }
 ```
 
-สำหรับคำสั่ง CLI ทั่วไป ตัว `dotnet` entry point เริ่มค้น `global.json` จาก current working directory แล้วย้อนขึ้นไปยัง parent directory ส่วน MSBuild SDK resolver ตอน build เริ่มจาก directory ของ solution หรือ project ตามสิ่งที่กำลัง build
+เมื่อพิมพ์คำสั่ง `dotnet` ระบบเริ่มหา `global.json` จากโฟลเดอร์ที่ยืนอยู่แล้วย้อนขึ้นไปหาโฟลเดอร์แม่ ส่วน MSBuild ที่รับหน้าที่สร้างโปรแกรมจะค้นจากโฟลเดอร์ของชุดโครงการ (solution) หรือโครงการตามสิ่งที่กำลังสร้าง
 
-กรณีสำคัญ: ถ้า current working directory อยู่นอก directory tree ของ `global.json` การสั่ง `dotnet build path/to/App.csproj` อาจเลือก SDK ไปแล้วก่อนถึงขั้น resolve project ทำให้ pin ถูกข้ามได้ แม้ `.csproj` จะอยู่ใต้ `global.json` ก็ตาม วิธีใช้งานที่ชัดและย้ายเครื่องได้คือ `cd` เข้า directory tree ที่มี `global.json`, ตรวจ `dotnet --version`, แล้วจึง build/run project จากตรงนั้น
+**ถ้าสองเครื่องเห็นคนละรุ่น** ให้เทียบตำแหน่งที่พิมพ์คำสั่งก่อน ชี้ไปที่ `.csproj` ด้วยเส้นทางเต็มจากอีกโฟลเดอร์อาจเลือก SDK ต่างจากตอนยืนในโฟลเดอร์งาน ลอง [อ่านผลคำสั่งตรวจรุ่น](commands.md#cli-first-look) ก่อนติดตั้งอะไรเพิ่ม
 
-`latestPatch` เลือก patch สูงสุดที่ติดตั้งซึ่งอยู่ใน major/minor/feature band เดียวกันและมี version ไม่น้อยกว่าที่ระบุ ถ้าไม่พบจะ fail; ไม่ได้อัปเกรดข้าม feature band หรือ major version
+`latestPatch` เลือกรุ่นย่อยสูงสุดที่ติดตั้งไว้ในกลุ่มเดียวกันและไม่ต่ำกว่าที่ขอ ตัวอย่างนี้ยอมรับ `10.0.3xx` ตั้งแต่ `10.0.302` ขึ้นไป แต่จะไม่ขยับไปกลุ่ม `10.0.4xx` เอง ถ้าไม่มีรุ่นที่ใช้ได้จะเลือก SDK ไม่สำเร็จ
 
 ## NuGet restore ไม่ได้แปลว่าย้อนโค้ด
 
-คำว่า restore ในบริบท NuGet หมายถึง:
+NuGet คือระบบจัดการแพ็กเกจของ .NET ส่วนการ restore คือการเตรียมสิ่งที่โครงการต้องใช้ก่อนสร้างโปรแกรม
 
 ```text
 อ่าน project และ package references
@@ -74,21 +103,21 @@ project ที่ target `net10.0` ต้องใช้ SDK ที่รอง�
 
 ## Request flow ของ controller-based Web API
 
+เมื่อนิดเปิดที่อยู่ ตัวอย่างนี้ใช้ Kestrel ซึ่งเป็นโปรแกรมที่รับการเชื่อมต่อเว็บ จากนั้นคำขอจะผ่านตัวประมวลผลระหว่างทางที่เรียกว่า **Middleware** เช่น ตัวที่พาเบราว์เซอร์ไปยังที่อยู่ HTTPS การเลือกทางตามที่อยู่และวิธีขอเรียกว่า **Routing** ปลายทางที่รับคำขอได้เรียกว่า **Endpoint**
+
 ```text
-client ส่ง HTTP request
--> Kestrel รับ connection
--> middleware pipeline ทำงานตามลำดับ
--> routing หา Controller/Action ที่ตรงกัน
--> Action คืน C# object
--> ASP.NET Core serialize object เป็น JSON
--> ส่ง HTTP response กลับ client
+GET /health → Kestrel → ขั้นตรวจระหว่างทาง
+                         ├─ ส่งกลับให้เปลี่ยนที่อยู่ → ยังไม่เรียก Get()
+                         └─ พบปลายทางที่ตรง        → เรียก Get()
+                                                       ↓
+                                                ตอบข้อมูลเป็น JSON
 ```
 
-การ return object จาก Controller ไม่ได้แปลว่า C# object เป็น JSON อยู่แล้ว JSON เกิดภายหลังเมื่อ ASP.NET Core เลือก output formatter และ serialize response ตาม HTTP pipeline
+คำว่า **Controller** หมายถึงคลาสที่รวมวิธีรับคำขอ แต่ละเมธอดที่รับคำขอเรียกว่า **Action** ในตัวอย่างนี้คือ `Get()` โค้ดคืนข้อมูลแบบ C# แล้ว ASP.NET Core แปลงข้อมูลเป็นข้อความ JSON เพื่อส่งกลับ กระบวนการแปลงนี้เรียกว่า serialize
 
 ## อ่าน `Program.cs`
 
-controller-based template มักมีโครงแบบนี้:
+ในตัวอย่างนี้ทีมเลือกใช้ Controller และเตรียมเส้นทางตอนเปิดโปรแกรม โครงแบบย่อของไฟล์เริ่มทำงานเป็นดังนี้
 
 ```csharp
 var builder = WebApplication.CreateBuilder(args);
@@ -105,40 +134,48 @@ app.Run();
 
 | บรรทัด | ความหมาย |
 |---|---|
-| `CreateBuilder(args)` | เตรียม configuration, logging, dependency container และ host |
-| `AddControllers()` | ลงทะเบียน services ที่ controller-based API ต้องใช้ |
-| `Build()` | ประกอบ application จาก configuration/services ที่เตรียมไว้ |
-| `UseHttpsRedirection()` | เพิ่ม middleware ที่ redirect HTTP ไป HTTPS เมื่อรู้ HTTPS port |
-| `UseAuthorization()` | เพิ่ม authorization middleware; ไม่ได้สร้าง policy/authentication ให้เองทั้งหมด |
-| `MapControllers()` | นำ attribute routes ใน Controllers มาเป็น endpoints |
-| `Run()` | เริ่ม host และรอรับ request จน application ถูกสั่งปิด |
+| `CreateBuilder(args)` | เตรียมค่าตั้งต้น ระบบบันทึกเหตุการณ์ และที่ลงทะเบียนบริการที่โค้ดต้องใช้ |
+| `AddControllers()` | ลงทะเบียนบริการที่ทำให้ Controller ทำงานได้ |
+| `Build()` | ประกอบแอปจากการตั้งค่าและบริการที่เตรียมไว้ |
+| `UseHttpsRedirection()` | บอกให้เปลี่ยนจาก HTTP เป็น HTTPS เมื่อทราบพอร์ตปลายทาง |
+| `UseAuthorization()` | ให้ระบบตรวจสิทธิ์ตามกติกาที่กำหนด ปลายทางต้องกำหนดสิทธิ์ที่ต้องการเอง |
+| `MapControllers()` | ใช้ข้อมูลกำกับใน Controller เพื่อเปิดปลายทางตามเส้นทางที่ระบุ |
+| `Run()` | เปิดบริการรอรับคำขอจนมีคำสั่งปิด |
 
-ลำดับ middleware มีผลต่อ behavior เพราะ request เดินจากบนลงล่าง และ response เดินย้อนกลับผ่าน middleware ที่เรียก `next`
+ลำดับมีผลเพราะตัวประมวลผลหนึ่งอาจตอบทันที หรือเรียก `next` เพื่อส่งงานไปขั้นต่อไป คำตอบจะผ่านขั้นที่ส่งต่อย้อนกลับออกมา
 
 ## Controller และ attributes
 
+เปิดไฟล์ `src/MyApi/Controllers/HealthController.cs` ในตัวอย่างห้องสมุด อ่านจากบรรทัดที่มีเครื่องหมาย `[ ]` ก่อน เครื่องหมายนี้ใช้กำกับข้อมูลเพิ่มเติมให้คลาสและเมธอด เรียกว่า **Attribute**
+
 ```csharp
+using Microsoft.AspNetCore.Mvc;
+
+namespace MyApi.Controllers;
+
 [ApiController]
-[Route("[controller]")]
-public class ProductsController : ControllerBase
+[Route("health")]
+public class HealthController : ControllerBase
 {
     [HttpGet]
-    public IEnumerable<Product> Get()
-    {
-        return products;
-    }
+    public IActionResult Get() => Ok(new { status = "ok" });
 }
 ```
 
-- `[ApiController]` เปิด behavior ที่เหมาะกับ HTTP API เช่น automatic model-validation response บางกรณี
-- `[Route("[controller]")]` ใช้ชื่อ Controller ตัดคำว่า `Controller` เป็น route token; `ProductsController` จึงได้ `/products`
-- `[HttpGet]` ผูก action กับ HTTP GET
-- `ControllerBase` มีความสามารถพื้นฐานของ API controller โดยไม่มี view support แบบ MVC controller เต็ม
-- `IEnumerable<Product>` คือผลลัพธ์เป็นลำดับของ `Product`; `<Product>` ระบุชนิดสมาชิก ไม่ใช่ runtime value
+1. `[Route("health")]` กำหนดเส้นทาง `/health` ส่วน `[HttpGet]` ระบุว่าจะรับเมื่อขออ่านด้วย GET
+2. `ControllerBase` มีคำสั่งช่วยตอบกลับอย่าง `Ok(...)` ซึ่งระบุรหัสสำเร็จ 200 ส่วน `IActionResult` คือชนิดผลลัพธ์ของ Action
+3. `new { status = "ok" }` คือตัวข้อมูลที่ส่งให้ระบบจัดรูป ในตัวอย่างที่ตอบ JSON นิดจึงเห็น `{"status":"ok"}`
+
+`[ApiController]` เปิดพฤติกรรมที่ช่วยงาน API เช่น ตอบข้อผิดพลาดอัตโนมัติเมื่อข้อมูลที่รับไม่ผ่านกติกาตรวจสอบ ส่วนโครงการที่ใช้ `[Route("[controller]")]` จะนำชื่อคลาสมาตัดคำท้าย `Controller` เพื่อสร้างเส้นทาง เช่น `ProductsController` ได้ `/Products`
+
+ถ้าเปิดแล้วเห็น 200 แต่ผลต่างจากที่คาด ให้ดูข้อมูลที่ส่งกลับจริงควบคู่กับรหัส [ดูตัวอย่างชุดทดสอบที่ตรวจแยกสองอย่าง](integration-testing-with-xunit.md#read-test)
 
 ## Generic แบบย่อ
 
-Generic ใช้ type เป็นช่องว่างที่สัมพันธ์กัน:
+<details>
+<summary>เปิดดูเมื่อเจอเครื่องหมาย &lt; &gt; ในโค้ด เช่น IEnumerable&lt;Product&gt;</summary>
+
+`IEnumerable<Product>` หมายถึงลำดับของข้อมูลที่แต่ละตัวเป็นชนิด `Product` การระบุชนิดที่จะใช้กับโครงเดียวกันในวงเล็บมุมเรียกว่า Generic เช่นโค้ดที่ต้องการคืนชนิดเดียวกับที่รับเข้ามา
 
 ```csharp
 T Keep<T>(T value)
@@ -151,7 +188,12 @@ T Keep<T>(T value)
 
 Generic ไม่ควรถูกใช้เพียงเพื่อทำให้ code ดูยืดหยุ่น ข้อเสียเมื่อใช้เกินจำเป็นคือ signature อ่านยากขึ้น, error message ซับซ้อนขึ้น, constraint อาจต้องเพิ่ม และบางกรณี concrete type หรือ overload ธรรมดาสื่อ intent ได้ชัดกว่า
 
+</details>
+
 ## Property, computed property, nullable และ LINQ
+
+<details>
+<summary>อ่านตัวอย่างข้อมูลอุณหภูมิจากโครงการสาธิต</summary>
 
 ```csharp
 public DateOnly Date { get; set; }
@@ -163,20 +205,25 @@ public string? Summary { get; set; }
 - `{ get; set; }` คือ property ที่อ่านและเขียนได้
 - `=>` ตรง property คือค่าที่คำนวณตอนอ่าน ไม่มี storage แยกของตัวเอง
 - `string?` ยอมให้ค่าเป็น `null` เมื่อ nullable reference types เปิดอยู่
-- LINQ เช่น `.Select(...)` แปลงสมาชิกแต่ละตัวใน sequence; `.ToArray()` materialize ผลเป็น array
+- LINQ เช่น `.Select(...)` แปลงสมาชิกแต่ละตัวในลำดับข้อมูล ส่วน `.ToArray()` อ่านผลมาเก็บเป็นอาร์เรย์
+
+</details>
 
 ## File Map
+
+ในโครงการฝึกนี้ ทีมเก็บต้นฉบับไว้ใต้ `src/MyApi` และเปิดโปรแกรมจากโฟลเดอร์ `dotnet-workspace` แม่แบบที่สร้างจริงอาจให้ไฟล์ตัวอย่างคนละชื่อ
 
 ### ภาพรวมเป็นต้นไม้
 
 ```text
-backend-dotnet/
+dotnet-workspace/
 ├─ global.json
 └─ src/
    └─ MyApi/
       ├─ MyApi.csproj
       ├─ Program.cs
       ├─ Controllers/
+      │  └─ HealthController.cs
       ├─ ExampleModel.cs
       ├─ appsettings.json
       ├─ appsettings.Development.json
@@ -198,7 +245,7 @@ backend-dotnet/
 | model `.cs` | class หรือ record ที่นิยามรูปร่างข้อมูล |
 | `appsettings*.json` | configuration ของ application โดยไฟล์ตาม environment สามารถ override ค่าฐานได้ |
 | `Properties/launchSettings.json` | local launch profiles สำหรับ tooling เช่น URL และ environment ตอน `dotnet run` |
-| `.http` | ตัวอย่าง HTTP requests สำหรับ editor; ไม่ถูกเรียกอัตโนมัติเมื่อ application รัน |
+| `.http` | คำขอตัวอย่างสำหรับโปรแกรมแก้โค้ด ไม่ถูกส่งตอนเปิดแอป |
 | `obj/` | restore/build intermediate artifacts สร้างใหม่ได้ ไม่ใช่ source of truth |
 | `bin/` | build output เช่น DLL สร้างใหม่ได้ ไม่ใช่ source of truth |
 
@@ -206,11 +253,12 @@ backend-dotnet/
 
 ## Configuration layering
 
-ค่า configuration มักถูกรวมหลายแหล่ง ตัวอย่างลำดับที่พบบ่อย:
+ถ้าชื่อค่าซ้ำกัน ให้ดูลำดับแหล่งที่มา ค่าชื่อเดียวกันจากบรรทัดล่างจะแทนค่าก่อนหน้า นี่คือลำดับหลักของค่าตั้งต้นในแอปที่ใช้ `WebApplication.CreateBuilder(args)` และยังไม่ได้สลับแหล่งค่าเอง
 
 ```text
 appsettings.json
 -> appsettings.{Environment}.json override
+-> User Secrets ในโหมด Development เมื่อกำหนดไว้
 -> environment variables override
 -> command-line arguments override
 ```
@@ -221,10 +269,10 @@ appsettings.json
 
 คำตอบสั้นคือ **เริ่มที่ `global.json`/`.csproj` ในชั้นเครื่องมือ แล้วเริ่ม code application ที่ `Program.cs`** แต่ระบบไม่ได้เปิด source files ตามลำดับตรง ๆ ทุกครั้ง ต้องแยกสองช่วง
 
-### ช่วงที่ 1: `dotnet` เตรียม project และ process
+### ช่วงที่ 1 · เตรียมเครื่องมือและเปิดโปรแกรม {#ช่วงที่-1-dotnet-เตรียม-project-และ-process}
 
 ```text
-1. dotnet entry point เลือก SDK โดยใช้ global.json ที่เข้า scope
+1. เลือก SDK โดยใช้กติกาใน global.json ถ้ามี
 2. อ่าน .csproj เพื่อรู้ Web SDK, Target Framework และวิธี build/run project
 3. อ่าน launchSettings.json ของ profile ที่เลือก เพื่อเตรียม URL/environment variables
 4. ถ้าไม่ได้ใช้ --no-build: restore/build และ compile source .cs เป็น assembly
@@ -234,14 +282,14 @@ appsettings.json
 
 `launchSettings.json` จึงถูก tooling ใช้ **ก่อน** application เริ่ม แต่ไม่ใช่ entry point ของ C# code
 
-### ช่วงที่ 2: application startup
+### ช่วงที่ 2 · ประกอบแอป {#ช่วงที่-2-application-startup}
 
 ```text
 1. runtime เข้า compiler-generated Main จาก top-level statements ใน Program.cs
 2. CreateBuilder(args) เตรียม host, logging, DI และโหลด configuration
 3. appsettings.json เป็นค่าฐาน
 4. appsettings.{Environment}.json override ตาม environment
-5. environment variables และ command-line configuration override ตามลำดับ provider
+5. รวมค่า User Secrets ถ้ามี ตามด้วยค่าจากระบบและบรรทัดคำสั่ง
 6. AddControllers() ลงทะเบียนความสามารถของ Controller ใน DI/services
 7. Build() ประกอบ WebApplication
 8. Use... และ MapControllers() ประกอบ request pipeline/endpoints ตามลำดับ code
@@ -282,14 +330,14 @@ public partial class Program
 
 - `public` เปิด type ให้ project อื่นที่มี ProjectReference เข้าถึงได้
 - `partial` รวม declaration หลายส่วนให้เป็น class เดียว
-- declaration นี้ไม่เปิด server เพิ่มและไม่สร้าง `Program` คนละ instance
-- type declaration ที่อยู่ใต้ `app.Run()` ไม่ได้หมายความว่ามันทำงานหลัง server ปิด; compiler อ่าน source ทั้งหมดก่อนสร้าง assembly
+- การประกาศนี้ไม่ได้เปิดโปรแกรมเพิ่ม
+- type declaration ที่อยู่ใต้ `app.Run()` ไม่ได้หมายความว่ามันทำงานหลังโปรแกรมปิด ตัวแปลภาษาจะอ่านต้นฉบับก่อนสร้างไฟล์โปรแกรม
 
 อ่าน flow การใช้งานจริงต่อที่ [ASP.NET Core Integration Test ด้วย xUnit และ WebApplicationFactory](integration-testing-with-xunit.md)
 
 ## Namespace, using และ dependency
 
-namespace คือที่อยู่เชิงตรรกะของ type:
+namespace คือชื่อที่รวมกลุ่มชนิดข้อมูลและคลาส ตัวอย่างด้านล่างย่อเฉพาะส่วนแสดงชื่อคลาส
 
 ```csharp
 namespace MyApi.Controllers;
@@ -327,13 +375,13 @@ using/global using    = ทำให้เรียกชื่อ type ที�
 
 ## `:` กับ class และ interface
 
-เครื่องหมาย `:` หลัง class เริ่มรายการ base types แต่ความหมายขึ้นกับ type ด้านขวา:
+เครื่องหมาย `:` หลังชื่อคลาสนี้บอกว่าคลาสสืบทอดจากอะไรหรือทำตามข้อกำหนดใด ตัวอย่างต่อไปนี้แสดงเฉพาะส่วนหัว
 
 ```csharp
 public class Dog : Animal
 ```
 
-ถ้า `Animal` เป็น class หมายถึง inheritance หรือการสืบทอด class ส่วน:
+เมื่อ `Animal` เป็นคลาส คำประกาศนี้บอกการสืบทอดคุณสมบัติจากคลาสนั้น ส่วนกรณีถัดไปใช้ชื่อข้อกำหนด
 
 ```csharp
 public class FileService : IDisposable
@@ -351,7 +399,7 @@ public class Dog : Animal, IDisposable, IComparable<Dog>
 
 ## record, field และ instance
 
-บรรทัดนี้ประกาศ type ใหม่ แต่ยังไม่สร้าง instance:
+ในตัวอย่างภายในคลาสทดสอบ บรรทัดนี้ประกาศแบบข้อมูลใหม่ แต่ยังไม่ได้สร้างข้อมูลจริงตามแบบนั้น
 
 ```csharp
 private record class HealthResponse(string Status);
@@ -365,7 +413,7 @@ private record class HealthResponse(string Status);
 private string _data = "ok";
 ```
 
-ซึ่งใช้ type `string`, ประกาศ field `_data` และ assign ค่า ส่วนการสร้าง record instance เขียนได้ว่า:
+ซึ่งใช้ type `string`, ประกาศ field `_data` และ assign ค่า ในอีกกรณีหนึ่ง เมื่อต้องการสร้างข้อมูลตามแบบ record จะเขียนได้ดังนี้
 
 ```csharp
 var response = new HealthResponse("ok");
@@ -390,25 +438,35 @@ Kestrel
 -> serialize ผลเป็น HTTP response เช่น JSON
 ```
 
-ดังนั้นตอน server เริ่ม `AddControllers()` และ `MapControllers()` ยังไม่ได้เรียก action เช่น `Get()`; action จะทำงานเมื่อมี request ที่ตรง route เท่านั้น
+ดังนั้นตอน server เริ่ม `AddControllers()` และ `MapControllers()` ยังไม่เรียก `Get()` เพราะต้องรอคำขอที่ตรงกับเส้นทางและวิธีขอก่อน
 
 ## จุดที่มักงง
 
 - SDK ไม่ใช่ .NET ทั้งหมด แต่เป็นชุดเครื่องมือสำหรับพัฒนา
 - Target Framework ไม่ใช่เลข SDK ที่บังคับให้ตรง patch ทุกหลัก
 - NuGet restore ไม่ได้ย้อน source code
-- return C# object ไม่ใช่ return JSON โดยตรง; framework serialize ภายหลัง
+- โค้ดตัวอย่างคืนข้อมูลแบบ C# แล้วระบบจึงแปลงเป็น JSON
 - `launchSettings.json` ไม่ใช่ configuration หลักของ production
 - `bin/` และ `obj/` เป็น generated output ควร ignore ใน Git
 - Middleware อาจตอบ response ก่อนถึง Controller ได้ เช่น HTTPS redirect
 
-## ลองทำเอง
+## เปิดแล้วได้ 404 ควรตรวจอะไร {#ลองทําเอง}
 
-ไล่เส้นทางจาก `[HttpGet]` ของ action กลับไปหา `[Route]` แล้วตรวจ `MapControllers()` ใน `Program.cs` สำหรับตัวอย่างที่ใช้ attribute routing
+ใช้โค้ดตัวอย่างด้านบนตรวจได้โดยไม่ต้องเปิดบริการจริง ถ้าตรวจเว็บที่มีอยู่ ให้ใช้เฉพาะระบบทดสอบที่ได้รับอนุญาต
 
-## เช็กตัวเอง
+1. ดูในแท็บ Network ของเบราว์เซอร์ว่าเรียก API ตัวไหน ใช้ `GET` และลงท้ายด้วย `/health` ตรงกับตัวอย่างหรือไม่
+2. ดู `[Route]` ที่คลาสกับ `[HttpGet]` ที่เมธอดร่วมกัน ถ้าโครงการจริงเติม `api/` ข้างหน้า ที่อยู่จะเปลี่ยนไป
+3. ตรวจว่า `Program.cs` เปิดเส้นทางของ Controller ด้วย `MapControllers()` แล้ว ดูผลตอบกลับทั้ง 200 และ `status` ตามตัวอย่าง ถ้ายังเป็น 404 ให้เทียบรุ่นที่กำลังเปิดกับไฟล์ที่กำลังอ่านก่อนปรับโค้ด
 
-ถ้าเหลือแค่ `AddControllers()` จุดใดหายไป ลองชี้จุดที่ลงทะเบียนบริการและจุดที่ผูก endpoint แล้วออกแบบ [การทดสอบ HTTP](integration-testing-with-xunit.md)
+## คำถามจากหน้างาน {#เช็กตัวเอง}
+
+**ทีมถามว่าเพิ่ม `AddControllers()` แล้วทำไมเปิดไม่ได้**
+
+คำสั่งนั้นเตรียมบริการให้ Controller ทำงาน ส่วน `MapControllers()` เชื่อมทางเข้ากับ Controller ที่มีข้อมูลกำกับเส้นทาง ตัวอย่างนี้ต้องมีทั้งสองจุด ถ้าเป็นโครงการที่ใช้ Minimal API ให้ดูวิธีประกาศทางเข้าของโครงการนั้น เช่น `MapGet`
+
+**ผู้ใช้ถามว่าเห็นคำว่า ok แล้วจะยืมหนังสือได้เลยไหม**
+
+ยืนยันได้ว่าปลายทางนี้ตอบตามคาด ส่วนข้อมูลหนังสือและสิทธิ์ของผู้ใช้ยังต้องตรวจเพิ่ม ลอง [เทียบผลเมื่อหยุดฐานทดสอบ](../backend/concepts/health-check.md#health-lab) ด้วยข้อมูลสมมติ
 
 ## สรุปจำสั้น ๆ
 
@@ -420,8 +478,27 @@ source/config ต้องเก็บ -> bin/obj สร้างใหม่ไ
 
 ## อ้างอิงทางการ
 
+ตรวจคำอธิบายการเลือกรุ่นและเส้นทางรับคำขอของ ASP.NET Core 10 กับเอกสารทางการเมื่อ 30 ธันวาคม 2026 ตัวอย่างผลจาก `/health` ใช้อธิบายการอ่านโค้ด ไม่ได้เปิดโปรแกรมหรือฐานข้อมูลจริง
+
+- [การรับคำขอด้วย Controller](https://learn.microsoft.com/en-us/aspnet/core/mvc/controllers/routing?view=aspnetcore-10.0)
+- [การสร้าง Web API](https://learn.microsoft.com/en-us/aspnet/core/web-api/?view=aspnetcore-10.0)
+- [ลำดับแหล่งตั้งค่า](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/configuration/?view=aspnetcore-10.0)
 - [.NET `global.json` overview](https://learn.microsoft.com/dotnet/core/tools/global-json)
 - [`dotnet restore`](https://learn.microsoft.com/dotnet/core/tools/dotnet-restore)
 - [`dotnet run`](https://learn.microsoft.com/dotnet/core/tools/dotnet-run)
 - [C# top-level statements](https://learn.microsoft.com/dotnet/csharp/fundamentals/program-structure/top-level-statements)
-- [ASP.NET Core fundamentals](https://learn.microsoft.com/aspnet/core/fundamentals/)
+- [ASP.NET Core fundamentals](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/?view=aspnetcore-10.0)
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| อ้างอิง ASP.NET Core 10 | 2026-12-30 | 6 | 2027-06-30 |
+
+<!-- /workdocs-review -->
+
+</details>

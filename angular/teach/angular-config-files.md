@@ -1,6 +1,32 @@
-# Angular Config Files
+---
+title: Angular มีไฟล์ตั้งค่าหลายไฟล์ ควรเปิดไฟล์ไหนก่อน
+description: เลือกไฟล์ตามอาการ เช่น เว็บขอ API ผิดที่ รูปไม่ขึ้น TypeScript เตือนเรื่อง rootDir หรือทดสอบแล้วหา expect ไม่เจอ
+pageClass: workdocs-lesson
+outline: 2
+---
 
-บทนี้อธิบายไฟล์ config ที่เจอบ่อยใน Angular project ว่าแต่ละไฟล์ทำอะไร ตั้งค่าแบบนี้แล้วได้อะไร และควรแก้ไฟล์ไหนเมื่อเจออาการแบบไหน
+<div class="lesson-path">
+
+[Angular](../index.md) <span> / </span> [บทเรียน](index.md) <span> / </span> ไฟล์ตั้งค่า
+
+</div>
+
+# Angular มีไฟล์ตั้งค่าหลายไฟล์ ควรเปิดไฟล์ไหนก่อน {#angular-config-files}
+
+> **สรุปใน 1 นาที**<br>
+> สมชายเปิดหน้าเว็บทดสอบที่นิดเตรียมไว้ แต่รายการยืมไม่ขึ้น นิดตรวจพบว่าเว็บกำลังส่งคำขอไปอีกระบบ เธอหยุดก่อนทำรายการ แล้วตามจากคำสั่งที่ใช้เปิดเว็บไปถึงไฟล์ที่กำหนดปลายทาง ข้อมูลที่หายไปจากหน้าจออาจยังอยู่ในระบบที่ถูกต้อง
+
+## ไล่จากอาการโดยไม่ต้องอ่านทุกไฟล์ {#config-by-symptom}
+
+| สิ่งที่เห็น | เปิดตรงไหนก่อน | สิ่งที่ควรพบ |
+|---|---|---|
+| เปิดเว็บแล้วไปผิดระบบ | [Environment](#environment-files) และ `angular.json` | ชุดพัฒนาชี้ไปยังที่อยู่สำหรับทดสอบ |
+| รูปปกไม่ขึ้น | [การตั้งค่า Build](#angular-json) | รูปรวมอยู่ในไฟล์ที่สร้างและ URL ตรงกับตำแหน่ง |
+| สีหายทั้งหน้า | [PostCSS](#postcssrc-json) และ [ไฟล์ CSS](tailwind-css-v4.md#pipeline-เบื้องหลัง) | ตัวแปลง CSS และไฟล์หลักทำงานด้วยกัน |
+| เฉพาะไฟล์ทดสอบหา `expect` ไม่เจอ | [tsconfig.spec.json](#tsconfig-spec-json) | โปรแกรมแก้โค้ดใช้ชนิดข้อมูลของเครื่องมือทดสอบที่ถูกต้อง |
+| กดจัดรูปแบบแล้วไฟล์เปลี่ยนเกือบทุกบรรทัด | [VS Code](#vscode-settings-json) กับ [Prettier](#prettierrc) | ตัวจัดรูปแบบและกฎตรงกัน |
+
+**ตามคำขอของสมชาย** ในระบบทดสอบที่ได้รับอนุญาต ให้ดูเฉพาะปลายทางของ [คำขอรายการยืม](http-client-and-http-testing.md#loan-request) ในแท็บ Network หากผิด ให้ตรวจ `scripts.start` → ชุดการตั้งค่าที่เลือก → ไฟล์ที่ถูกใช้แทนตอนสร้างเว็บ → ค่าที่บริการนำมาประกอบ URL ถ้าใช้ที่อยู่สัมพัทธ์ผ่านตัวกลางที่ส่งต่อคำขอ ให้ตรวจปลายทางของตัวกลางด้วย หยุดก่อนส่งข้อมูลจริงหรือส่งต่อภาพที่มีข้อมูลบัญชี
 
 ## เรียนเรื่องนี้เพื่อแก้อาการงงอะไร
 
@@ -53,7 +79,7 @@ VS Code      = editor ใช้เครื่องมืออะไร
 
 ## Angular Scaffold File Map
 
-เวลา `ng new` สร้าง project ใหม่ อย่าเริ่มจากการเปิด `src/app` ทันที ให้แยกไฟล์ระดับ root เป็นกลุ่มก่อน:
+ไฟล์ในโครงการอาจมาจาก `ng new` จากสิ่งที่ทีมเพิ่มเอง เช่น คู่มือการทำงาน หรือจากตอนติดตั้งและสร้างเว็บ ตัวเลือกที่ใช้สร้างแอปกำหนดว่าไฟล์ใดมีมาตั้งแต่แรก
 
 ```text
 Project docs
@@ -158,7 +184,7 @@ app.html = template ของ root component
 app.css  = style เฉพาะ root component
 app.spec.ts = test ของ root component
 
-app.config.ts = provider/config ฝั่ง browser
+app.config.ts = การตั้งค่าหลักที่ฝั่งเซิร์ฟเวอร์อาจนำไปใช้ร่วมด้วย
 app.config.server.ts = provider/config ฝั่ง server
 app.routes.ts = client route config
 app.routes.server.ts = server render route config
@@ -257,7 +283,7 @@ package-lock.json = "@angular/core": "22.0.2"
 ลบ package-lock.json = ขอ npm resolve dependency graph ใหม่ทั้งชุด
 ```
 
-ดังนั้นถ้า dependency เพี้ยน ให้เริ่มจาก `npm ci` ก่อน เพราะคำสั่งนี้ลบ `node_modules` แล้ว install ใหม่จาก `package-lock.json` ในคำสั่งเดียว และจะ fail ถ้า `package.json` กับ lockfile ไม่ sync กัน
+ถ้าแพ็กเกจต่างจากที่คาด ให้ตรวจ `npm ls --depth=0` และไฟล์ล็อกก่อน ใช้ `npm ci` เฉพาะสำเนาที่พร้อมติดตั้งใหม่ เพราะคำสั่งนี้จะลบ `node_modules` ก่อน และจะไม่ปรับไฟล์ล็อกให้เองถ้าข้อมูลไม่ตรงกัน
 
 ไม่ควรลบ `package-lock.json` เป็นท่าแรก ยกเว้นตั้งใจ refresh dependency graph และพร้อม review diff + run build/test
 
@@ -300,11 +326,11 @@ export const environment = {
 ```ts
 // src/environments/environment.development.ts
 export const environment = {
-  apiBaseUrl: 'http://localhost:3000',
+  apiBaseUrl: 'https://test-api.example.invalid',
 };
 ```
 
-ใน Angular 22 ให้ใช้ command นี้เพื่อ scaffold `src/environments/` และให้ CLI ตั้ง `fileReplacements` ให้:
+เมื่อต้องการให้ CLI สร้างไฟล์ ให้ตรวจ [โหมดดูตัวอย่างก่อนเขียน](../commands.md#generate-code) ก่อน คำสั่งต่อไปนี้สร้างไฟล์และแก้การตั้งค่าในโครงการจริง
 
 ```bash
 ng generate environments
@@ -315,6 +341,7 @@ generator ของ Angular 22 สร้าง `environment.ts` และ `envir
 ถ้าต้องสลับไฟล์ตอน build จะตั้งใน `angular.json` ด้วย `fileReplacements` โดย development configuration จะ replace base file ด้วยไฟล์ development:
 
 ```json
+{
 "configurations": {
   "development": {
     "fileReplacements": [
@@ -324,6 +351,7 @@ generator ของ Angular 22 สร้าง `environment.ts` และ `envir
       }
     ]
   }
+}
 }
 ```
 
@@ -352,7 +380,7 @@ Service     = เจ้าของ endpoint path เช่น /status
 Angular CLI = เจ้าของการเลือกไฟล์ตาม configuration
 ```
 
-ถ้าไม่กำหนด target เพิ่ม Angular 22 scaffold มี flow สำคัญ:
+ในตัวอย่างที่ตั้งค่าตามโครงการใหม่ของ Angular CLI 22 และใช้ `@angular/build:unit-test` โดยไม่ได้กำหนด `buildTarget` เพิ่ม จะพบลำดับนี้
 
 ```text
 ng serve = development
@@ -461,16 +489,9 @@ strict family = ความเข้มเรื่อง type/null เช่�
 additional checks = กันพลาด logic คนละแกน เช่น noImplicitReturns, noFallthroughCasesInSwitch
 ```
 
-ใน Angular CLI 22 ที่ใช้กับ `ApoRaviz_DevEng` ตัวเลือก schematic `strict` มีค่า default เป็น `true` แต่ template ที่ generate ออกมาไม่ได้ใส่ TypeScript `"strict": true` แบบ umbrella ลงใน `tsconfig.json`
+**ถ้าไม่เห็น `"strict": true` จะตรวจเข้มหรือเปล่า** สำหรับ [TypeScript 6.0](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html) ค่าเริ่มต้นของ `strict` เป็น `true` แล้ว ตรวจไฟล์ที่สืบทอดผ่าน `extends` และค่าที่ยกเว้นรายข้อด้วย โครงการที่ยังใช้ TypeScript รุ่นก่อนหน้าอาจได้ผลต่างกัน
 
-ดังนั้น scaffold นี้ยังไม่ได้เปิด strict family ทั้งชุด เช่น `strictNullChecks` หรือ `noImplicitAny` ผ่าน umbrella flag แต่เปิด additional checks รายตัว เช่น `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noImplicitOverride` และ Angular strict options เพื่อจับ bug สำคัญก่อน build/deploy
-
-จำสั้น ๆ:
-
-```text
-ไม่มี "strict": true ไม่ได้แปลว่าไม่ตรวจเข้มเลย แต่ก็ไม่ได้แปลว่าได้ strict family ครบ
-ให้ดู compilerOptions และ angularCompilerOptions ว่าเปิด safety flags อะไรไว้
-```
+**ผลทดลองด้วย TypeScript 6.0.3** เมื่อตรวจ `let title: string = null` โดยไม่กำหนด `strict` ตัวตรวจรายงาน TS2322 เพราะตัวแปรที่เป็นข้อความรับค่าว่างแบบ `null` ไม่ได้ การปิดเฉพาะ `strictNullChecks` ในตัวอย่างทดลองทำให้ข้อผิดพลาดนั้นหายไป แต่พารามิเตอร์ที่ขาดชนิดข้อมูลใน `function show(x) { return x }` ยังรายงาน TS7006 ได้ ควรแก้ชนิดข้อมูลตามความหมายจริงก่อนพิจารณาปรับกฎ
 
 ควรแก้ไฟล์นี้เมื่อ:
 
@@ -514,7 +535,7 @@ outDir  = output ชั่วคราวของ TypeScript สำหรับ
 rootDir = บอก TypeScript ว่า source หลักเริ่มที่ ./src
 types   = โหลด type definition เพิ่ม เช่น node
 include = ไฟล์ที่ app compiler ควรอ่าน
-exclude = ไฟล์ที่ app compiler ไม่ควรเอาเข้า app build เช่น spec
+exclude = ตัดจากผลของ include เช่น spec แต่ถ้า import โดยตรงยังอาจเข้ามาได้
 ```
 
 pattern ที่เจอบ่อย:
@@ -541,34 +562,7 @@ rootDir = ครัวที่เริ่มหยิบ source code
 outDir  = กล่องที่ TypeScript เอาผลงาน compile ไปวาง
 ```
 
-ถ้าเจอ warning แบบนี้:
-
-```text
-The common source directory is './src'.
-The 'rootDir' setting must be explicitly set.
-```
-
-ให้เข้าใจว่า TypeScript เดาได้ว่า source อยู่ `src` แต่ version ใหม่อยากให้เราบอกชัด ๆ เพื่อคุม output layout
-
-แก้แบบนี้:
-
-```json
-{
-  "compilerOptions": {
-    "outDir": "./out-tsc/app",
-    "rootDir": "./src",
-    "types": ["node"]
-  }
-}
-```
-
-ผลที่ได้:
-
-```text
-IDE warning หาย
-TypeScript รู้ขอบเขต source ชัดเจน
-output layout คาดเดาได้มากขึ้น
-```
+ใน TypeScript 6 เมื่อใช้ไฟล์ตั้งค่า ค่าเริ่มต้นของ `rootDir` อิงตำแหน่งไฟล์ตั้งค่า ค่านี้มีผลกับลำดับโฟลเดอร์ของผลลัพธ์ การเลือกไฟล์เริ่มต้นขึ้นกับ `include` กับ `files` ดู [กรณีที่ต้องระบุ rootDir เอง](#tiny-example-แก้-typescript-rootdir-warning)
 
 ### tsconfig.spec.json
 
@@ -591,7 +585,7 @@ output layout คาดเดาได้มากขึ้น
 ตั้งแบบนี้แล้วได้อะไร:
 
 ```text
-test compiler อ่านเฉพาะไฟล์ test และ type declaration
+เริ่มจากไฟล์ทดสอบและคำประกาศชนิดข้อมูล รวมไฟล์ที่นำเข้าต่อด้วย
 types ของ test เช่น vitest/globals ทำให้ describe, it, expect ใช้ได้
 outDir แยกจาก app เพื่อไม่ปนกัน
 ```
@@ -704,7 +698,7 @@ parser angular = ให้ Prettier เข้าใจ Angular template syntax �
 ตั้งแบบนี้แล้วได้อะไร:
 
 ```text
-typescript.tsdk = ใช้ TypeScript version จาก node_modules ของ project
+typescript.tsdk = ระบุตำแหน่ง TypeScript ของโครงการให้เลือกใช้งาน
 enablePromptUseWorkspaceTsdk = ให้ VS Code ชวนใช้ TypeScript ของ project
 editor.defaultFormatter = ใช้ Prettier เป็น formatter กลาง
 [json]/[jsonc] = ให้ JSON ใช้ Prettier ด้วย
@@ -743,8 +737,8 @@ The 'rootDir' setting must be explicitly set.
 คิดแบบคน:
 
 ```text
-TypeScript รู้ว่า source น่าจะอยู่ src
-แต่ต้องการให้เราบอกชัด ๆ เพื่อจัด output layout
+ตรวจไฟล์ตั้งค่าที่แจ้งเตือนก่อน แล้วเทียบตำแหน่งไฟล์ต้นทางทั้งหมด
+ถ้าทุกไฟล์ที่ต้องสร้างผลลัพธ์อยู่ใต้ src จึงพิจารณาระบุ rootDir เป็น ./src
 ```
 
 แก้:
@@ -762,9 +756,8 @@ TypeScript รู้ว่า source น่าจะอยู่ src
 ผล:
 
 ```text
-warning หาย
-source root ชัด
-compile output คาดเดาได้
+ตรวจซ้ำว่าโครงสร้างไฟล์ผลลัพธ์ตรงกับที่ต้องการและข้อความเดิมหายไป
+ถ้ายังมีไฟล์นอก src ให้ตรวจเส้นทางนำเข้าและรากที่ครอบคลุมไฟล์นั้นก่อน
 ```
 
 ## Tiny Example: กด Format แล้ว JSON แตกหลายบรรทัด
@@ -812,19 +805,17 @@ diff จาก format ลดความสับสน
 - อย่าแก้ `tsconfig.json` กลางถ้าปัญหาเกิดเฉพาะ test หรือ app target
 - อย่าเก็บ command เฉพาะ repo ไว้ใน docs กลาง ให้จดใน project docs แทน
 
-## ลองทำเอง
+## ตรวจปลายทางก่อนแก้ {#ลองทําเอง}
 
-สมมติว่าต้องเพิ่ม script สำหรับ build เปิด `package.json` เพื่อตามชื่อ script แล้วหา target ใน `angular.json` ควรบอกได้ทั้งคำสั่งและตำแหน่งไฟล์เริ่มต้น
+อ่านชื่อสคริปต์ใน `package.json` ก่อนตามค่าใน `angular.json` จดว่าเปิดด้วยชุดใด ไฟล์ไหนถูกแทนที่ และเว็บจะเรียกที่อยู่ใด เทียบกับ [ขั้นตอนการเปิดเว็บ](angular-run-flow-and-angular-json.md#open-library) ถ้าเจอว่าเป็นระบบจริงให้หยุดก่อนทดสอบการเขียนข้อมูล
 
-## เช็กตัวเอง
+## คำถามจากหน้างาน {#เช็กตัวเอง}
 
-- ถ้าอยากรู้ว่า `npm run build` ทำอะไร ต้องเริ่มอ่านไฟล์ไหน
-- ถ้า asset ใน `public` ไม่ไปกับ build ต้องดู config ส่วนไหน
-- ถ้า TypeScript เตือนเรื่อง `rootDir` ควรแก้ไฟล์ไหน
-- ถ้า `expect` ใน test หา type ไม่เจอ ควรดูไฟล์ไหน
-- ถ้า Format Document ไม่ใช้ Prettier ควรดูไฟล์ไหน
-- ถ้า API base URL ของ dev/prod ไม่เหมือนกัน ควรคิดถึงไฟล์กลุ่มไหน
-- ทำไมไม่ควรใส่ secret key ไว้ใน Angular environment files
+**ตั้งชื่อไฟล์ว่า development แล้วจะสลับให้อัตโนมัติไหม** ต้องตรวจว่าชุดค่าที่เลือกอ้างถึงไฟล์นั้นผ่าน `fileReplacements` จริง และโค้ดใช้ไฟล์ฐานถูกตัว
+
+**เก็บรหัสผ่านที่ไฟล์ production ได้ไหม** ค่าที่เว็บนำไปใช้ฝั่งเบราว์เซอร์อาจไปถึงเครื่องผู้ใช้ ให้เก็บเฉพาะค่าที่เปิดเผยได้ งานที่ต้องใช้ความลับให้บริการฝั่งเซิร์ฟเวอร์รับผิดชอบ
+
+**ทำไมแก้ค่าที่ dist แล้ววันถัดมาหายอีก** โฟลเดอร์นี้มีไฟล์ที่สร้างใหม่ทุกครั้ง ให้กลับไปตรวจต้นทางแล้วสร้างชุดใหม่ตามขั้นตอนของทีม
 
 ## อ่านต่อ
 
@@ -845,3 +836,26 @@ tsconfig.spec.json  = กฎ TypeScript ของ test
 .prettierrc         = กติกาจัดหน้าตา code
 .vscode/settings.json = ให้ editor ใช้ tool ตรงกับ project
 ```
+
+<details>
+<summary>หลักฐานและรอบทบทวน</summary>
+
+[Angular workspace](https://angular.dev/reference/configs/workspace-config) · [Environment](https://angular.dev/tools/cli/environments) · [Cache](https://angular.dev/cli/cache) · [TypeScript 6.0](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html) · [rootDir](https://www.typescriptlang.org/tsconfig/rootDir.html) · [npm ci](https://docs.npmjs.com/cli/v11/commands/npm-ci/)
+
+ตรวจส่วนที่อิงเครื่องมือเมื่อ 30 ธันวาคม 2026 ตรวจค่าตั้งต้นของตัวทดสอบจาก Angular Build 22.1.8 และทดลองกฎ strict ในหน่วยความจำด้วย TypeScript 6.0.3 ตัวอย่างปลายทางและผลการใช้งานเว็บเป็นสถานการณ์สมมติ
+
+</details>
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| วิธีใช้และตัวอย่าง | 2026-12-30 | 6 | 2027-06-30 |
+
+<!-- /workdocs-review -->
+
+</details>

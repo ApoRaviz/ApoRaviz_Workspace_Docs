@@ -1,105 +1,105 @@
-# Merge คืออะไร
+---
+title: รวมงานผิดฝั่งได้อย่างไร แล้วต้องอยู่สาขาไหน
+description: อ่านทิศทาง git merge และดูว่าเหตุใด Fast-forward ทำได้บางครั้ง
+pageClass: workdocs-lesson
+outline: 2
+---
 
-## ภาพจำง่าย ๆ
+<div class="lesson-path">
 
-Merge คือการเอางานจากทางแยกกลับเข้าถนนที่เรายืนอยู่
+[Git](../index.md) <span> / </span> [แนวคิด](index.md) <span> / </span> Merge
 
-```text
-ยืนอยู่ที่ main
-merge docs/branching-practice
-= เอางานจาก docs/branching-practice เข้ามาใน main
-```
+</div>
 
-## แปลเป็นภาษาคนธรรมดา
+# รวมงานผิดฝั่งได้อย่างไร แล้วต้องอยู่สาขาไหน {#merge-คืออะไร}
 
-`git merge X` แปลว่าเอา branch `X` เข้ามาหา branch ที่เรายืนอยู่ตอนนี้
+> **สรุปใน 1 นาที**<br>
+> นิดแยกสาขาไปแก้ปุ่ม “ยืนยันการจอง” เมื่อทีมเลือกแบบใหม่แล้ว เธอต้องการให้สาขาหลักรับการแก้ไข **Merge** คือการรวมประวัติที่เลือกเข้าหาสาขาที่กำลังทำงานอยู่
 
-ดังนั้นก่อน merge ต้องเช็กเสมอว่าเรายืนอยู่ branch ปลายทางถูกไหม
+## เริ่มจากผลที่ต้องการ {#ภาพจําง่าย-ๆ}
 
-## แปลเป็น Git
+| ตอนรวมอยู่ที่ | รับงานจาก | สาขาที่รับการเปลี่ยนแปลง |
+|---|---|---|
+| `main` | `feature/button-label` | `main` |
+| `feature/button-label` | `main` | `feature/button-label` |
 
-```text
-merge = integrate commits from another branch into current branch
-```
+แถวแรกคืองานของนิดในตัวอย่าง แถวสองมีประโยชน์เมื่ออยากทดสอบกับงานหลักเวอร์ชันใหม่ก่อนส่งให้ทีม
 
-รูปแบบ:
+## ตรวจชื่อก่อนรวม {#แปลเป็นภาษาคนธรรมดา}
 
-```bash
-git switch <branch-ปลายทาง>
-git merge <branch-ต้นทาง>
-```
-
-ตัวอย่าง:
+จากคลังสมมติที่มีทั้งสองสาขาแล้ว ให้ดูสถานะและกราฟประวัติ
 
 ```bash
-git switch main
-git merge docs/branching-practice
+git status --short --branch
+git log --graph --oneline --decorate --all -8
 ```
 
-แปลว่าเอางานจาก `docs/branching-practice` เข้ามาใน `main`
+คำสั่งที่สองแสดงแนวเส้นเชื่อมประวัติพร้อมชื่ออ้างอิง ไม่เกินแปด Commit ถ้างานเกินช่วงนี้ให้ดูย้อนหลังเพิ่ม ถ้ามีไฟล์ค้างให้ [เก็บงานก่อน](stash.md)
 
-## Fast-forward คืออะไร
+## ถ้าจะรวมเข้าหา main {#แปลเป็น-git}
 
-ถ้า `main` ไม่มี commit ใหม่แทรกหลังจาก branch งานแยกออกไป Git สามารถเลื่อน pointer ของ `main` ไปข้างหน้าได้ตรง ๆ
+ในตัวอย่างที่อนุญาตให้แก้สาขาหลักในเครื่อง นิดต้องอยู่ที่ `main` ขณะใช้ `git merge --ff-only feature/button-label` คำสั่งนี้เปลี่ยนสาขาปัจจุบันและไฟล์เมื่อรวมสำเร็จ หากทีมใช้การส่งคำขอรวมงานให้เปิดให้ผู้ตรวจทบทวนตามขั้นตอนของทีมแทน ดู [ตัวอย่างตั้งแต่แยกสาขา](branch.md)
+
+## เมื่อไรจึงเลื่อนไปข้างหน้าได้ {#fast-forward-คืออะไร}
+
+**Fast-forward** เกิดได้เมื่อปลายปัจจุบันอยู่ในประวัติของจุดที่จะรับมา
 
 ```text
-ก่อน merge:
-main ---------------- c5ff988
-                       \
-docs/branching-practice de0c78f
-
-หลัง merge:
-main ---------------- de0c78f
-docs/branching-practice de0c78f
+ก่อนรวม    A ─── B   งานปุ่มอยู่ที่ B ส่วน main อยู่ที่ A
+หลังรวม    A ─── B   ทั้งสองชื่อชี้ B
 ```
 
-ผลลัพธ์จะเห็น:
+ถ้าระหว่างนั้นเมย์แก้เวลาจองและบันทึก C ที่ `main` งานจะมีลักษณะดังนี้
 
 ```text
-Fast-forward
+    B     feature/button-label
+   /
+  A
+   \
+    C     main
 ```
 
-## VS Code Source Control
+การเลื่อนตรงไป B จะทำให้ C หลุดออกจากเส้นประวัติของ `main` จึงใช้ `--ff-only` ไม่ได้ ถ้าทีมตัดสินใจรวมแบบเก็บทั้งสองสาย อาจสร้าง Merge Commit ที่มี B และ C เป็นจุดก่อนหน้า แม้ไม่มีข้อความชนกัน
 
-ใน VS Code หลักคิดเหมือน command:
+## อ่านทิศทางใน VS Code {#vs-code-source-control}
 
-1. ดูชื่อ branch มุมล่างซ้ายก่อน
-2. switch ไป branch ปลายทาง เช่น `main`
-3. เปิด Source Control
-4. กด `...`
-5. เลือก `Merge Branch...`
-6. ถ้า VS Code ถาม `Select a branch or tag to merge from` ให้เลือก branch ต้นทาง เช่น `docs/branching-practice`
+ถ้าใช้เมนู `Merge Branch...` ตรวจชื่อสาขาปัจจุบันก่อน เมื่อเห็นคำว่า `merge from` ให้เลือกสาขาต้นทางที่ต้องการรับเข้ามา ตำแหน่งเมนูอาจต่างกันตามรุ่น ตรวจสถานะหลังทำทุกครั้ง
 
-จำทิศทาง:
+## ถ้าเลื่อนตรงไม่ได้ {#จุดที่มักงง}
 
-```text
-branch ที่ยืนอยู่ = ปลายทาง
-branch ที่เลือกใน "merge from" = ต้นทาง
-```
+เมย์แก้เวลาในอีกไฟล์หนึ่งจึงอาจรวมได้โดยอัตโนมัติด้วยวิธีที่ทีมอนุมัติ หากทั้งสองคนแก้ปุ่มบรรทัดเดียวกันคนละแบบ ดู [ขั้นอ่าน Merge Conflict](merge-conflict.md#conflict-button)
 
-## จุดที่มักงง
+## อ่านต่อ {#ศัพท์ที่เกี่ยวข้อง}
 
-- `git merge X` ไม่ได้ merge เข้า `X` แต่เอา `X` เข้ามาหา branch ปัจจุบัน
-- คำว่า `merge from` ใน VS Code หมายถึงเลือก branch ต้นทาง
-- ถ้า merge แล้วมี conflict ให้หยุดอ่าน message ก่อน ไม่กดมั่ว
-- conflict editor ของ VS Code จะเรียนแยกในหัวข้อ merge conflict
+[Branch](branch.md) · [Commit](commit.md) · [HEAD](head.md) · [ชุดคำสั่งรวมงาน](../commands.md#branch)
 
-## ศัพท์ที่เกี่ยวข้อง
+## คำถามจากหน้างาน {#เช็กตัวเอง}
 
-- [Branch](branch.md)
-- [Commit](commit.md)
-- [HEAD](head.md)
-- คำสั่ง Git: [Git Commands](../commands.md)
+**รวมแล้วแต่กดปุ่มซ้ำได้ เพราะอะไร** Git รวมความเปลี่ยนแปลงของไฟล์ให้ได้ แต่ไม่ได้ตรวจพฤติกรรมการจอง ต้องลองกับข้อมูลทดสอบว่ากดหนึ่งครั้งแล้วเกิดการจองหนึ่งรายการและข้อความถูกต้อง
 
-## เช็กตัวเอง
+## จำสั้น ๆ {#จําสั้น-ๆ}
 
-- ก่อน merge ต้องยืนอยู่ branch ไหน
-- `git merge docs/branching-practice` แปลว่าอะไรถ้าเรายืนอยู่ `main`
-- `Fast-forward` แปลว่าอะไร
-- ใน VS Code `Select a branch or tag to merge from` ให้เลือก branch ต้นทางหรือปลายทาง
+สาขาปัจจุบันเป็นผู้รับ ชื่อที่ตามหลังคำสั่งรวมคือสิ่งที่รับเข้ามา
 
-## จำสั้น ๆ
+<details>
+<summary>แหล่งอ้างอิงและขอบเขตที่ตรวจ</summary>
 
-```text
-git merge X = เอา X เข้ามาหา branch ที่เรายืนอยู่
-```
+ตรวจคำสั่งและข้อจำกัดกับคู่มือต้นทางเมื่อ 30 ธันวาคม 2026 ตัวอย่างเป็นสถานการณ์สมมติ อ้างอิง Git 2.48.1 บน Windows ไม่ได้รันทุกคำสั่ง
+
+[git-merge](https://git-scm.com/docs/git-merge) · [git-branch](https://git-scm.com/docs/git-branch) · [git-log](https://git-scm.com/docs/git-log) · [VS Code กับการรวมงาน](https://code.visualstudio.com/docs/sourcecontrol/merge-conflicts)
+
+</details>
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| อ้างอิง Git 2.48.1 | 2026-12-30 | 6 | 2027-06-30 |
+
+<!-- /workdocs-review -->
+
+</details>

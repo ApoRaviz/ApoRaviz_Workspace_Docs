@@ -1,120 +1,111 @@
-# Reactive State และ Signals
+---
+title: ทำไมจำนวนเล่มเปลี่ยนตามรายการได้เอง
+description: จากรายการยืม สู่ Signal และ computed พร้อมตัวอย่างการเปิดปิดเมนูด้วย set และ update
+pageClass: workdocs-lesson
+outline: 2
+---
 
-ปุ่มเมนูต้องสลับเปิดและปิดได้ ลองเก็บสถานะไว้จุดเดียวแล้วให้ template ติดตามค่านั้น ใน component ให้ import `signal`, `computed` และ `effect` จาก `@angular/core` ตามที่ใช้
+<div class="lesson-path">
+
+[Angular](../index.md) <span> / </span> [บทเรียน](index.md) <span> / </span> Reactive State และ Signals
+
+</div>
+
+# ทำไมจำนวนเล่มเปลี่ยนตามรายการได้เอง {#reactive-state-และ-signals}
+
+> **สรุปใน 1 นาที**<br>
+> สมชายเห็นชื่อหนังสือหนึ่งเล่มและหัวข้อ “กำลังยืม 1 เล่ม” ถ้าเก็บรายชื่อกับยอดแยกกัน ทีมอาจลืมแก้ยอดตอนคืนหนังสือ จึงเก็บรายการไว้จุดเดียวแล้วคำนวณจำนวนจากรายการนั้น
+
+## เริ่มจากรายการที่โหลดสำเร็จ {#loan-count}
+
+สมชายคืน “สวนในขวดแก้ว” ที่เคาน์เตอร์แล้วกดดูรายการใหม่ เมื่อ [คำตอบจากระบบ](http-client-and-http-testing.md#loan-request) มาถึง หน้าจอจึงเปลี่ยนจากหนึ่งเล่มเป็นศูนย์เล่ม
+
+| ข้อมูลที่หน้าจอมี | จำนวนที่แสดง |
+|---|---|
+| กำลังรอผลครั้งแรก | กำลังโหลด |
+| รับรายการที่มีหนังสือหนึ่งเล่ม | 1 เล่ม |
+| รับรายการใหม่ที่ว่างหลังคืน | 0 เล่ม |
+| ขอข้อมูลรอบใหม่ไม่สำเร็จ | แจ้งข้อผิดพลาด ยังสรุปยอดล่าสุดไม่ได้ |
 
 ## Reactive คืออะไร
 
-`reactive` คือแนวคิดที่ให้ UI ผูกกับ state แล้วอัปเดตตามเมื่อ state เปลี่ยน
-
-```text
-state เปลี่ยน
--> Angular รู้ว่า template ส่วนไหนอ่าน state นี้
--> UI ที่เกี่ยวข้องอัปเดตตาม
-```
-
-ข้อดีคือ component ไม่ต้องใช้ selector ตรง ๆ เช่น `document.querySelector()` เพื่อซ่อนหรือแสดง element เอง
+**State** คือค่าปัจจุบันที่หน้าจอใช้ เช่น รายการหนังสือ ส่วน **Reactive** หมายถึงเมื่อค่าต้นทางเปลี่ยน ส่วนที่อ่านค่านั้นสามารถปรับตามได้ ทีมจึงไม่ต้องเดินหาและแก้เลขบนหน้าจอทีละจุด
 
 ## signal() คืออะไร
 
-`signal()` คือกล่องเก็บค่าที่ Angular track ได้
+[Signal](../concepts/signal.md) เก็บค่าที่ Angular ติดตามได้ ตัวอย่างย่อเฉพาะช่วงที่รับคำตอบแล้ว ภายในคลาสของหน้าจอมีรายการกับวิธีคำนวณจำนวน
 
 ```ts
-readonly mobileMenuOpen = signal(false);
+readonly titles = signal<string[]>(['สวนในขวดแก้ว']);
+readonly count = computed(() => this.titles().length);
 ```
 
-เวลาอ่าน signal ต้องเรียกเหมือน function:
-
-```ts
-this.mobileMenuOpen()
-```
-
-ใน template ก็อ่านแบบเดียวกัน:
-
-```html
-@if (mobileMenuOpen()) {
-  <nav>Mobile menu</nav>
-}
-```
-
-ต้องมี `()` เพราะ Angular ใช้การเรียกนี้เพื่อรู้ว่า template พึ่งพา signal ตัวไหน
+อ่านด้วย `titles()` และ `count()` โดยนำเข้า `signal` กับ `computed` จาก `@angular/core` เมื่อได้รับรายการว่างที่ตรวจแล้วจึงใช้ `this.titles.set([])` ชื่อต่าง ๆ หายไปและการอ่านจำนวนครั้งต่อไปได้ศูนย์ ดู [วิธีแยกสถานะระหว่างรอ](data-binding-ui-state-and-component-testing.md#loan-screen)
 
 ## set() กับ update()
 
-ใช้ `set()` เมื่อรู้ค่าใหม่แน่นอน:
+| เหตุการณ์ | วิธีเปลี่ยนค่า |
+|---|---|
+| ได้รายชื่อใหม่ครบชุด | `this.titles.set(newTitles)` แทนที่รายการ |
+| เพิ่มชื่อในรายการจำลองของหน้าจอ | `this.titles.update(old => [...old, name])` ใช้ค่าล่าสุดสร้างรายการใหม่ |
+| ต้องปิดเมนูเสมอ | `this.mobileMenuOpen.set(false)` |
+| ต้องสลับเมนู | `this.mobileMenuOpen.update(open => !open)` |
 
-```ts
-this.mobileMenuOpen.set(false);
-```
-
-ใช้ `update()` เมื่อค่าใหม่อิงจากค่าเดิม:
-
-```ts
-this.mobileMenuOpen.update((open) => !open);
-```
-
-จำง่าย:
-
-```text
-set    = ตั้งค่าใหม่
-update = เปลี่ยนจากค่าเดิม
-```
+หลีกเลี่ยงการแก้รายการเดิมด้วย `push` แล้วส่งตัวเดิมกลับไป ตัวเปรียบเทียบเริ่มต้นอาจเห็นว่าเป็นรายการเดิมและไม่แจ้งให้ปรับหน้าจอ
 
 ## computed()
 
-`computed()` ใช้สร้างค่าที่คำนวณจาก signal อื่น
-
-```ts
-readonly firstName = signal('Alex');
-readonly lastName = signal('Lee');
-readonly fullName = computed(() => `${this.firstName()} ${this.lastName()}`);
-```
-
-เหมาะเมื่อ:
-
-- ค่าใหม่เป็น derivation จาก state อื่น
-- ไม่อยากคำนวณซ้ำใน template หลายจุด
-- อยากให้ Angular อัปเดตค่าให้เมื่อ dependency เปลี่ยน
+[Computed](../concepts/computed.md) เป็นค่าที่อ่านจากการคำนวณ เช่น จำนวนชื่อหนังสือ Angular คำนวณเมื่ออ่านครั้งแรก เก็บผลไว้ และเมื่อรายการเปลี่ยนจึงคำนวณอีกครั้งเมื่อถูกอ่าน จำนวนนี้นับเฉพาะรายการที่ได้รับ ถ้า API ส่งมาเพียงหน้าแรก ต้องขอยอดรวมแยกจากระบบ
 
 ## effect()
 
-`effect()` ใช้กับ side effect ที่ต้องเกิดเมื่อ signal เปลี่ยน เช่น บันทึกสถานะเมนูในตัวอย่างระหว่างพัฒนา เรียกใน constructor ของ component เพื่อให้มี injection context
+`effect` เหมาะเมื่อการเปลี่ยนค่าต้องไปทำงานกับสิ่งภายนอก เช่น บันทึกว่าเมนูเปิดอยู่ไหมระหว่างพัฒนา ตัวอย่างนี้เรียกตอน Angular สร้าง Component จึงมีบริบทให้ขอสิ่งที่จำเป็นจากระบบได้
 
 ```ts
+readonly mobileMenuOpen = signal(false);
+
 constructor() {
   effect(() => console.log('menu open', this.mobileMenuOpen()));
 }
 ```
 
-ข้อควรระวัง:
+นำเข้า `effect` จาก `@angular/core` ด้วย ตัวอย่างจะทำงานครั้งแรกและติดตามค่าที่อ่าน ระวังเขียนค่ากลับจนวนซ้ำ การหาจำนวนเล่มใช้ `computed` ได้ตรงกว่า ถ้าต้องใช้ความสามารถของเบราว์เซอร์ให้ [ตรวจว่าโค้ดกำลังทำงานที่ไหน](browser-apis-ssr-safety.md)
 
-- อย่าใช้ `effect()` แทน business logic หลักถ้าเขียนตรง ๆ ได้ชัดกว่า
-- ถ้าแตะ browser API ต้อง guard SSR ก่อน
-- ถ้า effect ทำให้ signal อื่นเปลี่ยน ต้องระวัง loop
+## แล้วข้อมูลจริงเปลี่ยนเมื่อไร {#ตัวอย่างจาก-workspace}
 
-## ตัวอย่างจาก workspace
+การเปลี่ยน Signal มีผลต่อหน้าจอชุดนี้ การคืนหนังสือจริงยังต้องผ่านระบบหลังบ้านและยืนยันการบันทึก หน้าเว็บอีกเครื่องต้องรับข้อมูลใหม่จึงจะเห็นยอดล่าสุด
 
-`ApoRaviz_Portfolio` ใช้ signal กับ:
+## ตรวจจากเมนูบนมือถือ {#ลองทําเอง}
 
-- mobile menu open/close
-- active section
-- profile/nav/project data ใน service
+ในตัวอย่างที่เริ่มจาก `false` ให้ปุ่มสลับเมนูเรียก `update` ตามตาราง ส่วนหน้าจอเลือกแสดงเมนูด้วย `@if (mobileMenuOpen())` กดครั้งแรกเมนูเปิด กดอีกครั้งเมนูปิด ถ้าปุ่มมีหน้าที่ปิดอย่างเดียว การกดซ้ำต้องไม่เปิดเมนูกลับมา
 
-`ApoRaviz_Mooping` ใช้ state เพื่อ:
+## คำถามจากหน้างาน {#เช็กตัวเอง}
 
-- เลือกลูกค้า
-- ร่างยอดขายก่อน confirm
-- pending rewards และ saved rewards
-
-หลักคิดคือ state ที่ UI ต้องตอบสนองควรมี owner ชัดเจน และ template อ่านจาก owner นั้น ไม่กระจายตัวแปรซ้ำหลาย component
-
-## ลองทำเอง
-
-เพิ่ม `<button (click)="toggleMenu()">Menu</button>` ใน template แล้วใส่ `toggleMenu() { this.mobileMenuOpen.update(open => !open); }` ใน component กดสองครั้ง เมนูควรแสดงแล้วหายไป
-
-## เช็กตัวเอง
-
-ถ้าอยากกดปิดซ้ำโดยเมนูยังปิด ควรใช้คำสั่งใด ลองเทียบ `set(false)` กับการกลับค่าทุกครั้ง
+**ทำไมแก้รายการแล้วตัวเลขยังเท่าเดิม** ตรวจว่าได้รับข้อมูลล่าสุดหรือยัง จากนั้นดูว่าใช้รายการใหม่กับ Signal เดียวกับที่สูตรคำนวณอ่านอยู่หรือไม่ กรณีหน้าสองส่วนใช้ตัวช่วยคนละชุดดู [ขอบเขต Service](services-dependency-injection.md#service-scope)
 
 ## จำสั้น ๆ
 
 [Signal](../concepts/signal.md) เก็บค่า [computed](../concepts/computed.md) คำนวณค่าต่อ ส่วน effect ใช้เมื่อต้องทำงานกับสิ่งภายนอก
+
+<details>
+<summary>แหล่งอ้างอิงและขอบเขตการตรวจ</summary>
+
+ตรวจ การอ่านและแจ้งเปลี่ยนค่าใน Signals และหน้าที่ของ effect ตามคู่มือ ตัวอย่างจำนวนเล่มเป็นผลคาดหมาย เมื่อ 30 ธันวาคม 2026 โดยอิง Angular 22.1.6
+
+[Signals](https://angular.dev/guide/signals) · [Effect](https://angular.dev/guide/signals/effect)
+
+</details>
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| อ้างอิง Angular 22.1.6 | 2026-12-30 | 6 | 2027-06-30 |
+
+<!-- /workdocs-review -->
+
+</details>

@@ -1,81 +1,90 @@
-# Commit คืออะไร
+---
+title: บันทึก Commit แล้ว ทำไมเพื่อนยังไม่เห็นปุ่มใหม่
+description: ดูประวัติ Git ในเครื่อง เทียบข้อความก่อนส่งไปยังคลังที่ทีมใช้
+pageClass: workdocs-lesson
+outline: 2
+---
 
-## ภาพจำง่าย ๆ
+<div class="lesson-path">
 
-Commit คือรูปถ่ายของโปรเจกต์ ณ ช่วงเวลาหนึ่ง
+[Git](../index.md) <span> / </span> [แนวคิด](index.md) <span> / </span> Commit
+
+</div>
+
+# บันทึก Commit แล้ว ทำไมเพื่อนยังไม่เห็นปุ่มใหม่ {#commit-คืออะไร}
+
+> **สรุปใน 1 นาที**<br>
+> นิดแก้ปุ่มจองห้องแล้วสร้าง **Commit** หรือจุดบันทึกประวัติ Git ในเครื่อง เพื่อนที่เปิดคลังส่วนกลางอาจยังเห็น “ตกลง” เพราะงานยังอยู่เฉพาะเครื่องนิด
+
+## ตามงานจากเครื่องนิดไปถึงลูกค้า {#ภาพจําง่าย-ๆ}
 
 ```text
-staging area -> git commit -> commit history
+เลือกการแก้ไข → Commit ในเครื่อง → ส่งไปคลังทีม → รวมเข้ารุ่นที่ใช้งาน → เผยแพร่เว็บ
 ```
 
-ถ้ารูปถ่ายดี เราจะย้อนกลับมาอ่านได้ว่าเคยเปลี่ยนอะไรและเพราะอะไร
+ลำดับนี้สมมติว่าทีมตรวจสาขาทดลองก่อนรวมงาน วิธีเผยแพร่จริงขึ้นกับแต่ละทีม
 
-## แปลเป็นภาษาคนธรรมดา
+## เก็บอะไรไว้บ้าง {#แปลเป็นภาษาคนธรรมดา}
 
-Commit คือการบันทึก change ที่ staged แล้วลง Git history ในเครื่อง
+Commit อ้างถึงสภาพของไฟล์ในชุดที่บันทึก เก็บข้อมูลผู้ทำงาน เวลา คำอธิบาย และจุดก่อนหน้าถ้ามี จุดเริ่มที่ไม่มีจุดก่อนหน้าเรียกว่า Root Commit
 
-คำสำคัญ: commit ยังไม่ใช่ push ขึ้น GitHub
+## อ่านรหัสสั้น {#แปลเป็น-git}
 
-## แปลเป็น Git
+หลัง [เลือกการแก้ไข](staging-area.md) ตรวจครบและบันทึกสำเร็จ ผลสมมติบนสาขาทดลองเป็นดังนี้
 
 ```text
-commit = snapshot object in Git history
+[feature/button-label a10b2c3] Clarify the booking button
+ 1 file changed, 1 insertion(+), 1 deletion(-)
 ```
 
-ตัวอย่าง:
+`a10b2c3` คือรหัส Commit แบบย่อ ส่วนข้อความถัดไปบอกว่างานนี้ทำอะไร ดู [วิธีเขียนข้อความให้ค้นย้อนหลังได้](commit-message-convention.md)
+
+## ยืนยันสิ่งที่บันทึกจริง {#ตัวอย่างสั้นที่สุด}
+
+จากคลังตัวอย่าง ใช้คำสั่งแรกดูประวัติย่อห้าจุดจากตำแหน่งปัจจุบัน คำสั่งที่สองอ่านเนื้อหาที่บันทึกไว้โดยไม่เขียนทับไฟล์บนเครื่อง
 
 ```bash
-git commit -m "Document DevEng learning purpose"
+git log --oneline --decorate -5
+git show HEAD:button.txt
 ```
 
-ถ้าสำเร็จ Git อาจแสดง:
+ถ้าจุดล่าสุดเป็นงานที่ต้องการควรเห็น “ยืนยันการจอง” ตรวจสาขากับรหัสด้วย เพราะข้อความปุ่มอาจตรงกันหลายรุ่น
 
-```text
-[main c5ff988] Document DevEng learning purpose
- 1 file changed, 1 insertion(+)
-```
+## ถ้าเพื่อนยังไม่เห็น {#จุดที่มักงง}
 
-`c5ff988` คือ commit hash แบบสั้น ใช้อ้างอิง commit นี้ได้
+ตรวจว่าส่งสาขาถูกที่หรือยัง เพื่อนเปิดสาขาเดียวกันหรือไม่ และได้อัปเดตข้อมูลจากคลังทีมหรือยัง ดู [Remote](remote.md) หากเพื่อนเห็นโค้ดแล้วแต่ลูกค้ายังเห็นปุ่มเดิม ให้ตรวจว่าเว็บที่เผยแพร่ใช้ Commit ใด
 
-## ตัวอย่างสั้นที่สุด
+## อ่านต่อ {#ศัพท์ที่เกี่ยวข้อง}
 
-ดู commit history แบบสั้น:
+[Staging Area](staging-area.md) · [HEAD](head.md) · [Repository](git-repository.md) · [คำสั่งบันทึก](../commands.md#stage-and-commit)
 
-```bash
-git log --oneline
-```
+## คำถามจากหน้างาน {#เช็กตัวเอง}
 
-ผลลัพธ์เช่น:
+**ไม่มีอินเทอร์เน็ตยังเก็บงานได้ไหม** โดยทั่วไปบันทึกในเครื่องได้ถ้ามีคลังพร้อมและขั้นตรวจของโครงการทำงานในเครื่องได้ การส่งขึ้นคลังออนไลน์ต้องรอการเชื่อมต่อและสิทธิ์ที่เหมาะสม
 
-```text
-c5ff988 (HEAD -> main) Document DevEng learning purpose
-cf6a04b Initial Angular project setup
-```
+## จำสั้น ๆ {#จําสั้น-ๆ}
 
-commit ล่าสุดจะอยู่บนสุด
+ตรวจสิ่งที่บันทึก สิ่งที่ส่ง และรุ่นที่ใช้งานจริงแยกกัน
 
-## จุดที่มักงง
+<details>
+<summary>แหล่งอ้างอิงและขอบเขตที่ตรวจ</summary>
 
-- `git commit` บันทึกลง Git history ในเครื่อง ไม่ใช่ส่งขึ้น GitHub
-- `git push` ค่อยส่ง commit ไป remote เช่น GitHub
-- `root-commit` คือ commit แรกสุดของ repository
-- commit message ควรบอกว่าเปลี่ยนอะไรในภาษาคนอ่านรู้เรื่อง
+ตรวจคำสั่งและข้อจำกัดกับคู่มือต้นทางเมื่อ 30 ธันวาคม 2026 ตัวอย่างเป็นสถานการณ์สมมติ อ้างอิง Git 2.48.1 บน Windows ไม่ได้รันทุกคำสั่ง
 
-## ศัพท์ที่เกี่ยวข้อง
+[git-commit](https://git-scm.com/docs/git-commit) · [git-log](https://git-scm.com/docs/git-log) · [git-show](https://git-scm.com/docs/git-show) · [git-push](https://git-scm.com/docs/git-push)
 
-- [Staging Area](staging-area.md)
-- [HEAD](head.md)
-- [Git Repository](git-repository.md)
-- คำสั่ง Git: [Git Commands](../commands.md)
+</details>
 
-## เช็กตัวเอง
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
 
-- `git commit -m "..."` ทำหน้าที่อะไร
-- commit ต่างจาก push ยังไง
-- `git log --oneline` ใช้ดูอะไร
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
 
-## จำสั้น ๆ
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| อ้างอิง Git 2.48.1 | 2026-12-30 | 6 | 2027-06-30 |
 
-```text
-commit = บันทึก snapshot ลงประวัติ Git ในเครื่อง
-```
+<!-- /workdocs-review -->
+
+</details>

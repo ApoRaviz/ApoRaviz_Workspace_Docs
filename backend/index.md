@@ -1,151 +1,95 @@
-# Backend Stack ของ ApoRaviz
+---
+title: Backend ทำอะไรเมื่อกดปุ่ม
+description: ตามคำขอจากหน้าเว็บไปถึงฐานข้อมูล เลือกบทตามอาการหรือดูทางเลือกสำหรับระบบหลังบ้าน
+pageClass: workdocs-lesson
+outline: 2
+---
 
-เวลาโปรเจกต์เริ่มมี login, upload file, database, report, webhook หรือ secret ที่ห้ามอยู่ใน frontend เราต้องมี backend
+# กดปุ่มบนเว็บแล้ว Backend ทำอะไร {#backend-stack-ของ-aporaviz}
 
-ค่า default ระยะยาวของ workspace คือ:
+> **สรุปใน 1 นาที**<br>
+> สมชายเปิดรายการยืมของตัวเอง หน้าเว็บส่งคำขอไปยัง **Backend** หรือโปรแกรมฝั่งเซิร์ฟเวอร์ โปรแกรมนี้ตรวจบัญชีและสิทธิ์ ขอรายการของสมชายจากฐานข้อมูล แล้วส่งข้อมูลที่อนุญาตกลับมาวาดบนหน้าจอ
 
-```text
-Angular frontend
--> NestJS backend
--> PostgreSQL/Supabase database
--> Node runtime (ตาม baseline.md)
-```
+## เลือกจากเหตุการณ์ที่พบ {#recommended-order}
 
-Fastify ใช้ได้เมื่อ scope เล็กหรือเป็น prototype API/webhook แต่ต้องเขียนเหตุผลไว้ใน project docs
+| เรื่องที่สงสัย | เริ่มจากตรงนี้ | ดูเบื้องหลัง |
+|---|---|---|
+| กดปุ่มแล้วข้อมูลมาจากไหน | [เว็บขอรายการยืม](concepts/web-service-and-web-api.md) | [อ่านลูกศรทีละขั้น](concepts/sequence-diagram.md#loan-sequence) |
+| เว็บเปิดได้ แต่ไม่มีข้อมูล | [เช็กสิ่งที่ API ตอบกลับ](concepts/api-contract.md) | [ทำไมเบราว์เซอร์อาจอ่านผลไม่ได้](concepts/cors.md) |
+| เครื่องหนึ่งเข้าได้ อีกเครื่องเข้าไม่ได้ | [กด Login ครั้งแรก](concepts/authentication.md#login-flow) | [ทดลองหนึ่งบัญชีสองเครื่อง](concepts/session-cookie.md#session-lab) |
+| เปิดเว็บได้ทั้งที่ฐานข้อมูลหยุด | [ทดลองหยุดฐาน](concepts/health-check.md#health-lab) | [ตามคำขอใน ASP.NET Core](../aspnet-core/health-checks.md#health-flow) |
+| สองคนจองเล่มสุดท้ายพร้อมกัน | [เทียบผลการจองตอนเขียนข้อมูล](concepts/race-condition.md#race-lab) | [ถ้าบันทึกไม่ครบทั้งชุด](../postgresql/concepts/database-transaction.md) |
+| เพิ่มเพื่อนแล้วไม่เห็นคะแนน | [ข้อความจาก LINE](line-oa-webhook.md) | [การผูกบัญชี](line-oa-webhook.md#account-linking) |
 
-## Recommended Order
-
-1. [Quick Recall](memory-aids.md) — ทบทวน Backend, Node.js และ NestJS แบบเร็ว
-2. [Backend Concepts](concepts/) — อ่านแนวคิดของระบบหลังบ้าน
-3. [Node.js Learning Hub](../nodejs/) — อ่าน runtime, file, CLI และ environment
-4. [NestJS Learning Hub](../nestjs/) — อ่าน framework หลักของ Node.js backend
-5. [ASP.NET Core Learning Hub](../aspnet-core/) — อ่าน C#/.NET, controller-based Web API และ `dotnet` CLI
-6. [Integrations](line-oa-webhook.md) — เปิดเมื่อทำ webhook หรือระบบภายนอก
-
-## ความหมายแบบคนธรรมดา
-
-- Angular = หน้าจอที่ user ใช้งาน
-- Node.js = runtime ที่ทำให้ JavaScript/TypeScript รันหลังบ้านได้
-- NestJS = backend framework ที่จัด code เป็น controller, service, module
-- ASP.NET Core = web framework บน .NET สำหรับสร้าง middleware pipeline, Controller และ HTTP API
-- Fastify = backend web framework ที่เบาและตรง เหมาะกับ API เล็กหรือ webhook prototype
-- PostgreSQL = database จริงที่เก็บ table และความสัมพันธ์
-- Supabase = PostgreSQL แบบ managed พร้อม auth/storage/dashboard/API
-
-## Technical Term
+## ตามรายการยืมหนึ่งครั้ง {#ความหมายแบบคนธรรมดา}
 
 ```text
-Frontend = client-side app ที่ user เห็น
-Backend API = server-side app ที่รับ HTTP request
-API Contract = ข้อตกลงว่า frontend ต้องเรียก endpoint ไหน ส่งอะไร และ backend จะตอบอะไร
-Database = ที่เก็บข้อมูลถาวร
-Controller = class หรือ handler ที่รับ route/request
-Service = class ที่เก็บ business logic
-Migration = ไฟล์เปลี่ยน schema database แบบมีประวัติ
-Webhook = endpoint ที่ระบบอื่นเรียกเข้ามา
+หน้าจอสมาชิก
+  → ขอรายการผ่าน GET /me/loans
+  → ระบบหลังบ้านตรวจว่าเป็นใครและอ่านอะไรได้
+  → ฐานข้อมูลค้นเฉพาะรายการของบัญชีนี้
+  ← ระบบหลังบ้านเลือกข้อมูลที่ส่งให้เว็บ
+  ← หน้าเว็บแสดงชื่อหนังสือ
 ```
 
-## Default Rule
+**Frontend** คือส่วนที่ผู้ใช้โต้ตอบ เช่น หน้าเว็บที่สร้างด้วย Angular ส่วน **API** คือข้อตกลงและช่องทางรับส่งข้อมูลระหว่างโปรแกรม ในตัวอย่างนี้เซิร์ฟเวอร์จะเลือกสมาชิกจากบัญชีที่ผ่านการตรวจแล้ว สำหรับ `/me/loans` หมายเลขที่ผู้ใช้พิมพ์เองเปลี่ยนเจ้าของรายการไม่ได้ ดู [การตรวจสิทธิ์ฝั่งเซิร์ฟเวอร์](concepts/privilege-escalation.md)
 
-ถ้า `ApoRaviz_*` project ต้องมี backend ให้เริ่มคิดจาก:
+## ชื่อที่ทีมมักใช้ {#technical-term}
 
-```text
-Angular + NestJS + PostgreSQL/Supabase
-```
+| สิ่งที่เห็น | หน้าที่ |
+|---|---|
+| Endpoint เช่น `GET /me/loans` | จุดที่ระบุว่าจะขอให้ระบบทำอะไรและส่งไปที่ไหน |
+| Controller หรือ Handler | รับคำขอที่ตรงกับเส้นทาง แล้วส่งงานให้ส่วนที่รับผิดชอบ |
+| Service | ดูแลกติกา เช่น สมาชิกยืมได้กี่เล่ม |
+| Database | ฐานข้อมูลที่เก็บรายการยืมและวันคืน |
+| Migration | การเปลี่ยนโครงสร้างฐานที่ติดตามย้อนหลังได้ เช่น เพิ่มช่องวันคืน |
+| Webhook | จุดที่อีกระบบเรียกเข้ามาเมื่อเกิดเหตุการณ์ เช่น มีคนเพิ่มเพื่อน |
 
-เลือก PostgreSQL ตรง ๆ เมื่อ:
+## โปรแกรมแต่ละตัวอยู่ตรงไหน {#default-rule}
 
-- ต้องควบคุม database เอง
-- อยากฝึก SQL/schema ลึกขึ้น
-- deploy backend/database เอง
+- **Node.js** ทำให้ JavaScript ทำงานนอกเบราว์เซอร์ได้ [NestJS](../nestjs/) และ [Fastify](fastify.md) ใช้ทำบริการบน Node.js ได้ และใช้ร่วมกันได้ด้วย เช่น ให้ Fastify รับคำขอ HTTP ผ่านตัวเชื่อมของ NestJS
+- **.NET** เป็นอีกทางสำหรับรันโปรแกรม [ASP.NET Core](../aspnet-core/) ใช้สร้างเว็บและ API เช่น การเขียนบริการด้วย C#
+- **PostgreSQL** เก็บข้อมูลเป็นตารางที่สัมพันธ์กัน ทีมอาจดูแลฐานเองหรือใช้บริการอย่าง Supabase ซึ่งมี PostgreSQL และเครื่องมือเสริมด้านบัญชีผู้ใช้และไฟล์
 
-เลือก Supabase เมื่อ:
+เกณฑ์เลือกสำหรับโครงการใหม่ของ ApoRaviz อยู่ที่ [คู่มือเลือก Backend](../NEW_PROJECT_GUIDE.md#default-backend-stack) ส่วนการแก้ระบบเดิมให้ตรวจเครื่องมือและกฎของโครงการนั้นก่อน
 
-- อยากเริ่มเร็ว
-- ต้องการ managed PostgreSQL
-- ต้องการ auth/storage/dashboard
+## จากยอดซื้อถึงข้อความแจ้งเตือน {#flow-ตัวอย่างจาก-mooping-reward}
 
-ใช้ Fastify ได้เมื่อ:
+ร้านตัวอย่างให้พนักงานกดยืนยันยอดซื้อผ่านหน้าจอ ระบบหลังบ้านตรวจสิทธิ์และยอด บันทึกการซื้อกับแต้มให้ครบชุด แล้วจึงส่งงานแจ้งเตือนตามกติกาของร้าน ถ้าส่งข้อความไม่สำเร็จ ให้ตรวจสถานะการส่งแยกจากยอดซื้อ เพื่อหลีกเลี่ยงการเพิ่มแต้มซ้ำ อ่าน [Webhook และข้อความแจ้งเตือน](line-oa-webhook.md)
 
-- API เล็กและ scope ชัด
-- ต้องทำ webhook prototype
-- อยากเรียน HTTP request/response แบบตรง
-- ยังไม่ต้องมี structure ใหญ่แบบ NestJS
+## ถ้าเริ่มจากโปรแกรมแยกไฟล์ {#flow-ตัวอย่างจาก-aporaviz-tools}
 
-อ่านต่อ:
+งานที่คนเดียวสั่งผ่านหน้าต่างคำสั่งอาจใช้ [Node.js อ่านและแยกไฟล์](../nodejs/teach/01-cli-file-processing.md) โดยตรง เมื่อหลายคนต้องอัปโหลดไฟล์ผ่านเว็บ จึงค่อยเพิ่ม API ตรวจสิทธิ์ ชนิดและขนาดไฟล์ ส่งให้ส่วนแยกไฟล์เดิม แล้วให้ผู้ส่งดาวน์โหลดผลของตัวเอง
 
-- [API Contract](concepts/api-contract.md)
-- [CORS](concepts/cors.md)
-- [Fastify In ApoRaviz Workspace](fastify.md)
+## อัปโหลดไฟล์ตรงจากเว็บ {#signed-direct-upload-ต้องส่ง-parameter-ให้ตรงกับตอนเซ็น}
 
-## Flow ตัวอย่างจาก MooPing Reward
+กรณีผู้ให้บริการรองรับการอัปโหลดแบบใช้ลายเซ็น เว็บอาจส่งไฟล์ไปยังผู้ให้บริการโดยตรงหลังระบบหลังบ้านตรวจสิทธิ์แล้ว ระบบหลังบ้านเก็บกุญแจลับไว้เอง ค่าที่ใช้สร้างลายเซ็นต้องตรงกับค่าที่ส่งตามกฎของผู้ให้บริการ ดู [Signed Direct Upload](concepts/api-contract.md#signed-direct-upload)
 
-```text
-1. Staff กดยืนยันยอดขายใน Angular
-2. Angular ส่ง request ไป backend API
-3. Backend ตรวจข้อมูลและเรียก service
-4. Service บันทึก transaction และ reward ใน PostgreSQL/Supabase
-5. Backend ส่ง LINE message ผ่าน token ที่อยู่ฝั่ง server
-6. Backend ส่ง result กลับ Angular
-```
+## คำถามจากหน้างาน {#จุดที่มักงง}
 
-จุดสำคัญ:
+**เว็บไซต์อ่านอย่างเดียวต้องมี Backend ของตัวเองไหม** ถ้าเนื้อหาเปิดเผยได้ทั้งหมด เว็บไซต์อาจส่งไฟล์ที่เตรียมไว้ให้เบราว์เซอร์อ่านได้เลย ส่วนข้อมูลเฉพาะสมาชิกต้องมีบริการที่บังคับสิทธิ์ก่อนส่งข้อมูล
 
-```text
-LINE token และ Supabase service role key ต้องอยู่ backend เท่านั้น
-```
+**ซ่อนกุญแจไว้ในหน้าเว็บแล้วใช้ส่งข้อความได้ไหม** ข้อมูลที่ส่งถึงเบราว์เซอร์อยู่ฝั่งผู้ใช้แล้ว กุญแจที่ให้สิทธิ์ส่งแทนร้านหรืออ่านข้อมูลอื่นเกินสิทธิ์เจ้าของบัญชีต้องอยู่ในบริการที่ควบคุมได้
 
-## Flow ตัวอย่างจาก ApoRaviz_Tools
-
-ตอนนี้ `split-order-txt` เป็น Node.js CLI:
-
-```text
-terminal
--> Node.js reads input file
--> splitOrderTxt()
--> output files
-```
-
-ถ้าทำเป็น backend ในอนาคต:
-
-```text
-Angular upload page
--> NestJS upload endpoint
--> splitOrderTxt core/service
--> ZIP output หรือ download result
--> Angular download button
-```
-
-## Signed direct upload ต้องส่ง parameter ให้ตรงกับตอนเซ็น
-
-เมื่อ backend สร้าง signature สำหรับให้ browser อัปโหลดไฟล์ตรงไปยังผู้ให้บริการภายนอก parameter ที่ส่งจริงต้องตรงกับ parameter ที่นำไปเซ็นทุกตัว
-
-อ่าน flow และตัวอย่างข้อตกลงระหว่าง backend กับ browser ที่ [API Contract — Signed Direct Upload](concepts/api-contract.md#signed-direct-upload)
+<span id="สรุปจําสั้น-ๆ"></span>
 
 ## อ่านต่อ
 
-- [Node.js Learning Hub](../nodejs/)
-- [Node.js Commands](../nodejs/commands.md)
-- [Backend Concepts](concepts/)
-- [API Contract](concepts/api-contract.md)
-- [LINE OA Webhook And Messaging API](line-oa-webhook.md)
-- [NestJS Learning Hub](../nestjs/)
-- [ASP.NET Core Learning Hub](../aspnet-core/)
-- [Fastify In ApoRaviz Workspace](fastify.md)
-- [PostgreSQL Learning Hub](../postgresql/)
+[ทบทวนเร็ว](memory-aids.md) · [สารบัญแนวคิด](concepts/index.md) · [Node.js](../nodejs/index.md) · [คำสั่ง Node.js](../nodejs/commands.md) · [PostgreSQL](../postgresql/index.md) · [ตามรอยคำขอใน C#](../aspnet-core/foundations-and-project-structure.md#follow-health)
 
-## จุดที่มักงง
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
 
-- Backend ไม่ใช่ database แต่เป็นตัวคุม request/business logic
-- PostgreSQL คือ database ส่วน Supabase คือบริการที่ใช้ PostgreSQL เป็นแกน
-- NestJS และ Fastify รันบน Node.js
-- ASP.NET Core รันบน .NET และใช้ C# เป็นภาษาหลักได้
-- Browser แตะ secret หรือ file system backend โดยตรงไม่ได้
-- CLI file processing เริ่มจาก Node.js ได้ แต่ถ้าจะทำ web ระยะยาวควรแยก core logic ให้ backend ใช้ต่อได้
+ตรวจลำดับคำขอกับ [แผนภาพรายการยืม](concepts/sequence-diagram.md#loan-sequence) และ [แนวทางตรวจสิทธิ์ทุกคำขอของ OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#validate-the-permissions-on-every-request) เทียบ [การใช้ Fastify กับ NestJS](https://docs.nestjs.com/http/performance) และ [การอัปโหลดของ Cloudinary](https://cloudinary.com/documentation/upload_images) กับบทที่เชื่อมไว้ ตัวอย่างในหน้านี้ไม่ได้เรียกบริการจริง
 
-## สรุปจำสั้น ๆ
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
 
-```text
-มีแค่หน้าจอ -> Angular
-มี API / file / database / secret -> Angular + backend + PostgreSQL/Supabase
-```
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| ตัวเชื่อมและการส่งไฟล์ไปยังบริการภายนอก | 2026-12-30 | 6 | 2027-06-30 |
+| ลำดับคำขอและขอบเขตข้อมูลสมาชิก | 2026-12-30 | 12 | 2027-12-30 |
+
+<!-- /workdocs-review -->
+
+</details>

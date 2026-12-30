@@ -1,6 +1,26 @@
-# ไอคอนและการเปิดหลังติดตั้ง
+---
+title: ทำไมเปลี่ยนรูปบนตัวติดตั้งแล้วไอคอนทางลัดยังเหมือนเดิม
+description: ตามไฟล์ ICO จากเครื่องสร้างไปยัง Desktop แยกการเปิดหลัง Finish จากการเปิดเมื่อเข้าสู่ Windows
+pageClass: workdocs-lesson
+outline: 2
+---
 
-เปลี่ยนรูปบนกล่องแล้ว แต่ป้ายบนโต๊ะยังเป็นรูปเดิม เพราะตัวติดตั้งกับทางลัดอ่านรูปคนละเวลา ลองตามไฟล์ `MyApp.ico` จากโต๊ะคนสร้างไปถึง Desktop ของผู้รับ
+<div class="lesson-path">
+
+[Inno Setup](./index.md) <span> / </span> ไอคอนและการเปิดหลังติดตั้ง
+
+</div>
+
+# ทำไมเปลี่ยนรูปบนตัวติดตั้งแล้วไอคอนทางลัดยังเหมือนเดิม {#ไอคอนและการเปิดหลังติดตั้ง}
+
+> **สรุปใน 1 นาที**<br>
+> นิดเปลี่ยนภาพบนไฟล์ติดตั้งแล้ว แต่สมชายยังเห็นรูปเดิมที่ทางลัด เพราะ Windows อาจอ่านไอคอนจากไฟล์คนละตัว ให้ตรวจตำแหน่งที่แสดงรูปก่อนเปลี่ยนสคริปต์
+
+## จากอาการไปยังไฟล์ที่ต้องตรวจ {#icon-source}
+
+สมชายอยู่ใน Windows จำลองที่ลง MyApp แล้ว ให้เปิด **Properties** ของทางลัด ดู **Target** ว่าเปิดโปรแกรมใด แล้วดู **Change Icon** ว่ารับภาพจากไฟล์ใด ปิดด้วย Cancel โดยไม่ต้องแก้ค่า
+
+ถ้าปลายทางชี้โปรแกรมเดิมคนละตำแหน่ง ตรวจ [ชุดที่ติดตั้งกับทางลัด](./clean-install.md#installed-state) ก่อน หากปลายทางถูกแต่ภาพเก่า ค่อยเทียบไฟล์ในตาราง
 
 ## เลือกรูปตามจุดที่แสดง
 
@@ -54,20 +74,39 @@ Filename: "{app}\MyApp.exe"; WorkingDir: "{app}"; Description: "Launch MyApp"; F
 - `nowait` ให้ตัวติดตั้งปิดได้โดยไม่ต้องรอโปรแกรมจบ
 - `skipifsilent` ข้ามขั้นตอนนี้หากติดตั้งแบบซ่อนหน้าต่างโต้ตอบ (silent install)
 
-## ลองทำเอง
+## ตรวจรูปโดยยังไม่เปิดโปรแกรม {#ลองทําเอง}
 
 คอมไพล์ใหม่แล้วดูรูป Setup ใน Explorer เมื่อนำไป [ทดสอบใน VM](./clean-install.md) ให้เลือกสร้าง Desktop แต่เว้น Launch ว่าง ควรเห็นทางลัดที่มีรูปตามกำหนดโดยที่ตัวติดตั้งไม่เปิดโปรแกรม ถ้ารูปผิดให้ตรวจ **Properties → Change Icon** ของทางลัดก่อนสรุปว่าเป็นรูปเก่าที่ Windows จำไว้
 
-## เช็กตัวเอง
+## คำถามจากหน้างาน {#เช็กตัวเอง}
 
-มีรูปบน Setup แล้ว แต่เครื่องผู้ใช้ไม่มี `{app}\MyApp.ico` ควรกลับไปดูที่ใด
+**มีรูปบนตัวติดตั้ง แต่ไม่มี MyApp.ico ในเครื่องผู้ใช้** ตรวจบรรทัด `Source` ที่ส่งรูปไปยัง `{app}` การฝังรูปด้วย `SetupIconFile` อย่างเดียวไม่ได้วางไฟล์รูปแยกที่ปลายทาง
 
-::: details ดูคำตอบ
-ตรวจบรรทัด `Source` ใน `[Files]` ที่ส่งไฟล์รูปไปยัง `{app}` การฝังรูปด้วย `SetupIconFile` อย่างเดียวไม่ได้วางไฟล์รูปแยกไว้ที่ปลายทาง
-:::
-
-อ้างอิงเพิ่มเติมจาก [SetupIconFile](https://jrsoftware.org/ishelp/topic_setup_setupiconfile.htm), [UninstallDisplayIcon](https://jrsoftware.org/ishelp/topic_setup_uninstalldisplayicon.htm) และ [Run](https://jrsoftware.org/ishelp/topic_runsection.htm)
+**เลือก Launch แล้ววันถัดไปโปรแกรมจะเปิดเองไหม** ตัวเลือกนี้มีผลตอนกด Finish เท่านั้น ดู [Startup](./shortcuts.md#shortcut-target) สำหรับการเปิดเมื่อบัญชีผู้ใช้เข้าสู่ Windows
 
 ## จำสั้น ๆ
 
 รูปบน Setup ใช้ตอนสร้าง รูปของทางลัดต้องหาเจอหลังติดตั้ง
+
+<details>
+<summary>แหล่งอ้างอิงและขอบเขตการตรวจ</summary>
+
+ตรวจการฝังภาพ การอ้างตำแหน่งภาพและตัวเลือกหลังติดตั้ง เมื่อ 30 ธันวาคม 2026 สำหรับตัวอย่าง Inno Setup 6 ตั้งแต่ 6.3 ขึ้นไปในสาย 6 ผลบน Windows เป็นผลคาดหมาย ยังไม่ได้ติดตั้งจริงในเครื่องจำลอง
+
+[SetupIconFile](https://jrsoftware.org/ishelp/topic_setup_setupiconfile.htm), [UninstallDisplayIcon](https://jrsoftware.org/ishelp/topic_setup_uninstalldisplayicon.htm) และ [Run](https://jrsoftware.org/ishelp/topic_runsection.htm) · [การเลือกไอคอนของทางลัด](https://jrsoftware.org/ishelp/topic_iconssection.htm)
+
+</details>
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| อ้างอิง Inno Setup 6 | 2026-12-30 | 6 | 2027-06-30 |
+
+<!-- /workdocs-review -->
+
+</details>

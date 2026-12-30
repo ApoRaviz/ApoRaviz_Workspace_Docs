@@ -1,6 +1,40 @@
-# NestJS Commands
+---
+title: NestJS สร้างไฟล์อะไรบ้าง ดูก่อนรันคำสั่งได้ไหม
+description: นิดกำลังเพิ่มจุดตรวจสถานะในระบบห้องสมุด เธออยากเห็นรายชื่อไฟล์ก่อนเปลี่ยนโครงการ ใช้ Nest CLI หรือเครื่องมือสั่งงาน NestJS พร้อมตัวเลือก `--dry-run` เพื่อดูแผนสร้างไฟล์ แล้วแยกอ่านว่าส่วนไหนต้องเขียนเอง
+pageClass: workdocs-lesson
+outline: 2
+---
 
-หน้านี้รวมคำสั่ง NestJS ที่เรียนและตรวจผลแล้ว โดยเพิ่มทีละคำสั่งตามบทเรียน ไม่รวบคำสั่งที่ยังไม่เคยใช้งานมาให้จำพร้อมกัน
+<div class="lesson-path">
+
+[NestJS](index.md) <span> / </span> คำสั่ง
+
+</div>
+
+# NestJS สร้างไฟล์อะไรบ้าง ดูก่อนรันคำสั่งได้ไหม {#nestjs-commands}
+
+> **สรุปใน 1 นาที**<br>
+> นิดกำลังเพิ่มจุดตรวจสถานะในระบบห้องสมุด เธออยากเห็นรายชื่อไฟล์ก่อนเปลี่ยนโครงการ ใช้ **Nest CLI** หรือเครื่องมือสั่งงาน NestJS พร้อมตัวเลือก `--dry-run` เพื่อดูแผนสร้างไฟล์ แล้วแยกอ่านว่าส่วนไหนต้องเขียนเอง
+
+## เริ่มจากสิ่งที่ต้องการตรวจ {#inspect-cli}
+
+จากโฟลเดอร์โปรแกรมหลังบ้านที่ไว้ใจได้ เปิด `package.json` ดูคำสั่งใน `scripts` ก่อน คำสั่งต่อไปอ่านรายการโดยไม่สั่งเปิด API
+
+```bash
+node --version
+npm --version
+npm ls @nestjs/core @nestjs/cli jest vitest --depth=0
+npm run
+```
+
+`--depth=0` ดูเฉพาะแพ็กเกจที่ประกาศโดยตรงในระดับนี้ ถ้า CLI ไม่ปรากฏ ให้ตรวจว่าอยู่ถูกโฟลเดอร์และทีมติดตั้งเครื่องมือไว้ที่ใด หากยังไม่ทราบ อย่าเพิ่งสั่งสร้างไฟล์
+
+| ต้องการทำอะไร | จุดตรวจ |
+|---|---|
+| เพิ่มส่วนใหม่ในแอปที่มีแล้ว | อ่านผล `CREATE` ซึ่งบอกไฟล์ใหม่ และ `UPDATE` ซึ่งบอกไฟล์เดิมที่จะเปลี่ยน |
+| เห็นไฟล์แล้วแต่เรียกไม่ได้ | ตรวจ [Controller และวิธีประกอบเส้นทาง](concepts/controller.md#loan-route) |
+| รันชุดตรวจไม่ผ่าน | เทียบชื่อสคริปต์กับตัวทดสอบ เลือกใช้คำสั่ง Jest เฉพาะโครงการที่กำหนดไว้ |
+| เว็บไม่อ่านผลจาก API | ดู [ส่วนหัว CORS](concepts/cors-configuration-and-testing.md#compare-origins) |
 
 ## หลักก่อนรันคำสั่ง
 
@@ -10,26 +44,26 @@ generate ส่วนประกอบ     = รันจาก root ของ 
 ไม่แน่ใจว่าแก้อะไรบ้าง = ใช้ --dry-run ก่อน
 ```
 
-ถ้า Nest CLI อยู่ใน `devDependencies` ของ project แล้ว `npx nest` จะเลือก binary จาก `node_modules` ของ project ก่อน จึงไม่จำเป็นต้องติดตั้ง CLI แบบ global
+ถ้า Nest CLI อยู่ใน `devDependencies` ของ project แล้ว `npx --no nest` จะเลือก binary จาก `node_modules` ของ project ก่อน จึงไม่จำเป็นต้องติดตั้ง CLI แบบ global
 
 ตรวจ version ของ Nest CLI ที่ project ปัจจุบันใช้:
 
 ```bash
-npx nest --version
+npx --no nest --version
 ```
 
 ## สร้าง NestJS Project
 
-ดูผลล่วงหน้าโดยยังไม่เขียนไฟล์:
+ตัวอย่างนี้สมมติว่าเครื่องมี Nest CLI ที่ทีมตรวจรุ่นไว้แล้วและเรียกได้จากโฟลเดอร์แม่ที่แยกไว้ทดลอง ถ้ายังไม่มีให้หยุดก่อน เพราะ `npx` อาจค้นแพ็กเกจจากภายนอก `--no` ปฏิเสธการขอติดตั้งเมื่อเครื่องมือไม่พร้อม ส่วน `--dry-run` ควบคุมเฉพาะการสร้างโครงของ CLI ไม่ห้ามการติดต่อของ npm หรือการเขียนแคช
 
 ```bash
-npx -y @nestjs/cli@latest new api --package-manager npm --strict --skip-git --dry-run
+npx --no nest new api --package-manager npm --strict --skip-git --dry-run
 ```
 
-สร้างจริง:
+เฉพาะเมื่อจะเริ่มแอปใหม่และยังไม่มีโฟลเดอร์ `api` ชุดนี้อาจดาวน์โหลดและติดตั้งแพ็กเกจด้วย
 
 ```bash
-npx -y @nestjs/cli@latest new api --package-manager npm --strict --skip-git
+npx --no nest new api --package-manager npm --strict --skip-git
 ```
 
 option ที่ใช้:
@@ -43,24 +77,26 @@ option ที่ใช้:
 
 อ่าน flow และ File Map: [Nest CLI และโครงสร้างโปรเจกต์](nest-cli-project-structure.md)
 
+ไฟล์ตัวอย่างด้านล่างสมมติว่าใช้โครงมาตรฐานและสร้างไฟล์ทดสอบด้วย รายชื่ออาจต่างกันตามรุ่นและตัวเลือกของ CLI
+
 ## สร้าง Module
 
 ดูผลล่วงหน้า:
 
 ```bash
-npx nest generate module health --dry-run
+npx --no nest generate module health --dry-run
 ```
 
 สร้างจริง:
 
 ```bash
-npx nest generate module health
+npx --no nest generate module health
 ```
 
 รูปแบบทั่วไป:
 
 ```text
-npx nest generate module [[ชื่อ feature]]
+npx --no nest generate module [[ชื่อ feature]]
 ```
 
 ผลที่คาด:
@@ -79,19 +115,19 @@ CLI จะสร้าง feature module และเพิ่ม module นั�
 ดูผลล่วงหน้า:
 
 ```bash
-npx nest generate controller health --dry-run
+npx --no nest generate controller health --dry-run
 ```
 
 สร้างจริง:
 
 ```bash
-npx nest generate controller health
+npx --no nest generate controller health
 ```
 
 รูปแบบทั่วไป:
 
 ```text
-npx nest generate controller [[ชื่อ feature]]
+npx --no nest generate controller [[ชื่อ feature]]
 ```
 
 ผลที่คาด:
@@ -111,19 +147,19 @@ CLI สร้าง Controller กับ unit test เริ่มต้น แ�
 ดูผลล่วงหน้า:
 
 ```bash
-npx nest generate service health --dry-run
+npx --no nest generate service health --dry-run
 ```
 
 สร้างจริง:
 
 ```bash
-npx nest generate service health
+npx --no nest generate service health
 ```
 
 รูปแบบทั่วไป:
 
 ```text
-npx nest generate service [[ชื่อ feature]]
+npx --no nest generate service [[ชื่อ feature]]
 ```
 
 ผลที่คาด:
@@ -143,13 +179,13 @@ CLI สร้าง Service ที่มี `@Injectable()` กับ unit test 
 ดูผลล่วงหน้าโดยยังไม่เขียนไฟล์:
 
 ```bash
-npx nest generate filter common/filters/http-exception --no-spec --flat --dry-run
+npx --no nest generate filter common/filters/http-exception --no-spec --flat --dry-run
 ```
 
 สร้างจริง:
 
 ```bash
-npx nest generate filter common/filters/http-exception --no-spec --flat
+npx --no nest generate filter common/filters/http-exception --no-spec --flat
 ```
 
 option ที่ใช้:
@@ -200,7 +236,7 @@ status.service.spec.ts = pattern เลือก test file ที่ต้อง
 ตรวจ lint เฉพาะ test file โดยไม่แก้อัตโนมัติ:
 
 ```bash
-npx eslint src/status/status.service.spec.ts
+npx --no eslint src/status/status.service.spec.ts
 ```
 
 `npx` เลือก binary จาก `node_modules` ของ project ก่อน คำสั่งนี้ไม่มี `--fix` จึงตรวจอย่างเดียว ไม่เขียนแก้ไฟล์
@@ -208,6 +244,8 @@ npx eslint src/status/status.service.spec.ts
 อ่าน concept: [Unit Test ด้วย Jest](concepts/unit-test.md)
 
 ## รัน Backend E2E Test ด้วย Jest และ Supertest
+
+ตรวจว่าชุดทดสอบแยกจากข้อมูลจริงและไม่เรียกบริการจริงที่มีผลข้างเคียง หากยังไม่ทราบว่าเชื่อมที่ใดให้หยุดก่อน
 
 รัน E2E test ตาม script ของ project:
 
@@ -226,7 +264,7 @@ npm run test:e2e
 ดูค่าที่ Jest resolve จริงโดยไม่รัน test:
 
 ```bash
-npx jest --showConfig --config ./test/jest-e2e.json
+npx --no jest --showConfig --config ./test/jest-e2e.json
 ```
 
 ```text
@@ -237,7 +275,7 @@ npx jest --showConfig --config ./test/jest-e2e.json
 ตรวจ type ของ source กับ E2E test โดยไม่สร้าง JavaScript:
 
 ```bash
-npx tsc --noEmit -p test/tsconfig.json
+npx --no tsc --noEmit -p test/tsconfig.json
 ```
 
 ```text
@@ -250,6 +288,8 @@ E2E file มักตั้งชื่อ `*.e2e-spec.ts` และอยู่
 อ่าน concept: [Backend E2E Test ด้วย Jest และ Supertest](concepts/backend-e2e-test.md)
 
 ## ตรวจ CORS Headers ตอน Runtime
+
+เปิดเฉพาะระบบทดลองที่มี `GET /status` แบบอ่านสถานะทั่วไปและตรวจแล้วว่าไม่มีข้อมูลส่วนตัว ที่อยู่ต่อไปเป็นตัวอย่างบน Windows ปรับตามชุดทดลองของตน บน macOS หรือ Linux ใช้ `curl` แทน `curl.exe`
 
 จำลอง GET จาก frontend origin และแสดง response headers:
 
@@ -283,6 +323,8 @@ option ที่ใช้:
 
 ## ตรวจผลหลัง Generate
 
+อ่านไฟล์ใหม่ด้วย เพราะ `git diff` ไม่แสดงเนื้อหาของไฟล์ที่ Git ยังไม่ติดตาม ตรวจสคริปต์ก่อนรันเสมอ โดยเฉพาะ `lint` ที่อาจมี `--fix` ซึ่งแก้ไฟล์ได้ และ `build` ที่สร้างผลลัพธ์ใหม่
+
 ```bash
 git status --short
 git diff
@@ -297,19 +339,17 @@ npm run build
 - `nest new` สร้าง project ใหม่ ส่วน `nest generate` เพิ่มส่วนประกอบใน project ที่มีอยู่
 - `--dry-run` ไม่สร้างไฟล์ จึงต้องนำ option ออกเมื่อตรวจรายการแล้ว
 - ต้องรัน `generate` ใน NestJS project ไม่ใช่ root ของ frontend ที่ไม่มี `nest-cli.json`
-- `npx nest` ใช้ CLI ของ project ได้ ไม่จำเป็นต้องพึ่ง version global
+- `npx --no nest` ใช้ CLI ของ project ได้ ไม่จำเป็นต้องพึ่ง version global
 - Module ที่ generate แล้วอาจยังไม่มี route เพราะต้องมี Controller ก่อน
 - Controller ที่ generate แล้วเป็น class เปล่า จึงยังไม่มี route จนกว่าจะเพิ่ม HTTP method decorator
 - Service ที่ generate แล้วเป็น class เปล่า และต้องมีผู้เรียก method จึงจะเกิด behavior
 - Filter ที่ generate แล้วเป็นเพียง class scaffold ยังไม่ทำงานจนกว่าจะกำหนด catch behavior และลงทะเบียน
 
-## เช็กตัวเอง
+## คำถามจากหน้างาน {#เช็กตัวเอง}
 
-- ถ้าต้องการดูว่า CLI จะแก้ไฟล์อะไรโดยยังไม่เขียนจริง ต้องเพิ่ม option ใด?
-- `nest new` กับ `nest generate module` ต่างกันอย่างไร?
-- `nest generate controller` สร้างและ update ไฟล์ใดบ้าง?
-- `nest generate service` ลงทะเบียน class ใหม่ไว้ใน metadata ช่องใด?
-- หลัง generate แล้ว เหตุใดต้องดู `git diff` อีกครั้ง?
+**สร้าง Controller แล้วเปิดหน้าได้ทันทีไหม** ต้องมีเมธอดรับงาน เส้นทางตรงกัน และแอปโหลด Module นั้นแล้ว ตัวสร้างไฟล์ยังไม่ได้ออกแบบคำตอบธุรกิจให้
+
+**ทำไมดูผลล่วงหน้าแล้วไม่พบไฟล์ในเครื่อง** `--dry-run` แสดงแผนโดยไม่สร้างไฟล์โครงการ ถ้ามี `UPDATE` ที่ไม่คาดไว้ให้ตรวจชื่อกลุ่มงานและโฟลเดอร์ก่อนทำจริง
 
 ## จำสั้น ๆ
 
@@ -319,3 +359,26 @@ generate     = เพิ่มส่วนประกอบ
 --dry-run    = ดูก่อน ยังไม่เขียน
 git diff     = ตรวจสิ่งที่ CLI เปลี่ยนจริง
 ```
+
+<details>
+<summary>แหล่งอ้างอิงและขอบเขตการตรวจ</summary>
+
+ตรวจ ตัวเลือกสร้างโครงการและดูผลล่วงหน้ากับเอกสาร Nest CLI และการเรียกโปรแกรมผ่าน npm ไม่ได้ติดตั้ง CLI หรือสร้างโปรเจกต์ในรอบนี้ ตรวจรุ่นที่มีในแต่ละโครงการก่อนใช้ตัวเลือก เมื่อ 30 ธันวาคม 2026
+
+[Nest CLI](https://docs.nestjs.com/cli/usages) · [npm exec และ npx](https://docs.npmjs.com/cli/v11/commands/npm-exec/) · [npm ls](https://docs.npmjs.com/cli/v11/commands/npm-ls/)
+
+</details>
+
+<details>
+<summary>วันตรวจและรอบทบทวน</summary>
+
+<!-- workdocs-review -->
+แก้เนื้อหา 2026-12-30
+
+| ส่วนที่ตรวจ | ตรวจยืนยัน | รอบเดือน | ครบกำหนด |
+|---|---|---|---|
+| วิธีใช้และตัวอย่าง | 2026-12-30 | 6 | 2027-06-30 |
+
+<!-- /workdocs-review -->
+
+</details>

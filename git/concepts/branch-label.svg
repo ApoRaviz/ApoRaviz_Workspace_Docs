@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 235" fill="none" font-family="Segoe UI, Leelawadee UI, Tahoma, sans-serif">
+  <defs>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1" fill="#858779" opacity=".29"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="235" rx="18" fill="#f3f1e5"/>
+  <rect width="640" height="235" rx="18" fill="url(#dots)"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M52 167H402" stroke="#205641" stroke-width="5"/>
+    <path d="M157 167c80 0 35-96 124-96h121" stroke="#c45120" stroke-width="5"/>
+    <path d="m393 159 10 8-10 8" stroke="#205641" stroke-width="4"/>
+    <path d="m393 63 10 8-10 8" stroke="#c45120" stroke-width="4"/>
+    <g fill="#fffdf5" stroke-width="4">
+      <circle cx="70" cy="167" r="11" stroke="#205641"/>
+      <circle cx="157" cy="167" r="12" stroke="#205641"/>
+      <circle cx="312" cy="71" r="13" stroke="#b94214" fill="#fc8b50"/>
+    </g>
+    <path d="M157 144V72H76" stroke="#7e8176" stroke-width="1.6" stroke-dasharray="4 5"/>
+  </g>
+  <g font-size="19" font-weight="600" text-anchor="middle">
+    <text x="98" y="59" fill="#3b473b">จุดแยกงาน</text>
+    <text x="308" y="39" fill="#a43f13" font-family="Consolas,monospace">feature/button-label</text>
+    <text x="308" y="151" fill="#205641" font-family="Consolas,monospace">main</text>
+    <text x="308" y="200" fill="#205641">งานหลักยังเหมือนเดิม</text>
+    <rect x="424" y="41" width="188" height="60" rx="12" fill="#ffd9b9" stroke="#c45120" stroke-width="2"/>
+    <text x="518" y="78" fill="#8d330d" font-size="21">ยืนยันการจอง</text>
+    <rect x="424" y="137" width="188" height="60" rx="12" fill="#d4eddf" stroke="#23553e" stroke-width="2"/>
+    <text x="518" y="175" fill="#205641" font-size="21">ตกลง</text>
+  </g>
+</svg>
