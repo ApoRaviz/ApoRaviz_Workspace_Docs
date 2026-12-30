@@ -8,7 +8,8 @@ defineEmits<{ reset: [] }>();
 <template>
   <section class="lesson-lab" :aria-label="title">
     <header>
-      <div>
+      <slot name="portrait" />
+      <div :class="{ 'lab-heading': $slots.portrait }">
         <span class="lab-caption">ตัวอย่างจำลอง · ข้อมูลสมมติ</span>
         <strong class="lab-title">{{ title }}</strong>
       </div>
@@ -18,6 +19,19 @@ defineEmits<{ reset: [] }>();
       </button>
     </header>
     <slot />
-    <div class="lab-result" role="status" aria-atomic="true">{{ message }}</div>
+    <div class="lab-result" role="status" aria-atomic="true">
+      <slot name="change" />
+      {{ message }}
+    </div>
   </section>
 </template>
+
+<style scoped>
+.lab-heading { flex: 1; }
+@container (max-width: 380px) {
+  header:has(.lab-heading) { display: grid; grid-template-columns: auto 1fr auto; }
+  .lab-heading { display: contents; }
+  .lab-heading .lab-title { grid-column: 1 / -1; grid-row: 2; margin: 0; }
+  .lab-heading .lab-caption { line-height: 1.4; margin-left: 5px; }
+}
+</style>

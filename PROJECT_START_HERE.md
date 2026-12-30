@@ -49,7 +49,7 @@
 
 ## หน้าที่ของแต่ละโครงการ {#current-roles}
 
-บทบาทและขอบเขต repo อยู่ที่ [Workspace Rules — Project Roles](./WORKSPACE_RULES.md#project-roles) ส่วนสถานะล่าสุดของแต่ละโปรเจกต์ดู [Project Registry](./WORKSPACE_PLAN.md#project-registry)
+ดู [ขอบเขตของแต่ละโครงการ](./WORKSPACE_RULES.md#project-roles) และหา [ทางเข้าคู่มือรับช่วงจากทะเบียนโครงการ](./WORKSPACE_PLAN.md#project-registry)
 
 ## ก่อนเขียนโค้ดของโปรเจกต์ใหม่ {#before-coding-a-new-project}
 
@@ -71,12 +71,4 @@
 
 ## รับช่วงโปรเจกต์ที่มีอยู่
 
-เปิด AGENTS.md ของโครงการแล้วตามด้วย docs/HANDOFF.md จาก checkout ที่ทำงานอยู่ ลิงก์ GitHub ด้านล่างใช้ main หากทำบน branch อื่นให้ตรวจ HEAD ในเครื่องก่อน
-
-| งาน | จุดเข้า | สิ่งที่ควรตรวจ |
-|---|---|---|
-| ดูแลคลังความรู้ | [คู่มือส่วนกลาง](docs/HANDOFF.md) | กฎการเขียนและผลตรวจเว็บ |
-| แก้เว็บไซต์ | [Portfolio](https://github.com/ApoRaviz/ApoRaviz_Portfolio/blob/main/docs/HANDOFF.md) | สถานะการออกแบบและการเผยแพร่ |
-| แก้ระบบคลัง | [WMS](https://github.com/ApoRaviz/ApoRaviz_WMS/blob/main/docs/HANDOFF.md) | โมดูลที่ยืนยันแล้วและงานรอตรวจ |
-
-สำหรับโครงการที่จำกัดสิทธิ์ เปิด docs/HANDOFF.md ภายในโฟลเดอร์ของโปรเจกต์ที่มีสิทธิ์เข้าถึง เก็บรายละเอียดการทำงานและไฟล์อ้างอิงภายในไว้ที่ต้นทางเท่านั้น
+เปิด `AGENTS.md` แล้วอ่าน `docs/HANDOFF.md` ในสาขาที่ทำงานอยู่ หากยังไม่ทราบว่าจะเริ่มจากโครงการไหน ให้เปิด [ทะเบียนโครงการและวิธีตรวจในเครื่อง](./WORKSPACE_PLAN.md#project-registry) สำหรับโครงการจำกัดสิทธิ์ให้เก็บรายละเอียดและหลักฐานไว้ที่ต้นทางเท่านั้น

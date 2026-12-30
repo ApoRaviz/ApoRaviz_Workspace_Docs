@@ -69,6 +69,25 @@ for (const { title, path } of entryChecks) {
     errors.push(title + ' -> expected ' + path + ', got ' + hits.join(', '));
 }
 
+// Both illustrated examples must still explain their starting state without SVG or JavaScript.
+const sceneLabels = {
+  VolumeLab: [['ระบบเดิม', 'library_books', '1,250 เล่ม'], ['ระบบทดสอบ', 'library-test_books', '3 เล่ม']],
+  SessionLab: [['เครื่อง A', 'บัตร 01', 'Session 01'], ['เครื่อง B', 'บัตร 02', 'Session 02']],
+};
+
+function checkIllustratedLab(file, page, expected) {
+  const section = page.match(/<section class="lesson-lab"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? '';
+  const cards = section.split('class="lab-card"').slice(1);
+  if (cards.length !== expected.length) errors.push(file + ': missing comparison panels');
+  cards.forEach((card, i) => {
+    const label = card.replace(/<svg\b[\s\S]*?<\/svg>/g, '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+    if (!card.includes('class="scene-labels"') || !/<svg\b[^>]*aria-hidden="true"/.test(card)
+        || !expected[i]?.every(value => label.includes(value))) {
+      errors.push(file + ': verify illustration and text alternative in panel ' + (i + 1));
+    }
+  });
+}
+
 const lessons = readLessons();
 const titles = new Set();
 let labCount = 0;
@@ -84,8 +103,10 @@ for (const { file, title, updated, reviews } of lessons) {
   const dates = [...page.matchAll(/<time class="content-date" datetime="([^"]+)"/g)];
   if (dates.length !== (updated ? 1 : 0) || (dates[0]?.[1] ?? null) !== updated || page.includes('class="VPLastUpdated"'))
     errors.push(file + ': edit date does not match the content record');
-  if (/<\w+Lab \/>/.test(source)) {
+  const labName = source.match(/<(\w+Lab) \/>/)?.[1];
+  if (labName) {
     labCount++;
+    if (sceneLabels[labName]) checkIllustratedLab(file, page, sceneLabels[labName]);
     if (!page.includes('class="lesson-lab"') || !page.includes('role="status"')) errors.push(file + ': missing lab');
     if (!reviews.some(r => r.months === 6 && r.scope.includes('จำลอง'))) errors.push(file + ': check simulation review');
   }

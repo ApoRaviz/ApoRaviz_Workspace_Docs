@@ -163,7 +163,7 @@ Good reasons to create a project skill:
 
 ```text
 Portfolio tone/design/section ownership
-MooPing loyalty/POS/saved reward domain rules
+Rules for earning and redeeming loyalty rewards at a point of sale
 custom deploy workflow that repeats often
 strict file ownership or architecture rule
 ```

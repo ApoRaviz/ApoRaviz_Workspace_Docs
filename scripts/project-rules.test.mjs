@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { createMarkdownRenderer } from 'vitepress';
 
@@ -137,6 +137,18 @@ test('active guides point to the canonical checklist', () => {
   }
 });
 
+test('entry points use the public registry and the local handoff', () => {
+  const registry = 'WORKSPACE_PLAN.md#project-registry';
+  for (const file of ['README.md', 'PROJECT_START_HERE.md', 'WORKSPACE_RULES.md']) {
+    checkLinks(read(join(hub, file)), '', [registry], file);
+  }
+  checkLinks(read(join(hub, 'WORKSPACE_PLAN.md')), '', ['docs/HANDOFF.md', 'WORKSPACE_RULES.md#rule-check']);
+  const entry = read(join(hub, 'README.md'));
+  const checkHandoff = source => checkLinks(source, '', ['docs/HANDOFF.md'], 'README.md');
+  checkHandoff(entry);
+  assert.throws(() => checkHandoff(entry.replaceAll('docs/HANDOFF.md)', 'docs/HANDOFF-old.md)')), /Missing link/);
+});
+
 test('both central skills refer to the shared rules from the WorkDocs root', () => {
   for (const skill of skills) {
     const source = read(join(hub, '.codex/skills', skill, 'SKILL.md'));
@@ -171,7 +183,7 @@ if (process.argv.includes('--workspace')) {
     });
   }
   for (const project of children) {
-    test(project + ' uses the shared rules', () => {
+    test(basename(project) + ' uses the shared rules and links to docs/HANDOFF.md', () => {
       checkLinks(read(join(project, 'AGENTS.md')), sibling);
       const skillDir = join(project, '.codex/skills');
       if (existsSync(skillDir)) {
@@ -182,9 +194,8 @@ if (process.argv.includes('--workspace')) {
           if (source.includes(sibling)) checkSkill(source, sibling);
         }
       }
-      for (const path of ['README.md', 'docs/HANDOFF.md']) {
-        assert.ok(existsSync(join(project, path)), 'Missing ' + path);
-      }
+      checkLinks(read(join(project, 'README.md')), '', ['docs/HANDOFF.md'], 'README.md');
+      assert.ok(read(join(project, 'docs/HANDOFF.md')).trim(), 'Empty docs/HANDOFF.md');
     });
   }
 }

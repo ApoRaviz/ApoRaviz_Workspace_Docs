@@ -36,7 +36,7 @@ npm run docs:dev
 
 ## Project Roles
 
-ดูขอบเขตของ repo ที่ [กฎกลางของ ApoRaviz](./WORKSPACE_RULES.md#project-roles) และสถานะโปรเจกต์ที่ [Project Registry](./WORKSPACE_PLAN.md#project-registry)
+ดู [ขอบเขตของแต่ละโครงการ](./WORKSPACE_RULES.md#project-roles) และ [ทะเบียนโครงการ](./WORKSPACE_PLAN.md#project-registry) เปิดสถานะล่าสุดจาก `docs/HANDOFF.md` ของโครงการนั้น
 
 ## Ownership Rule
 
