@@ -7,7 +7,7 @@ description: Use when working in or discussing ApoRaviz_Workspace_Docs, the _doc
 
 ## Purpose
 
-WorkDocs is a primary ApoRaviz deliverable. Here `_docs` means the ApoRaviz_Workspace_Docs checkout. Read AGENTS.md, docs/HANDOFF.md and WORKSPACE_RULES.md#phase-1. Follow the user's scope. For a discussion-only or plan-only request, answer without writing files, creating learning chats, changing services or publishing. Explain in Thai, start with the outcome and expand when asked. No mode selection, quizzes or progress tracking.
+WorkDocs is a primary ApoRaviz deliverable. Here `_docs` means the ApoRaviz_Workspace_Docs checkout. Read AGENTS.md, docs/HANDOFF.md and `WORKSPACE_RULES.md#phase-1`. Follow the user's scope. For a discussion-only or plan-only request, answer without writing files, creating learning chats, changing services or publishing. Explain in Thai, start with the outcome and expand when asked. No mode selection, quizzes or progress tracking.
 
 ## Required Reading Before Changes
 
@@ -65,11 +65,11 @@ templates/LAB_TEMPLATE.md
 
 ## Proactive review
 
-Follow WORKSPACE_RULES.md#proactive-review. Define what the reader should find or do, then trace that journey at the requested scope and risk level. Compare related labels, search phrases, existing routes and content with the project's language and accessibility expectations. Check both old and new entry points as applicable. Passing link checks alone does not establish that readers can find the answer. Report observations separately from inferred usability concerns. For review-only requests, report findings without editing.
+Follow `WORKSPACE_RULES.md#proactive-review`. Define what the reader should find or do, then trace that journey at the requested scope and risk level. Compare related labels, search phrases, existing routes and content with the project's language and accessibility expectations. Check both old and new entry points as applicable. Passing link checks alone does not establish that readers can find the answer. Report observations separately from inferred usability concerns. For review-only requests, report findings without editing.
 
 ## Knowledge check
 
-Apply AI_UPDATE_RULE.md#knowledge-check to each task, including analysis. Verify facts against actual versions and suitable primary sources. Search by meaning, symptoms, Thai variants and English terms. Read the candidate sections. Explain unfamiliar terms inline and link existing explanations. Leave the hub unchanged if the work has no reusable lesson or the existing answer covers it. Within authorized scope, automatically improve the canonical topic or add a discoverable page only for a verified gap. Use public-safe examples. Never create placeholders, raw chat archives or module copies. Record uncertainty or missing access in the handoff. Apply AI_UPDATE_RULE.md#date-check-rule to dated or versioned claims.
+Apply `AI_UPDATE_RULE.md#knowledge-check` to each task, including analysis. Verify facts against actual versions and suitable primary sources. Search by meaning, symptoms, Thai variants and English terms. Read the candidate sections. Explain unfamiliar terms inline and link existing explanations. Leave the hub unchanged if the work has no reusable lesson or the existing answer covers it. Within authorized scope, automatically improve the canonical topic or add a discoverable page only for a verified gap. Use public-safe examples. Never create placeholders, raw chat archives or module copies. Record uncertainty or missing access in the handoff. Apply AI_UPDATE_RULE.md#date-check-rule to dated or versioned claims.
 
 ## Link And Learning Path Rule
 
@@ -130,13 +130,7 @@ Before finishing `_docs` work:
 
 1. Report the proactive review outcome, knowledge decision, direct topic links, evidence and unresolved checks. Distinguish local changes from published material.
 2. Check whether new pages need index/sidebar links.
-3. Run VitePress build with the baseline Node (see `baseline.md`) when files changed. Select the version machine-agnostically (macOS `nvm use`, Windows `nvm use <version>`), then:
-
-```bash
-npm test
-npm run docs:build
-npm run docs:check-links
-```
+3. When WorkDocs changes, follow `docs/HANDOFF.md#ตรวจเมื่อแก้ไข` from the WorkDocs root. Use the Node version in `.nvmrc` and `package.json`. Check the affected pages and report any step that could not run.
 
 4. Check git status inside `_docs`:
 

@@ -60,7 +60,7 @@
 - [ ] ระบุ first usable flow
 - [ ] ใช้ [ชุดเริ่มต้น](templates/project-bootstrap/index.md) ตาม [คู่มือสร้างโปรเจกต์](NEW_PROJECT_GUIDE.md) เปิด `AGENTS.md` และตามลิงก์จาก `README.md` ไป `docs/HANDOFF.md` ตรวจ `CLAUDE.md` และ `.nvmrc` ด้วย
 - [ ] docs อื่น (`progress.md`, `docs/product-spec.md`, `implementation-plan.md`, `commands.md`, `design-direction.md`, `architecture.md`) = optional เพิ่มเมื่อจำเป็น (ดู `NEW_PROJECT_GUIDE.md`)
-- [ ] เปิดลิงก์จาก `AGENTS.md` ที่วางจริงไปยังกฎกลาง ขั้นตรวจเชิงรุก และขั้นตรวจความรู้ ทดสอบว่าการขอแผนไม่ทำให้เขียนไฟล์ และบทเดิมที่ตอบครบแล้วใช้ลิงก์ได้
+- [ ] เปิดลิงก์จาก `AGENTS.md` ที่วางจริงไปยังกฎกลาง ขั้นตรวจเชิงรุก ขั้นตรวจความรู้ และ[ขั้นตรวจ WorkDocs](./docs/HANDOFF.md#ตรวจเมื่อแก้ไข) ทดสอบว่าการขอแผนไม่ทำให้เขียนไฟล์ และบทเดิมที่ตอบครบแล้วใช้ลิงก์ได้
 
 ## สิ่งที่ควรหลีกเลี่ยง {#do-not}
 

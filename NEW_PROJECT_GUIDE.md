@@ -113,7 +113,7 @@ AI ที่ทำงานในโครงการรับผิดชอ�
 - [ ] ระบุ user หลัก
 - [ ] ระบุ workflow หลัก เกณฑ์สำเร็จที่สังเกตได้ จุดเชื่อมกับของเดิม และตัวอย่างที่ระบบอาจรายงานสำเร็จแต่ผู้ใช้ไม่ได้ผล
 - [ ] เลือก stack ตาม default frontend/backend rule
-- [ ] ใช้ [ชุดเริ่มต้น](templates/project-bootstrap/index.md) ตรวจว่าลิงก์กฎกลางใน `AGENTS.md` เปิดได้ และตามลิงก์จาก `README.md` ไป `docs/HANDOFF.md` ให้ได้
+- [ ] ใช้ [ชุดเริ่มต้น](templates/project-bootstrap/index.md) ตรวจ[ลิงก์กฎใน `AGENTS.md`](./WORKSPACE_RULES.md#rule-check) จากตำแหน่งที่ใช้งานจริง และตามลิงก์จาก `README.md` ไป `docs/HANDOFF.md` ให้ได้
 - [ ] สร้าง implementation plan แบบ step/substep เมื่อ scope มีหลายขั้น
 - [ ] สร้าง project-specific skill ถ้ามี domain rule สำคัญ
 - [ ] ถ้าเป็น Angular app ให้ติดตั้ง Tailwind CSS
@@ -145,7 +145,7 @@ npm test
 
 ## Static Docs Site Rule
 
-WorkDocs ใช้ VitePress สร้างเว็บจากไฟล์ต้นฉบับ ตรวจเว็บเฉพาะเมื่อแก้ WorkDocs โดยรัน `npm test` → `npm run docs:build` → `npm run docs:check-links` → `npm run docs:check-quality` จากราก `ApoRaviz_Workspace_Docs` และตรวจหน้าที่เปลี่ยนตาม [คู่มือรับช่วง](./docs/HANDOFF.md#ตรวจเมื่อแก้ไข) การตรวจเว็บผ่านยังต้องแยกจากผลทดสอบระบบจริงและการเผยแพร่
+WorkDocs ใช้ VitePress สร้างเว็บจากไฟล์ต้นฉบับ ตรวจเว็บเฉพาะเมื่อแก้ WorkDocs โดยทำตาม [ขั้นตรวจ WorkDocs](./docs/HANDOFF.md#ตรวจเมื่อแก้ไข) จากรากคลังนั้นและตรวจหน้าที่เปลี่ยน การตรวจเว็บผ่านยังต้องแยกจากผลทดสอบระบบจริงและการเผยแพร่
 
 - config อยู่ที่ `.vitepress/config.mts`
 - dev server ใช้ `npm run docs:dev`

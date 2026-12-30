@@ -220,16 +220,9 @@ angular/concepts/inject.md
 { text: 'Inject Concept', link: '/angular/concepts/inject' }
 ```
 
-4. ตรวจต้นฉบับและเว็บที่สร้างแล้ว
+4. ทำตาม [ขั้นตรวจ WorkDocs](../docs/HANDOFF.md#ตรวจเมื่อแก้ไข) แล้วลองเปิดบทใหม่จากเมนูและช่องค้นหา
 
-```powershell
-npm test
-npm run docs:build
-npm run docs:check-links
-npm run docs:check-quality
-```
-
-Build ตรวจการ compile Markdown และ dead link ในเนื้อหา จากนั้นใช้ `npm run docs:check-links` ตรวจเมนูและ fragment ในเว็บที่สร้างแล้วด้วย จากนั้นตรวจว่าค้นเจอบทที่ถูกในสามอันดับแรกด้วย `npm run docs:check-quality`
+การสร้างเว็บช่วยตรวจว่าแปลง Markdown ได้และลิงก์ในเนื้อหาถูกต้อง ส่วนการตรวจเว็บที่สร้างแล้วช่วยจับลิงก์จากเมนูหรือหัวข้อย่อยที่เสีย และตรวจว่าคำค้นพาไปถึงบทที่ต้องการ ดู [วิธีอ่านผลตรวจ](./commands.md#route-and-link-checks)
 
 ## Topic menu
 
@@ -301,7 +294,7 @@ Sidebar ของเว็บนี้แยกตามเส้นทางห
 - `text` คือข้อความที่เห็นบน sidebar
 - `link` คือ path ของหน้า Markdown
 - link ควรขึ้นต้นด้วย `/`
-- หลังแก้เมนู รัน `npm run docs:build` แล้ว `npm run docs:check-links` เพราะ build อย่างเดียวไม่ได้รับประกันว่า link ใน config และ fragment ถูกต้อง
+- หลังแก้เมนู ทำตาม [ขั้นตรวจ WorkDocs](../docs/HANDOFF.md#ตรวจเมื่อแก้ไข) แล้วลองเปิดปลายทางและหัวข้อย่อยจากเมนูจริง
 
 ไฟล์กติกาที่ใช้ `rewrites` มีชื่อไฟล์กับ URL ต่างกัน เว็บนี้แปลง Markdown link ไปยัง alias ระหว่าง render จึงยังใช้ลิงก์ชื่อไฟล์เดิมบน GitHub ได้ ดูแนวคิดที่ [VitePress — Route Rewrites](https://vitepress.dev/guide/routing#route-rewrites)
 

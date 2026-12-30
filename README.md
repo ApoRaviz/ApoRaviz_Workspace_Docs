@@ -30,14 +30,7 @@ npm install
 npm run docs:dev
 ```
 
-หยุด dev server แล้วตรวจเว็บที่สร้างจากไฟล์ล่าสุด
-
-```bash
-npm test
-npm run docs:build
-npm run docs:check-links
-npm run docs:check-quality
-```
+หลังแก้ WorkDocs ให้ทำตาม [ขั้นตรวจ WorkDocs](./docs/HANDOFF.md#ตรวจเมื่อแก้ไข) แล้วเปิดดูหน้าที่เปลี่ยนในเว็บที่สร้างจากไฟล์ล่าสุด
 
 รายละเอียดแต่ละคำสั่งและความต่างของ shell อยู่ใน [คำสั่ง VitePress](./vitepress/commands.md) วิธีเขียนบทความและเพิ่มหน้าอยู่ใน [คู่มือดูแลเว็บเอกสาร](./vitepress/)
 

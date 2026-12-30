@@ -18,9 +18,9 @@ ApoRaviz_* project repo = app/product implementation plus project-specific docs
 
 ## Shared agreement for current and future projects
 
-Apply WORKSPACE_RULES.md#phase-1, WORKSPACE_RULES.md#proactive-review and AI_UPDATE_RULE.md#knowledge-check from ApoRaviz_Workspace_Docs (the hub, abbreviated as _docs below). Start with the project AGENTS.md and docs/HANDOFF.md if available. Locate the hub beside the checkout or from the project's verified references. If unavailable, preserve local rules and report what is unverified. Never claim a remote copy matches local unpublished work.
+Apply `WORKSPACE_RULES.md#phase-1`, `WORKSPACE_RULES.md#proactive-review` and `AI_UPDATE_RULE.md#knowledge-check` from ApoRaviz_Workspace_Docs (the hub, abbreviated as _docs below). Start with the project AGENTS.md and docs/HANDOFF.md if available. Locate the hub beside the checkout or from the project's verified references. If unavailable, preserve local rules and report what is unverified. Never claim a remote copy matches local unpublished work.
 
-For every existing or new ApoRaviz_* project, check the local AGENTS.md for all three links, the project AI's duty to review the result and assess reusable knowledge before closing, and the local safety and acceptance rules. Preserve project-specific constraints. If a hook is missing, repair it when authorized or flag it in the summary. Use the same agreement for design, development, analysis and support. For discussion-only, plan-only or no-edit requests, write nothing. No new learning chats, Pages, quizzes or progress tracking. Answer in Thai with an overview first. Respect the scope of each phase and wait for explicit publication authority.
+For every existing or new ApoRaviz_* project, check the local AGENTS.md for the links required by `WORKSPACE_RULES.md#rule-check`, the project AI's duty to review the result and assess reusable knowledge before closing, and the local safety and acceptance rules. Preserve project-specific constraints. If a hook is missing, repair it when authorized or flag it in the summary. Use the same agreement for design, development, analysis and support. For discussion-only, plan-only or no-edit requests, write nothing. No new learning chats, Pages, quizzes or progress tracking. Answer in Thai with an overview first. Respect the scope of each phase and wait for explicit publication authority.
 
 ## Required Reading
 
@@ -69,7 +69,7 @@ For a new `ApoRaviz_*` project, do this in order:
 4. Scaffold the repo/app only after the purpose and docs shape are clear.
 5. Follow NEW_PROJECT_GUIDE.md and templates/project-bootstrap/index.md. Put HANDOFF.template.md in docs/HANDOFF.md. Use CLAUDE.md to reference AGENTS.md when applicable. Include .nvmrc for Node projects. Fill placeholders and check the README link to the handoff.
 6. Run build/test when possible.
-7. Verify all three links from the actual AGENTS.md, apply the proactive review and knowledge check below, and report what was verified.
+7. Verify the shared rule and validation links in the actual AGENTS.md, apply the proactive review and knowledge check below, and report what was verified.
 
 ## Default Project Docs
 
@@ -143,7 +143,7 @@ Use WORKSPACE_RULES.md#proactive-review before delivery. Agree on or infer an ob
 
 ## Knowledge check
 
-The AI handling the task owns the decision before every close, including analysis. Follow AI_UPDATE_RULE.md#knowledge-check. If there is no reusable lesson, leave the hub unchanged. Otherwise compare the question, context, version and outcome with existing answers. Link a complete answer. Within permitted scope, automatically improve the original or add a new topic only for verified public-safe gaps. Keep project evidence and private details local. Use TEACHING_RULES.md and check dates. If the hub changed, run npm test, npm run docs:build and npm run docs:check-links there and verify the relevant pages. Return links, distinguish local and published status and state pending access or evidence.
+The AI handling the task owns the decision before every close, including analysis. Follow AI_UPDATE_RULE.md#knowledge-check. If there is no reusable lesson, leave the hub unchanged. Otherwise compare the question, context, version and outcome with existing answers. Link a complete answer. Within permitted scope, automatically improve the original or add a new topic only for verified public-safe gaps. Keep project evidence and private details local. Use TEACHING_RULES.md and check dates. If WorkDocs changes, follow `docs/HANDOFF.md#ตรวจเมื่อแก้ไข` from the WorkDocs root and verify the affected pages. Return links, distinguish local and published status and state pending access or evidence.
 
 ## Project-Specific Skill
 
